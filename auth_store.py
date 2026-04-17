@@ -70,7 +70,6 @@ def _normalize_users(payload: Any) -> dict[str, list[dict[str, Any]]]:
                     "enabled": bool(item.get("enabled", True)),
                     "salt": str(item.get("salt") or ""),
                     "password_hash": str(item.get("password_hash") or ""),
-                    "password_plain": str(item.get("password_plain") or ""),
                     "project_permissions": _normalize_project_permissions(item.get("project_permissions")),
                     "created_at": str(item.get("created_at") or datetime.now().isoformat(timespec="seconds")),
                 }
@@ -92,9 +91,6 @@ def ensure_default_admin() -> dict[str, Any]:
     payload = load_users()
     for user in payload["users"]:
         if user["username"] == DEFAULT_ADMIN_USERNAME:
-            if not user.get("password_plain"):
-                user["password_plain"] = DEFAULT_ADMIN_PASSWORD
-                save_users(payload)
             return user
 
     salt = secrets.token_hex(16)
@@ -104,7 +100,6 @@ def ensure_default_admin() -> dict[str, Any]:
         "enabled": True,
         "salt": salt,
         "password_hash": _hash_password(DEFAULT_ADMIN_PASSWORD, salt),
-        "password_plain": DEFAULT_ADMIN_PASSWORD,
         "project_permissions": {},
         "created_at": datetime.now().isoformat(timespec="seconds"),
     }
@@ -118,7 +113,6 @@ def _public_user_payload(user: dict[str, Any]) -> dict[str, Any]:
         "username": user["username"],
         "role": user["role"],
         "enabled": bool(user.get("enabled", True)),
-        "password_plain": user.get("password_plain", ""),
         "project_permissions": user.get("project_permissions", {}),
         "created_at": user["created_at"],
     }
@@ -212,7 +206,6 @@ def create_user(username: str, password: str, project_permissions: dict[str, str
         "enabled": True,
         "salt": salt,
         "password_hash": _hash_password(raw_password, salt),
-        "password_plain": raw_password,
         "project_permissions": normalized_permissions,
         "created_at": datetime.now().isoformat(timespec="seconds"),
     }
