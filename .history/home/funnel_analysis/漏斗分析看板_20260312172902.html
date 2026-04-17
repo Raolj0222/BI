@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>漏斗分析</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --panel: #ffffff;
+      --sidebar: #f7f7f8;
+      --line: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --blue: #4f6df5;
+      --blue-dark: #3654db;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      padding: 18px 16px 24px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .content {
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar .panel {
+      padding: 16px;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .subtitle,
+    .meta,
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field button {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+      padding: 0 12px;
+    }
+
+    .field button {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .button-primary {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+      color: #ffffff;
+    }
+
+    .button-secondary {
+      background: #ffffff;
+    }
+
+    .button-danger {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-main {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .step-index {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-main strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .step-compact {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px 64px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .step-filter-panel {
+      display: none;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .step-filter-panel.is-open {
+      display: grid;
+    }
+
+    .toolbar {
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-chip {
+      height: 32px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .chart-toolbar,
+    .chart-panel,
+    .table-panel {
+      padding: 14px;
+    }
+
+    .chart-toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, #ffffff, #ffffff),
+        repeating-linear-gradient(to bottom, transparent 0, transparent 59px, rgba(148, 163, 184, 0.08) 60px);
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    .detail-table th,
+    .detail-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 14px 12px;
+      font-size: 13px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .detail-table th {
+      background: #fafafa;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    @media (max-width: 1200px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .chart-toolbar-grid,
+      .control-grid,
+      .step-compact {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <aside class="sidebar">
+      <div class="title-row">
+        <h1>漏斗分析</h1>
+      </div>
+      <p class="subtitle">配置步骤顺序、时间窗口和筛选条件，右侧展示漏斗图或按日期的步骤渗透率与明细数据。</p>
+
+      <section class="panel">
+        <div class="title-row">
+          <h2>转化标准</h2>
+        </div>
+        <div class="control-grid" style="margin-top:12px;">
+          <div class="field">
+            <label for="timePreset">快捷时间</label>
+            <select id="timePreset">
+              <option value="custom">自定义</option>
+              <option value="today">今日</option>
+              <option value="yesterday">昨日</option>
+              <option value="last7">过去 7 天</option>
+              <option value="last14">过去 14 天</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="displayMode">展示方式</label>
+            <select id="displayMode">
+              <option value="funnel">漏斗图</option>
+              <option value="daily">按日期展示步骤渗透率</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="windowValue">时间窗口数值</label>
+            <input id="windowValue" type="number" min="0" value="7">
+          </div>
+          <div class="field">
+            <label for="windowUnit">时间窗口单位</label>
+            <select id="windowUnit">
+              <option value="day">天</option>
+              <option value="hour">小时</option>
+              <option value="minute">分钟</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="title-row">
+          <h2>步骤</h2>
+          <button id="addStepButton" class="button-secondary" type="button" style="width:40px;padding:0;">+</button>
+        </div>
+        <div id="stepList" class="step-list" style="margin-top:12px;"></div>
+      </section>
+
+      <section class="panel">
+        <div class="field">
+          <label>执行查询</label>
+          <button id="queryButton" class="button-primary" type="button">查询漏斗</button>
+        </div>
+        <p id="status" class="status" style="margin:12px 0 0;">等待查询</p>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="panel toolbar">
+        <div class="toolbar-left">
+          <span class="toolbar-chip">UTC +8</span>
+          <span id="toolbarRange" class="toolbar-chip">未设置时间范围</span>
+        </div>
+        <div class="toolbar-right">
+          <span class="toolbar-chip">步骤数 <strong id="stepCount" style="margin-left:6px;">0</strong></span>
+          <span class="toolbar-chip">当前步骤 <strong id="metricLabel" style="margin-left:6px;">-</strong></span>
+        </div>
+      </section>
+
+      <!-- <section class="panel chart-toolbar">
+        <div class="chart-toolbar-grid">
+          <div class="field">
+            <label for="startTime">开始时间</label>
+            <input id="startTime" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="endTime">结束时间</label>
+            <input id="endTime" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="displayStep">展示步骤</label>
+            <select id="displayStep"></select>
+          </div>
+          <div class="field">
+            <label>刷新图表</label>
+            <button id="refreshButton" class="button-secondary" type="button">刷新图表</button>
+          </div>
+          <div class="field">
+            <label>图表说明</label>
+            <div id="chartMeta" class="toolbar-chip" style="height:38px;">默认展示漏斗图</div>
+          </div>
+        </div>
+      </section> -->
+
+      <section class="panel chart-panel">
+        <div class="title-row" style="margin-bottom:12px;">
+          <h2>图表展示</h2>
+        </div>
+        <div id="chartWrap" class="chart-wrap">
+          <div class="empty">请先配置步骤后查询数据</div>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="title-row" style="margin-bottom:12px;">
+          <h2>明细数据</h2>
+          <span id="tableMeta" class="meta">0 rows</span>
+        </div>
+        <div id="tableWrap">
+          <div class="empty" style="height:180px;">暂无结果</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      eventOptions: [],
+      stepSchemaCache: new Map(),
+      steps: [],
+      result: { summary: [], daily: [] },
+      filterPanelOpen: new Set(),
+    };
+
+    const timePresetEl = document.getElementById("timePreset");
+    const startTimeEl = document.getElementById("startTime");
+    const endTimeEl = document.getElementById("endTime");
+    const windowValueEl = document.getElementById("windowValue");
+    const windowUnitEl = document.getElementById("windowUnit");
+    const displayModeEl = document.getElementById("displayMode");
+    const displayStepEl = document.getElementById("displayStep");
+    const stepListEl = document.getElementById("stepList");
+    const statusEl = document.getElementById("status");
+    const chartWrapEl = document.getElementById("chartWrap");
+    const chartMetaEl = document.getElementById("chartMeta");
+    const tableWrapEl = document.getElementById("tableWrap");
+    const tableMetaEl = document.getElementById("tableMeta");
+    const stepCountEl = document.getElementById("stepCount");
+    const metricLabelEl = document.getElementById("metricLabel");
+    const toolbarRangeEl = document.getElementById("toolbarRange");
+
+    function setStatus(message) {
+      statusEl.textContent = message;
+    }
+
+    function toDateTimeLocalValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    function formatToolbarRange() {
+      if (!startTimeEl.value && !endTimeEl.value) {
+        toolbarRangeEl.textContent = "未设置时间范围";
+        return;
+      }
+      toolbarRangeEl.textContent = `${startTimeEl.value || "-"} ~ ${endTimeEl.value || "-"}`;
+    }
+
+    function getPresetRange(preset) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      const endOfYesterday = new Date(startOfToday.getTime() - 60 * 1000);
+      const startOfYesterday = new Date(endOfYesterday.getFullYear(), endOfYesterday.getMonth(), endOfYesterday.getDate(), 0, 0, 0);
+      if (preset === "today") return { start: startOfToday, end: now };
+      if (preset === "yesterday") return { start: startOfYesterday, end: endOfYesterday };
+      if (preset === "last7") {
+        const start = new Date(startOfToday);
+        start.setDate(start.getDate() - 7);
+        return { start, end: endOfYesterday };
+      }
+      if (preset === "last14") {
+        const start = new Date(startOfToday);
+        start.setDate(start.getDate() - 14);
+        return { start, end: endOfYesterday };
+      }
+      return null;
+    }
+
+    async function applyTimePreset(preset) {
+      if (preset === "custom") return;
+      const range = getPresetRange(preset);
+      if (!range) return;
+      startTimeEl.value = toDateTimeLocalValue(range.start);
+      endTimeEl.value = toDateTimeLocalValue(range.end);
+      formatToolbarRange();
+      await refreshEventOptions();
+    }
+
+    function createStep(index) {
+      return {
+        id: `step_${Date.now()}_${index}`,
+        step_name: `步骤${index + 1}`,
+        event: "",
+        filter_column: "",
+        filter_operator: "=",
+        filter_value: "",
+      };
+    }
+
+    function buildGlobalParams() {
+      const params = new URLSearchParams();
+      if (startTimeEl.value) params.set("start_time", startTimeEl.value);
+      if (endTimeEl.value) params.set("end_time", endTimeEl.value);
+      return params;
+    }
+
+    async function loadEventOptions() {
+      const response = await fetch(`/api/funnel-event-options?${buildGlobalParams().toString()}`);
+      if (!response.ok) throw new Error("事件列表加载失败");
+      state.eventOptions = await response.json();
+    }
+
+    async function loadFieldSchemaForEvent(eventName) {
+      const cacheKey = JSON.stringify({ event: eventName || "", start: startTimeEl.value || "", end: endTimeEl.value || "" });
+      if (state.stepSchemaCache.has(cacheKey)) return state.stepSchemaCache.get(cacheKey);
+      const params = buildGlobalParams();
+      if (eventName) params.set("event", eventName);
+      const response = await fetch(`/api/funnel-field-schema?${params.toString()}`);
+      if (!response.ok) throw new Error("字段列表加载失败");
+      const rows = await response.json();
+      const fields = [...new Set(rows.map((item) => item.col_name))];
+      state.stepSchemaCache.set(cacheKey, fields);
+      return fields;
+    }
+
+    function refreshDisplayStepOptions() {
+      displayStepEl.innerHTML = state.steps
+        .map((step, index) => `<option value="${index + 1}">${step.step_name || `步骤${index + 1}`}</option>`)
+        .join("");
+      if (!displayStepEl.value && state.steps.length) {
+        displayStepEl.value = "1";
+      }
+    }
+
+    async function renderSteps() {
+      stepListEl.innerHTML = "";
+      refreshDisplayStepOptions();
+
+      for (const [index, step] of state.steps.entries()) {
+        const fields = step.event ? await loadFieldSchemaForEvent(step.event) : [];
+        const filterOpen = state.filterPanelOpen.has(step.id);
+        const card = document.createElement("div");
+        card.className = "step-card";
+        card.innerHTML = `
+          <div class="step-head">
+            <div class="step-main">
+              <span class="step-index">${index + 1}</span>
+              <strong>${step.step_name}</strong>
+            </div>
+            ${state.steps.length > 2 ? `<button class="button-danger" type="button" data-remove-step="${step.id}" style="width:64px;height:30px;">删除</button>` : ""}
+          </div>
+          <div class="step-compact">
+            <div class="field">
+              <label>事件名</label>
+              <select data-role="event"></select>
+            </div>
+            <div class="field">
+              <label>筛选</label>
+              <button class="button-secondary" type="button" data-toggle-filter="${step.id}">${filterOpen ? "收起" : "筛选"}</button>
+            </div>
+            <div class="field">
+              <label>名称</label>
+              <input data-role="step-name" value="${step.step_name}">
+            </div>
+          </div>
+          <div class="step-filter-panel ${filterOpen ? "is-open" : ""}">
+            <div class="field">
+              <label>筛选列</label>
+              <select data-role="filter-column"></select>
+            </div>
+            <div class="field">
+              <label>运算符</label>
+              <select data-role="filter-operator">
+                <option value="=">=</option>
+                <option value="!=">!=</option>
+                <option value=">">></option>
+                <option value=">=">>=</option>
+                <option value="<"><</option>
+                <option value="<="><=</option>
+                <option value="contains">contains</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>筛选值</label>
+              <input data-role="filter-value" placeholder="例如 1234">
+            </div>
+          </div>
+        `;
+
+        const stepNameEl = card.querySelector('[data-role="step-name"]');
+        const eventEl = card.querySelector('[data-role="event"]');
+        const filterColumnEl = card.querySelector('[data-role="filter-column"]');
+        const filterOperatorEl = card.querySelector('[data-role="filter-operator"]');
+        const filterValueEl = card.querySelector('[data-role="filter-value"]');
+        const toggleFilterButton = card.querySelector("[data-toggle-filter]");
+
+        eventEl.innerHTML = ['<option value="">请选择事件</option>']
+          .concat(state.eventOptions.map((name) => `<option value="${name}">${name}</option>`))
+          .join("");
+        eventEl.value = step.event;
+
+        filterColumnEl.innerHTML = ['<option value="">不设置</option>']
+          .concat(fields.map((name) => `<option value="${name}">${name}</option>`))
+          .join("");
+        if (step.filter_column && fields.includes(step.filter_column)) {
+          filterColumnEl.value = step.filter_column;
+        }
+        filterOperatorEl.value = step.filter_operator;
+        filterValueEl.value = step.filter_value;
+
+        stepNameEl.addEventListener("input", () => {
+          step.step_name = stepNameEl.value || `步骤${index + 1}`;
+          refreshDisplayStepOptions();
+        });
+
+        eventEl.addEventListener("change", async () => {
+          step.event = eventEl.value;
+          step.filter_column = "";
+          await renderSteps();
+        });
+
+        if (toggleFilterButton) {
+          toggleFilterButton.addEventListener("click", async () => {
+            if (state.filterPanelOpen.has(step.id)) {
+              state.filterPanelOpen.delete(step.id);
+            } else {
+              state.filterPanelOpen.add(step.id);
+            }
+            await renderSteps();
+          });
+        }
+
+        filterColumnEl.addEventListener("change", () => {
+          step.filter_column = filterColumnEl.value;
+        });
+        filterOperatorEl.addEventListener("change", () => {
+          step.filter_operator = filterOperatorEl.value;
+        });
+        filterValueEl.addEventListener("input", () => {
+          step.filter_value = filterValueEl.value;
+        });
+
+        const removeButton = card.querySelector("[data-remove-step]");
+        if (removeButton) {
+          removeButton.addEventListener("click", async () => {
+            state.steps = state.steps.filter((item) => item.id !== step.id);
+            state.filterPanelOpen.delete(step.id);
+            await renderSteps();
+          });
+        }
+
+        stepListEl.appendChild(card);
+      }
+
+      stepCountEl.textContent = String(state.steps.length);
+    }
+
+    function buildQueryParams() {
+      const params = buildGlobalParams();
+      params.set("window_value", windowValueEl.value || "7");
+      params.set("window_unit", windowUnitEl.value || "day");
+      state.steps.forEach((step) => {
+        params.append("step_name", step.step_name || "");
+        params.append("step_event", step.event || "");
+        params.append("step_filter_column", step.filter_column || "");
+        params.append("step_filter_operator", step.filter_operator || "=");
+        params.append("step_filter_value", step.filter_value || "");
+      });
+      return params;
+    }
+
+    function getDailyRowsForSelectedStep() {
+      const stepIndex = Number(displayStepEl.value || 1);
+      return (state.result.daily || [])
+        .filter((item) => Number(item.step_index) === stepIndex)
+        .sort((a, b) => String(a.cohort_date).localeCompare(String(b.cohort_date)));
+    }
+
+    function renderFunnelChart() {
+      const rows = state.result.summary || [];
+      if (!rows.length) {
+        chartWrapEl.innerHTML = '<div class="empty">当前条件下没有漏斗结果</div>';
+        return;
+      }
+
+      const width = 980;
+      const height = 430;
+      const segmentHeight = 74;
+      const leftPadding = 64;
+      const svgParts = rows.map((row, index) => {
+        const topWidth = 660 - index * 82;
+        const bottomWidth = Math.max(topWidth - 60, 160);
+        const y = 26 + index * (segmentHeight + 10);
+        const labelCenterX = leftPadding + topWidth / 2;
+        const points = [
+          `${leftPadding},${y}`,
+          `${leftPadding + topWidth},${y}`,
+          `${leftPadding + bottomWidth},${y + segmentHeight}`,
+          `${leftPadding},${y + segmentHeight}`,
+        ].join(" ");
+        return `
+          <g>
+            <polygon points="${points}" fill="rgba(79,109,245,${0.94 - index * 0.1})" stroke="#ffffff" stroke-width="2"></polygon>
+            <text x="${labelCenterX}" y="${y + 28}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">${row.step_name}</text>
+            <text x="${labelCenterX}" y="${y + 52}" text-anchor="middle" fill="#ffffff" font-size="13">${row.users} 用户 / ${(Number(row.rate) * 100).toFixed(2)}%</text>
+          </g>
+        `;
+      }).join("");
+
+      chartWrapEl.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="漏斗图">${svgParts}</svg>`;
+      metricLabelEl.textContent = rows.map((row) => row.step_name).join("→");
+      chartMetaEl.textContent = "按步骤顺序展示整体转化结果";
+    }
+
+    function renderDailyChart() {
+      const rows = getDailyRowsForSelectedStep();
+      if (!rows.length) {
+        chartWrapEl.innerHTML = '<div class="empty">当前步骤没有按日期渗透率结果</div>';
+        return;
+      }
+
+      const width = 980;
+      const height = 430;
+      const padding = { top: 28, right: 24, bottom: 42, left: 54 };
+      const plotWidth = width - padding.left - padding.right;
+      const plotHeight = height - padding.top - padding.bottom;
+      const xStep = rows.length > 1 ? plotWidth / (rows.length - 1) : 0;
+      const points = rows.map((row, index) => {
+        const value = Number(row.rate) || 0;
+        const x = padding.left + (rows.length > 1 ? index * xStep : plotWidth / 2);
+        const y = padding.top + plotHeight - value * plotHeight;
+        return { x, y, label: row.cohort_date, value };
+      });
+      const polylinePoints = points.map((point) => `${point.x},${point.y}`).join(" ");
+
+      chartWrapEl.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="步骤渗透率趋势图">
+          <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#d1d5db" stroke-width="1"></line>
+          <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#d1d5db" stroke-width="1"></line>
+          <polyline points="${polylinePoints}" fill="none" stroke="#4f6df5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          ${points.map((point, index) => `
+            <g>
+              <circle cx="${point.x}" cy="${point.y}" r="4" fill="#4f6df5"></circle>
+              <text x="${point.x}" y="${point.y - 10}" text-anchor="middle" fill="#4f6df5" font-size="11" font-weight="600">${(point.value * 100).toFixed(2)}%</text>
+              <text x="${point.x}" y="${height - 16}" text-anchor="${index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}" fill="#6b7280" font-size="12">${point.label}</text>
+            </g>
+          `).join("")}
+        </svg>
+      `;
+
+      const selected = rows[0]?.step_name || `步骤 ${displayStepEl.value || 1}`;
+      metricLabelEl.textContent = selected;
+      chartMetaEl.textContent = `按日期展示 ${selected} 的渗透率`;
+    }
+
+    function renderTable() {
+      if (displayModeEl.value === "funnel") {
+        const rows = state.result.summary || [];
+        if (!rows.length) {
+          tableWrapEl.innerHTML = '<div class="empty" style="height:180px;">暂无结果</div>';
+          tableMetaEl.textContent = "0 rows";
+          return;
+        }
+        tableWrapEl.innerHTML = `
+          <div style="overflow-x:auto;">
+            <table class="detail-table">
+              <thead><tr><th>步骤</th><th>事件名</th><th>用户数</th><th>转化率</th></tr></thead>
+              <tbody>
+                ${rows.map((row) => `
+                  <tr>
+                    <td>${row.step_name}</td>
+                    <td>${row.event}</td>
+                    <td>${row.users}</td>
+                    <td>${(Number(row.rate) * 100).toFixed(2)}%</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        tableMetaEl.textContent = `${rows.length} rows`;
+        return;
+      }
+
+      const rows = getDailyRowsForSelectedStep();
+      if (!rows.length) {
+        tableWrapEl.innerHTML = '<div class="empty" style="height:180px;">暂无结果</div>';
+        tableMetaEl.textContent = "0 rows";
+        return;
+      }
+      tableWrapEl.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table class="detail-table">
+            <thead><tr><th>日期</th><th>步骤</th><th>基础用户数</th><th>到达用户数</th><th>渗透率</th></tr></thead>
+            <tbody>
+              ${rows.map((row) => `
+                <tr>
+                  <td>${row.cohort_date}</td>
+                  <td>${row.step_name}</td>
+                  <td>${row.base_users}</td>
+                  <td>${row.users}</td>
+                  <td>${(Number(row.rate) * 100).toFixed(2)}%</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      tableMetaEl.textContent = `${rows.length} rows`;
+    }
+
+    function refreshView() {
+      if (displayModeEl.value === "daily") {
+        renderDailyChart();
+      } else {
+        renderFunnelChart();
+      }
+      renderTable();
+      formatToolbarRange();
+    }
+
+    async function runQuery() {
+      if (state.steps.some((step) => !step.event)) {
+        throw new Error("请为每个步骤选择事件名");
+      }
+      setStatus("正在计算漏斗...");
+      const response = await fetch(`/api/funnel-query?${buildQueryParams().toString()}`);
+      if (!response.ok) throw new Error("漏斗接口请求失败");
+      state.result = await response.json();
+      refreshView();
+      setStatus("查询完成");
+    }
+
+    async function refreshEventOptions() {
+      state.stepSchemaCache.clear();
+      await loadEventOptions();
+      await renderSteps();
+      formatToolbarRange();
+    }
+
+    document.getElementById("addStepButton").addEventListener("click", async () => {
+      state.steps.push(createStep(state.steps.length));
+      await renderSteps();
+    });
+
+    document.getElementById("queryButton").addEventListener("click", async () => {
+      try {
+        await runQuery();
+      } catch (error) {
+        setStatus(error.message || "请求失败");
+      }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", refreshView);
+    displayModeEl.addEventListener("change", refreshView);
+    displayStepEl.addEventListener("change", refreshView);
+
+    startTimeEl.addEventListener("change", async () => {
+      timePresetEl.value = "custom";
+      await refreshEventOptions();
+    });
+
+    endTimeEl.addEventListener("change", async () => {
+      timePresetEl.value = "custom";
+      await refreshEventOptions();
+    });
+
+    timePresetEl.addEventListener("change", async () => {
+      try {
+        await applyTimePreset(timePresetEl.value);
+      } catch (error) {
+        setStatus(error.message || "应用快捷时间失败");
+      }
+    });
+
+    window.addEventListener("load", async () => {
+      try {
+        state.steps = [createStep(0), createStep(1)];
+        await refreshEventOptions();
+        setStatus("等待查询");
+      } catch (error) {
+        setStatus(error.message || "初始化失败");
+      }
+    });
+  </script>
+</body>
+</html>
