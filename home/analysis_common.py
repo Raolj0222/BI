@@ -46,6 +46,7 @@ class EventsAnalysisBase:
             tuple[str | None, str | None, str | None, str | None, str | None, str | None],
             pd.DataFrame,
         ] = {}
+        self._users_cache: pd.DataFrame | None = None
         self._catalog_cache: dict[str, Any] | None = None
 
     def get_processor(
@@ -75,6 +76,7 @@ class EventsAnalysisBase:
         self._events_cache.clear()
         self._event_base_cache.clear()
         self._schema_cache.clear()
+        self._users_cache = None
         self._catalog_cache = None
 
     def _default_event_catalog(self) -> dict[str, Any]:
@@ -225,6 +227,32 @@ class EventsAnalysisBase:
                     }
                 )
 
+        # Preserve custom user-table field display names stored in catalog.
+        users_records: list[dict[str, Any]] = []
+        for item in previous_catalog.get("schema", []):
+            if not isinstance(item, dict):
+                continue
+            event_name = str(item.get("event") or "").strip()
+            col_name = str(item.get("col_name") or "").strip()
+            if event_name != "users" or not col_name:
+                continue
+            users_records.append(
+                {
+                    "event": event_name,
+                    "col_name": col_name,
+                    "type": str(item.get("type") or "unknown"),
+                    "reason": item.get("reason") if isinstance(item.get("reason"), list) else self.get_reasons_by_type(str(item.get("type") or "unknown")),
+                    "display_name": str(item.get("display_name") or col_name),
+                    "event_display_name": str(item.get("event_display_name") or event_name),
+                }
+            )
+        if users_records:
+            existing_keys = {(str(item.get("event")), str(item.get("col_name"))) for item in records}
+            for item in users_records:
+                item_key = (str(item.get("event")), str(item.get("col_name")))
+                if item_key not in existing_keys:
+                    records.append(item)
+
         return {
             "updated_at": datetime.now().isoformat(timespec="seconds"),
             "refresh_interval_minutes": int(refresh_interval_minutes or self.DEFAULT_CATALOG_REFRESH_MINUTES),
@@ -357,6 +385,169 @@ class EventsAnalysisBase:
             return filtered_df[series.astype("string").str.contains(raw_value, na=False)]
         return filtered_df
 
+    def normalize_filter_group(self, payload: Any) -> dict[str, Any]:
+        if isinstance(payload, str):
+            payload_text = payload.strip()
+            if not payload_text:
+                return {"logic": "and", "conditions": []}
+            try:
+                payload = json.loads(payload_text)
+            except json.JSONDecodeError:
+                return {"logic": "and", "conditions": []}
+        if not isinstance(payload, dict):
+            return {"logic": "and", "conditions": []}
+
+        logic = str(payload.get("logic") or "and").strip().lower()
+        if logic not in {"and", "or"}:
+            logic = "and"
+
+        conditions: list[dict[str, str]] = []
+        raw_conditions = payload.get("conditions")
+        if isinstance(raw_conditions, list):
+            for item in raw_conditions:
+                if not isinstance(item, dict):
+                    continue
+                field = str(item.get("field") or item.get("col_name") or "").strip()
+                operator = str(item.get("operator") or "=").strip().lower()
+                value = str(item.get("value") or "")
+                source = str(item.get("source") or "").strip().lower()
+                if not field:
+                    continue
+                if operator not in {"=", "!=", ">", ">=", "<", "<=", "contains", "not_contains", "is_empty", "is_not_empty"}:
+                    operator = "="
+                if operator not in {"is_empty", "is_not_empty"} and value == "":
+                    continue
+                conditions.append(
+                    {
+                        "source": source,
+                        "field": field,
+                        "operator": operator,
+                        "value": value,
+                    }
+                )
+
+        return {"logic": logic, "conditions": conditions}
+
+    def build_condition_mask(self, df: pd.DataFrame, field: str, operator: str, value: str) -> pd.Series:
+        if field not in df.columns:
+            return pd.Series(False, index=df.index)
+
+        series = df[field]
+        operator = str(operator or "=").strip().lower()
+        raw_value = str(value or "").strip()
+
+        if operator == "is_empty":
+            return series.isna() | (series.astype("string").str.strip() == "")
+        if operator == "is_not_empty":
+            return series.notna() & (series.astype("string").str.strip() != "")
+        if operator == "=":
+            return series.astype("string") == raw_value
+        if operator == "!=":
+            return series.astype("string") != raw_value
+        if operator == "contains":
+            return series.astype("string").str.contains(raw_value, na=False)
+        if operator == "not_contains":
+            return ~series.astype("string").str.contains(raw_value, na=False)
+        if operator in {">", ">=", "<", "<="}:
+            numeric_series = pd.to_numeric(series, errors="coerce")
+            numeric_value = pd.to_numeric(pd.Series([raw_value]), errors="coerce").iloc[0]
+            if pd.isna(numeric_value):
+                return pd.Series(False, index=df.index)
+            if operator == ">":
+                return numeric_series > numeric_value
+            if operator == ">=":
+                return numeric_series >= numeric_value
+            if operator == "<":
+                return numeric_series < numeric_value
+            return numeric_series <= numeric_value
+        return pd.Series(True, index=df.index)
+
+    def apply_filter_group(self, df: pd.DataFrame, filter_group: Any) -> pd.DataFrame:
+        normalized_group = self.normalize_filter_group(filter_group)
+        conditions = normalized_group["conditions"]
+        if not conditions:
+            return df
+
+        logic = normalized_group["logic"]
+        if logic == "or":
+            combined_mask = pd.Series(False, index=df.index)
+            for condition in conditions:
+                combined_mask = combined_mask | self.build_condition_mask(
+                    df,
+                    field=condition["field"],
+                    operator=condition["operator"],
+                    value=condition["value"],
+                )
+        else:
+            combined_mask = pd.Series(True, index=df.index)
+            for condition in conditions:
+                combined_mask = combined_mask & self.build_condition_mask(
+                    df,
+                    field=condition["field"],
+                    operator=condition["operator"],
+                    value=condition["value"],
+                )
+
+        return df[combined_mask].copy()
+
+    def build_legacy_filter_group(
+        self,
+        filter_column: str | None = None,
+        filter_operator: str | None = None,
+        filter_value: str | None = None,
+    ) -> dict[str, Any]:
+        if not filter_column or not filter_operator or filter_value is None or filter_value == "":
+            return {"logic": "and", "conditions": []}
+        return {
+            "logic": "and",
+            "conditions": [
+                {
+                    "source": "event",
+                    "field": filter_column,
+                    "operator": filter_operator,
+                    "value": filter_value,
+                }
+            ],
+        }
+
+    def get_user_attributes_dataframe(self) -> pd.DataFrame:
+        if self._users_cache is not None:
+            return self._users_cache.copy()
+
+        processor = self.get_processor()
+        columns_df = pd.read_sql("SHOW COLUMNS FROM users", processor.engine)
+        columns = [str(column).strip() for column in columns_df.get("Field", []) if str(column).strip()]
+        selected_columns = [column for column in columns if column != "props"]
+        if self.USER_KEY not in selected_columns:
+            return pd.DataFrame(columns=[self.USER_KEY])
+
+        quoted_columns = ", ".join(f"`{column}`" for column in selected_columns)
+        users_df = pd.read_sql(f"SELECT {quoted_columns} FROM users", processor.engine)
+        users_df[self.USER_KEY] = users_df[self.USER_KEY].astype("string").str.strip()
+        users_df = users_df[
+            users_df[self.USER_KEY].notna() &
+            (users_df[self.USER_KEY] != "")
+        ].drop_duplicates(subset=[self.USER_KEY], keep="last")
+        self._users_cache = users_df.reset_index(drop=True)
+        return self._users_cache.copy()
+
+    def filter_events_by_user_attributes(self, events_df: pd.DataFrame, user_filter_group: Any) -> pd.DataFrame:
+        normalized_group = self.normalize_filter_group(user_filter_group)
+        if not normalized_group["conditions"]:
+            return events_df
+        if self.USER_KEY not in events_df.columns:
+            return events_df.iloc[0:0].copy()
+
+        users_df = self.get_user_attributes_dataframe()
+        matched_users_df = self.apply_filter_group(users_df, normalized_group)
+        if matched_users_df.empty:
+            return events_df.iloc[0:0].copy()
+
+        matched_user_ids = set(matched_users_df[self.USER_KEY].dropna().astype("string").str.strip())
+        filtered_df = events_df.copy()
+        event_user_ids = filtered_df[self.USER_KEY].astype("string").str.strip()
+        return filtered_df[event_user_ids.isin(matched_user_ids)].copy()
+
     def get_processed_events(
         self,
         event: str | None = None,
@@ -365,7 +556,22 @@ class EventsAnalysisBase:
         filter_column: str | None = None,
         filter_operator: str | None = None,
         filter_value: str | None = None,
+        filter_group: Any = None,
+        user_filter_group: Any = None,
     ) -> pd.DataFrame:
+        if filter_group is not None or user_filter_group is not None:
+            fetched_df = self.get_processor(
+                event=event,
+                start_time=start_time,
+                end_time=end_time,
+            ).get_events_with_props_columns()
+            fetched_df = self.prepare_events_dataframe(fetched_df)
+            fetched_df = self.apply_filter_group(fetched_df, filter_group)
+            fetched_df = self.filter_events_by_user_attributes(fetched_df, user_filter_group)
+            legacy_group = self.build_legacy_filter_group(filter_column, filter_operator, filter_value)
+            fetched_df = self.apply_filter_group(fetched_df, legacy_group)
+            return fetched_df.reset_index(drop=True)
+
         cache_key = self.get_cache_key(
             event=event,
             start_time=start_time,
@@ -444,6 +650,8 @@ class EventsAnalysisBase:
         filter_column: str | None = None,
         filter_operator: str | None = None,
         filter_value: str | None = None,
+        filter_group: Any = None,
+        user_filter_group: Any = None,
         use_catalog: bool = False,
         force_refresh: bool = False,
     ) -> pd.DataFrame:
@@ -456,6 +664,7 @@ class EventsAnalysisBase:
                 schema_df = schema_df[schema_df["event"] == event]
             return schema_df.reset_index(drop=True)
 
+        use_dynamic_filters = filter_group is not None or user_filter_group is not None
         cache_key = self.get_cache_key(
             event=event,
             start_time=start_time,
@@ -464,7 +673,7 @@ class EventsAnalysisBase:
             filter_operator=filter_operator,
             filter_value=filter_value,
         )
-        if cache_key in self._schema_cache:
+        if not use_dynamic_filters and cache_key in self._schema_cache:
             return self._schema_cache[cache_key].copy()
 
         events_df = self.get_processed_events(
@@ -474,6 +683,8 @@ class EventsAnalysisBase:
             filter_column=filter_column,
             filter_operator=filter_operator,
             filter_value=filter_value,
+            filter_group=filter_group,
+            user_filter_group=user_filter_group,
         )
 
         if events_df.empty:
@@ -498,7 +709,8 @@ class EventsAnalysisBase:
                 )
 
         result_df = pd.DataFrame(records)
-        self._schema_cache[cache_key] = result_df
+        if not use_dynamic_filters:
+            self._schema_cache[cache_key] = result_df
         return result_df.copy()
 
     def list_event_names(

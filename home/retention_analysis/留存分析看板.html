@@ -168,6 +168,27 @@
       gap: 12px;
     }
 
+    .filter-panel-head,
+    .filter-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) 120px minmax(0, 1fr) 82px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-list {
+      display: grid;
+      gap: 10px;
+    }
+
     .field {
       display: grid;
       gap: 6px;
@@ -321,6 +342,10 @@
         grid-template-columns: 1fr;
       }
 
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+
       .hero-head {
         flex-direction: column;
         align-items: flex-start;
@@ -377,9 +402,37 @@
         </div>
       </div>
 
+      <section class="filter-card" style="margin-top:14px;">
+        <div class="filter-panel-head">
+          <h3 class="filter-title">用户属性筛选</h3>
+          <div class="filter-actions">
+            <div class="field" style="width:120px;">
+              <label>新增</label>
+              <button id="addUserFilterButton" type="button">+ 条件</button>
+            </div>
+          </div>
+        </div>
+        <div id="userFilterRows" class="filter-list"></div>
+        <div class="field" id="userFilterLogicField" style="width:140px;">
+          <label for="userFilterLogic">多个条件之间</label>
+          <select id="userFilterLogic">
+            <option value="and">AND</option>
+            <option value="or">OR</option>
+          </select>
+        </div>
+      </section>
+
       <div class="split">
         <section class="filter-card">
-          <h3 class="filter-title">开始事件筛选</h3>
+          <div class="filter-panel-head">
+            <h3 class="filter-title">开始事件筛选</h3>
+            <div class="filter-actions">
+              <div class="field" style="width:120px;">
+                <label>新增</label>
+                <button id="addStartFilterButton" type="button">+ 条件</button>
+              </div>
+            </div>
+          </div>
           <div class="filter-grid">
             <div class="field">
               <label for="startFilterColumn">筛选列</label>
@@ -402,10 +455,26 @@
               <input id="startFilterValue" placeholder="例如 1234">
             </div>
           </div>
+          <div id="startFilterRows" class="filter-list"></div>
+          <div class="field" id="startFilterLogicField" style="width:140px;">
+            <label for="startFilterLogic">多个条件之间</label>
+            <select id="startFilterLogic">
+              <option value="and">AND</option>
+              <option value="or">OR</option>
+            </select>
+          </div>
         </section>
 
         <section class="filter-card">
-          <h3 class="filter-title">结束事件筛选</h3>
+          <div class="filter-panel-head">
+            <h3 class="filter-title">结束事件筛选</h3>
+            <div class="filter-actions">
+              <div class="field" style="width:120px;">
+                <label>新增</label>
+                <button id="addEndFilterButton" type="button">+ 条件</button>
+              </div>
+            </div>
+          </div>
           <div class="filter-grid">
             <div class="field">
               <label for="endFilterColumn">筛选列</label>
@@ -427,6 +496,14 @@
               <label for="endFilterValue">筛选值</label>
               <input id="endFilterValue" placeholder="例如 1234">
             </div>
+          </div>
+          <div id="endFilterRows" class="filter-list"></div>
+          <div class="field" id="endFilterLogicField" style="width:140px;">
+            <label for="endFilterLogic">多个条件之间</label>
+            <select id="endFilterLogic">
+              <option value="and">AND</option>
+              <option value="or">OR</option>
+            </select>
           </div>
         </section>
       </div>
@@ -496,6 +573,18 @@
     const endFilterColumnEl = document.getElementById("endFilterColumn");
     const endFilterOperatorEl = document.getElementById("endFilterOperator");
     const endFilterValueEl = document.getElementById("endFilterValue");
+    const userFilterLogicEl = document.getElementById("userFilterLogic");
+    const userFilterLogicFieldEl = document.getElementById("userFilterLogicField");
+    const userFilterRowsEl = document.getElementById("userFilterRows");
+    const addUserFilterButtonEl = document.getElementById("addUserFilterButton");
+    const startFilterLogicEl = document.getElementById("startFilterLogic");
+    const startFilterLogicFieldEl = document.getElementById("startFilterLogicField");
+    const startFilterRowsEl = document.getElementById("startFilterRows");
+    const addStartFilterButtonEl = document.getElementById("addStartFilterButton");
+    const endFilterLogicEl = document.getElementById("endFilterLogic");
+    const endFilterLogicFieldEl = document.getElementById("endFilterLogicField");
+    const endFilterRowsEl = document.getElementById("endFilterRows");
+    const addEndFilterButtonEl = document.getElementById("addEndFilterButton");
     const displayModeEl = document.getElementById("displayMode");
     const displayDayEl = document.getElementById("displayDay");
     const refreshButtonEl = document.getElementById("refreshButton");
@@ -506,6 +595,12 @@
     const chartMetaEl = document.getElementById("chartMeta");
     const tableMetaEl = document.getElementById("tableMeta");
     let retentionRows = [];
+    let userFieldOptions = [];
+    let startFieldOptions = [];
+    let endFieldOptions = [];
+    let userFilterGroup = { logic: "and", conditions: [] };
+    let startFilterGroup = { logic: "and", conditions: [] };
+    let endFilterGroup = { logic: "and", conditions: [] };
 
     function setStatus(message) {
       statusEl.textContent = message;
@@ -528,6 +623,154 @@
         return "用户ID / user_id";
       }
       return fieldName;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function createFilterCondition(source = "event") {
+      return {
+        id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        source,
+        field: "",
+        operator: "=",
+        value: ""
+      };
+    }
+
+    function normalizeFilterGroup(group, source = "event") {
+      const logic = group?.logic === "or" ? "or" : "and";
+      const conditions = Array.isArray(group?.conditions)
+        ? group.conditions.map((condition) => ({
+            id: condition.id || `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            source: condition.source || source,
+            field: condition.field || condition.col_name || "",
+            operator: condition.operator || "=",
+            value: condition.value ?? ""
+          }))
+        : [];
+      return { logic, conditions };
+    }
+
+    function serializeFilterGroup(group, source = "event") {
+      const normalized = normalizeFilterGroup(group, source);
+      return {
+        logic: normalized.logic,
+        conditions: normalized.conditions
+          .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
+          .map((condition) => ({
+            source,
+            field: condition.field,
+            operator: condition.operator || "=",
+            value: condition.value ?? ""
+          }))
+      };
+    }
+
+    function operatorOptions(selectedValue = "=") {
+      return [
+        ["=", "="],
+        ["!=", "!="],
+        [">", ">"],
+        [">=", ">="],
+        ["<", "<"],
+        ["<=", "<="],
+        ["contains", "contains"],
+        ["not_contains", "not contains"],
+        ["is_empty", "为空"],
+        ["is_not_empty", "不为空"]
+      ].map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function renderFilterGroupEditor(container, group, fields, source, onChange) {
+      if (!group.conditions.length) {
+        container.innerHTML = '<div class="meta">未设置筛选条件</div>';
+        return;
+      }
+      container.innerHTML = group.conditions.map((condition) => `
+        <div class="filter-row" data-filter-id="${condition.id}">
+          <div class="field">
+            <label>字段</label>
+            <select data-role="filter-field">
+              <option value="">请选择字段</option>
+              ${fields.map((item) => {
+                const rawName = item.col_name || "";
+                const displayName = item.display_name || formatFieldLabel(rawName);
+                const label = displayName === rawName ? formatFieldLabel(rawName) : `${displayName} / ${formatFieldLabel(rawName)}`;
+                return `<option value="${escapeHtml(rawName)}" ${rawName === condition.field ? "selected" : ""}>${escapeHtml(label)}</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>运算符</label>
+            <select data-role="filter-operator">${operatorOptions(condition.operator)}</select>
+          </div>
+          <div class="field">
+            <label>值</label>
+            <input data-role="filter-value" value="${escapeHtml(condition.value)}" placeholder="例如 1234">
+          </div>
+          <div class="field">
+            <label>删除</label>
+            <button data-role="filter-remove" type="button">删除</button>
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
+        const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
+        if (!condition) return;
+        rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", (event) => {
+          condition.field = event.target.value;
+          condition.source = source;
+          onChange();
+        });
+        rowEl.querySelector('[data-role="filter-operator"]').addEventListener("change", (event) => {
+          condition.operator = event.target.value;
+          onChange();
+        });
+        rowEl.querySelector('[data-role="filter-value"]').addEventListener("input", (event) => {
+          condition.value = event.target.value;
+          onChange();
+        });
+        rowEl.querySelector('[data-role="filter-remove"]').addEventListener("click", () => {
+          const index = group.conditions.findIndex((item) => item.id === condition.id);
+          if (index >= 0) group.conditions.splice(index, 1);
+          onChange();
+        });
+      });
+    }
+
+    async function loadUserFieldOptions() {
+      if (userFieldOptions.length) return userFieldOptions;
+      const response = await fetch("/api/event-management-schema?source=users");
+      if (!response.ok) throw new Error("用户属性字段加载失败");
+      const rows = await response.json();
+      userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
+      return userFieldOptions;
+    }
+
+    async function renderUserFilterRows() {
+      userFilterLogicEl.value = userFilterGroup.logic;
+      userFilterLogicFieldEl.style.display = userFilterGroup.conditions.length > 1 ? "" : "none";
+      renderFilterGroupEditor(userFilterRowsEl, userFilterGroup, await loadUserFieldOptions(), "user", renderUserFilterRows);
+    }
+
+    function renderStartFilterRows() {
+      startFilterLogicEl.value = startFilterGroup.logic;
+      startFilterLogicFieldEl.style.display = startFilterGroup.conditions.length > 1 ? "" : "none";
+      renderFilterGroupEditor(startFilterRowsEl, startFilterGroup, startFieldOptions, "event", renderStartFilterRows);
+    }
+
+    function renderEndFilterRows() {
+      endFilterLogicEl.value = endFilterGroup.logic;
+      endFilterLogicFieldEl.style.display = endFilterGroup.conditions.length > 1 ? "" : "none";
+      renderFilterGroupEditor(endFilterRowsEl, endFilterGroup, endFieldOptions, "event", renderEndFilterRows);
     }
 
     function getEventOptionValue(option) {
@@ -674,6 +917,9 @@
       startFilterValueEl.value = payload.start_filter_value || "";
       endFilterOperatorEl.value = payload.end_filter_operator || "=";
       endFilterValueEl.value = payload.end_filter_value || "";
+      userFilterGroup = normalizeFilterGroup(payload.user_filter_group, "user");
+      startFilterGroup = normalizeFilterGroup(payload.start_filter_group, "event");
+      endFilterGroup = normalizeFilterGroup(payload.end_filter_group, "event");
 
       await bootstrap();
 
@@ -683,6 +929,9 @@
 
       startFilterColumnEl.value = payload.start_filter_column || "";
       endFilterColumnEl.value = payload.end_filter_column || "";
+      await renderUserFilterRows();
+      renderStartFilterRows();
+      renderEndFilterRows();
       clearEditPayload();
       setStatus("已加载看板中的图表配置");
     }
@@ -705,6 +954,19 @@
         params.set("end_filter_column", endFilterColumnEl.value);
         params.set("end_filter_operator", endFilterOperatorEl.value);
         params.set("end_filter_value", endFilterValueEl.value);
+      }
+
+      const serializedUserFilters = serializeFilterGroup(userFilterGroup, "user");
+      if (serializedUserFilters.conditions.length) {
+        params.set("user_filter_group", JSON.stringify(serializedUserFilters));
+      }
+      const serializedStartFilters = serializeFilterGroup(startFilterGroup, "event");
+      if (serializedStartFilters.conditions.length) {
+        params.set("start_filter_group", JSON.stringify(serializedStartFilters));
+      }
+      const serializedEndFilters = serializeFilterGroup(endFilterGroup, "event");
+      if (serializedEndFilters.conditions.length) {
+        params.set("end_filter_group", JSON.stringify(serializedEndFilters));
       }
 
       return params;
@@ -759,13 +1021,18 @@
       if (currentValue && uniqueFields.some((item) => item.col_name === currentValue)) {
         targetSelect.value = currentValue;
       }
+      return uniqueFields;
     }
 
     async function refreshFilterSchemas() {
-      await Promise.all([
+      const [startFields, endFields] = await Promise.all([
         loadFieldSchemaForEvent(startEventEl.value, startFilterColumnEl, startFilterColumnEl.value),
         loadFieldSchemaForEvent(endEventEl.value, endFilterColumnEl, endFilterColumnEl.value),
       ]);
+      startFieldOptions = startFields || [];
+      endFieldOptions = endFields || [];
+      renderStartFilterRows();
+      renderEndFilterRows();
     }
 
     function getSelectedRetentionDay() {
@@ -900,6 +1167,9 @@
           end_filter_column: endFilterColumnEl.value,
           end_filter_operator: endFilterOperatorEl.value,
           end_filter_value: endFilterValueEl.value,
+          user_filter_group: serializeFilterGroup(userFilterGroup, "user"),
+          start_filter_group: serializeFilterGroup(startFilterGroup, "event"),
+          end_filter_group: serializeFilterGroup(endFilterGroup, "event"),
           display_mode: displayModeEl.value,
           display_day: displayDayEl.value
         },
@@ -1032,6 +1302,7 @@
     async function bootstrap() {
       await loadEventOptions();
       await refreshFilterSchemas();
+      await renderUserFilterRows();
     }
 
     document.getElementById("queryButton").addEventListener("click", async () => {
@@ -1055,6 +1326,27 @@
       } catch (error) {
         setStatus(error.message || "保存到看板失败");
       }
+    });
+    userFilterLogicEl.addEventListener("change", () => {
+      userFilterGroup.logic = userFilterLogicEl.value;
+    });
+    addUserFilterButtonEl.addEventListener("click", async () => {
+      userFilterGroup.conditions.push(createFilterCondition("user"));
+      await renderUserFilterRows();
+    });
+    startFilterLogicEl.addEventListener("change", () => {
+      startFilterGroup.logic = startFilterLogicEl.value;
+    });
+    addStartFilterButtonEl.addEventListener("click", () => {
+      startFilterGroup.conditions.push(createFilterCondition("event"));
+      renderStartFilterRows();
+    });
+    endFilterLogicEl.addEventListener("change", () => {
+      endFilterGroup.logic = endFilterLogicEl.value;
+    });
+    addEndFilterButtonEl.addEventListener("click", () => {
+      endFilterGroup.conditions.push(createFilterCondition("event"));
+      renderEndFilterRows();
     });
 
     startEventEl.addEventListener("change", async () => {

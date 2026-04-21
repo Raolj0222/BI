@@ -24,6 +24,8 @@ class EventAnalysisAPI(EventsAnalysisBase):
         filter_column: str | None = None,
         filter_operator: str | None = None,
         filter_value: str | None = None,
+        filter_group: Any = None,
+        user_filter_group: Any = None,
     ) -> pd.DataFrame:
         return self.get_event_schema(
             event=event,
@@ -32,6 +34,8 @@ class EventAnalysisAPI(EventsAnalysisBase):
             filter_column=filter_column,
             filter_operator=filter_operator,
             filter_value=filter_value,
+            filter_group=filter_group,
+            user_filter_group=user_filter_group,
             use_catalog=True,
         )
 
@@ -46,6 +50,8 @@ class EventAnalysisAPI(EventsAnalysisBase):
         filter_column: str | None = None,
         filter_operator: str | None = None,
         filter_value: str | None = None,
+        filter_group: Any = None,
+        user_filter_group: Any = None,
     ) -> pd.DataFrame:
         events_df = self.get_processed_events(
             event=event,
@@ -54,6 +60,8 @@ class EventAnalysisAPI(EventsAnalysisBase):
             filter_column=filter_column,
             filter_operator=filter_operator,
             filter_value=filter_value,
+            filter_group=filter_group,
+            user_filter_group=user_filter_group,
         )
 
         if events_df.empty:
@@ -98,6 +106,8 @@ class EventAnalysisAPI(EventsAnalysisBase):
                 filter_column=kwargs.get("filter_column"),
                 filter_operator=kwargs.get("filter_operator"),
                 filter_value=kwargs.get("filter_value"),
+                filter_group=kwargs.get("filter_group"),
+                user_filter_group=kwargs.get("user_filter_group"),
             )
 
         if interface_name == "\u7b5b\u9009\u6570\u636e":
@@ -111,6 +121,8 @@ class EventAnalysisAPI(EventsAnalysisBase):
                 filter_column=kwargs.get("filter_column"),
                 filter_operator=kwargs.get("filter_operator"),
                 filter_value=kwargs.get("filter_value"),
+                filter_group=kwargs.get("filter_group"),
+                user_filter_group=kwargs.get("user_filter_group"),
             )
 
         if interface_name == "\u4e8b\u4ef6\u5217\u8868":

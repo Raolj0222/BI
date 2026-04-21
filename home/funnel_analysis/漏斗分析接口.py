@@ -35,8 +35,8 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
             use_catalog=True,
         )
 
-    def _normalize_steps(self, steps: list[dict[str, Any]]) -> list[dict[str, str]]:
-        normalized: list[dict[str, str]] = []
+    def _normalize_steps(self, steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        normalized: list[dict[str, Any]] = []
         for index, step in enumerate(steps, start=1):
             event_name = str(step.get("event") or "").strip()
             if not event_name:
@@ -49,6 +49,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
                     "filter_column": str(step.get("filter_column") or "").strip(),
                     "filter_operator": str(step.get("filter_operator") or "=").strip(),
                     "filter_value": str(step.get("filter_value") or ""),
+                    "filter_group": step.get("filter_group"),
                 }
             )
         return normalized
@@ -62,6 +63,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
         filter_column: str,
         filter_operator: str,
         filter_value: str,
+        filter_group: Any = None,
     ) -> pd.Timestamp | None:
         candidates = user_events[
             (user_events["event"] == event_name)
@@ -74,6 +76,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
             filter_operator=filter_operator or None,
             filter_value=filter_value if filter_value != "" else None,
         )
+        candidates = self.apply_filter_group(candidates, filter_group)
         if candidates.empty:
             return None
         return candidates["event_time"].min()
@@ -81,7 +84,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
     def _get_first_step_candidates(
         self,
         user_events: pd.DataFrame,
-        first_step: dict[str, str],
+        first_step: dict[str, Any],
     ) -> pd.DataFrame:
         candidates = user_events[user_events["event"] == first_step["event"]].copy()
         candidates = self.filter_events_by_condition(
@@ -90,6 +93,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
             filter_operator=first_step["filter_operator"] or None,
             filter_value=first_step["filter_value"] if first_step["filter_value"] != "" else None,
         )
+        candidates = self.apply_filter_group(candidates, first_step.get("filter_group"))
         if candidates.empty:
             return candidates
         return candidates.sort_values("event_time")
@@ -97,7 +101,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
     def _calculate_user_progress(
         self,
         user_events: pd.DataFrame,
-        normalized_steps: list[dict[str, str]],
+        normalized_steps: list[dict[str, Any]],
         window_delta: pd.Timedelta,
     ) -> tuple[int, pd.Timestamp | None]:
         first_step = normalized_steps[0]
@@ -120,6 +124,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
                     filter_column=step["filter_column"],
                     filter_operator=step["filter_operator"],
                     filter_value=step["filter_value"],
+                    filter_group=step.get("filter_group"),
                 )
                 if next_time is None:
                     break
@@ -144,6 +149,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
         end_time: str | None = None,
         window_value: int = 7,
         window_unit: str = "day",
+        user_filter_group: Any = None,
     ) -> dict[str, list[dict[str, Any]]]:
         user_key = self.USER_KEY
         normalized_steps = self._normalize_steps(steps)
@@ -165,6 +171,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
             event=None,
             start_time=start_time,
             end_time=end_time,
+            user_filter_group=user_filter_group,
         )
         if events_df.empty:
             return {"summary": [], "daily": []}
@@ -266,6 +273,7 @@ class FunnelAnalysisAPI(EventsAnalysisBase):
                 end_time=kwargs.get("end_time"),
                 window_value=kwargs.get("window_value", 7),
                 window_unit=kwargs.get("window_unit", "day"),
+                user_filter_group=kwargs.get("user_filter_group"),
             )
 
         raise ValueError(f"不支持的接口参数: {interface_name}")

@@ -158,6 +158,20 @@ def dataframe_to_records(df: pd.DataFrame) -> list[dict]:
     return df.to_dict(orient="records")
 
 
+def parse_json_query_param(params: dict[str, list[str]], key: str) -> object | None:
+    raw_value = params.get(key, [None])[0]
+    return parse_json_value(raw_value)
+
+
+def parse_json_value(raw_value: str | None) -> object | None:
+    if not raw_value:
+        return None
+    try:
+        return json.loads(raw_value)
+    except json.JSONDecodeError:
+        return None
+
+
 def default_dashboard_state() -> dict:
     board_id = "board_default"
     return {
@@ -805,6 +819,8 @@ class AppHandler(BaseHTTPRequestHandler):
             filter_column=params.get("filter_column", [None])[0],
             filter_operator=params.get("filter_operator", [None])[0],
             filter_value=params.get("filter_value", [None])[0],
+            filter_group=parse_json_query_param(params, "filter_group"),
+            user_filter_group=parse_json_query_param(params, "user_filter_group"),
         )
         self.send_json_response(dataframe_to_records(result_df))
 
@@ -827,6 +843,8 @@ class AppHandler(BaseHTTPRequestHandler):
             filter_column=params.get("filter_column", [None])[0],
             filter_operator=params.get("filter_operator", [None])[0],
             filter_value=params.get("filter_value", [None])[0],
+            filter_group=parse_json_query_param(params, "filter_group"),
+            user_filter_group=parse_json_query_param(params, "user_filter_group"),
         )
         self.send_json_response(dataframe_to_records(result_df))
 
@@ -882,6 +900,9 @@ class AppHandler(BaseHTTPRequestHandler):
             end_filter_column=params.get("end_filter_column", [None])[0],
             end_filter_operator=params.get("end_filter_operator", [None])[0],
             end_filter_value=params.get("end_filter_value", [None])[0],
+            start_filter_group=parse_json_query_param(params, "start_filter_group"),
+            end_filter_group=parse_json_query_param(params, "end_filter_group"),
+            user_filter_group=parse_json_query_param(params, "user_filter_group"),
         )
         self.send_json_response(dataframe_to_records(result_df))
 
@@ -914,6 +935,7 @@ class AppHandler(BaseHTTPRequestHandler):
         step_filter_columns = params.get("step_filter_column", [])
         step_filter_operators = params.get("step_filter_operator", [])
         step_filter_values = params.get("step_filter_value", [])
+        step_filter_groups = params.get("step_filter_group", [])
         steps = []
 
         for index, event_name in enumerate(step_events):
@@ -924,6 +946,7 @@ class AppHandler(BaseHTTPRequestHandler):
                     "filter_column": step_filter_columns[index] if index < len(step_filter_columns) else "",
                     "filter_operator": step_filter_operators[index] if index < len(step_filter_operators) else "=",
                     "filter_value": step_filter_values[index] if index < len(step_filter_values) else "",
+                    "filter_group": parse_json_value(step_filter_groups[index] if index < len(step_filter_groups) else None),
                 }
             )
 
@@ -934,6 +957,7 @@ class AppHandler(BaseHTTPRequestHandler):
             end_time=normalize_datetime(params.get("end_time", [None])[0]),
             window_value=params.get("window_value", ["7"])[0],
             window_unit=params.get("window_unit", ["day"])[0],
+            user_filter_group=parse_json_query_param(params, "user_filter_group"),
         )
         self.send_json_response(result)
 
@@ -949,13 +973,20 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def serve_event_management_schema(self, query: str) -> None:
         params = parse_qs(query)
-        result_df = event_management_api.handle(
-            "\u4e8b\u4ef6\u5c5e\u6027\u5217\u8868",
-            event=params.get("event", [None])[0],
-            start_time=normalize_datetime(params.get("start_time", [None])[0]),
-            end_time=normalize_datetime(params.get("end_time", [None])[0]),
-            force_refresh=params.get("refresh", ["0"])[0] == "1",
-        )
+        source = str(params.get("source", ["events"])[0] or "events").strip().lower()
+        if source == "users":
+            result_df = event_management_api.handle(
+                "\u7528\u6237\u5c5e\u6027\u5217\u8868",
+                force_refresh=params.get("refresh", ["0"])[0] == "1",
+            )
+        else:
+            result_df = event_management_api.handle(
+                "\u4e8b\u4ef6\u5c5e\u6027\u5217\u8868",
+                event=params.get("event", [None])[0],
+                start_time=normalize_datetime(params.get("start_time", [None])[0]),
+                end_time=normalize_datetime(params.get("end_time", [None])[0]),
+                force_refresh=params.get("refresh", ["0"])[0] == "1",
+            )
         self.send_json_response(dataframe_to_records(result_df))
 
     def serve_event_management_settings(self, query: str) -> None:

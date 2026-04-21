@@ -48,6 +48,9 @@ class RetentionAnalysisAPI(EventsAnalysisBase):
         end_filter_column: str | None = None,
         end_filter_operator: str | None = None,
         end_filter_value: str | None = None,
+        start_filter_group: Any = None,
+        end_filter_group: Any = None,
+        user_filter_group: Any = None,
     ) -> pd.DataFrame:
         user_key = self.USER_KEY
         max_day = max(0, min(int(max_day), 30))
@@ -55,6 +58,7 @@ class RetentionAnalysisAPI(EventsAnalysisBase):
             event=None,
             start_time=start_time,
             end_time=end_time,
+            user_filter_group=user_filter_group,
         )
 
         if events_df.empty:
@@ -74,12 +78,14 @@ class RetentionAnalysisAPI(EventsAnalysisBase):
             filter_operator=start_filter_operator,
             filter_value=start_filter_value,
         )
+        start_df = self.apply_filter_group(start_df, start_filter_group)
         end_df = self.filter_events_by_condition(
             end_df,
             filter_column=end_filter_column,
             filter_operator=end_filter_operator,
             filter_value=end_filter_value,
         )
+        end_df = self.apply_filter_group(end_df, end_filter_group)
         start_df = start_df[[user_key, "event_date"]].copy()
         end_df = end_df[[user_key, "event_date"]].copy()
 
@@ -180,6 +186,9 @@ class RetentionAnalysisAPI(EventsAnalysisBase):
                 end_filter_column=kwargs.get("end_filter_column"),
                 end_filter_operator=kwargs.get("end_filter_operator"),
                 end_filter_value=kwargs.get("end_filter_value"),
+                start_filter_group=kwargs.get("start_filter_group"),
+                end_filter_group=kwargs.get("end_filter_group"),
+                user_filter_group=kwargs.get("user_filter_group"),
             )
 
         raise ValueError(f"不支持的接口参数: {interface_name}")

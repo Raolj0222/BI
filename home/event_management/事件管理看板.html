@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -110,6 +110,28 @@
       font-size: 13px;
       letter-spacing: 0.18em;
       text-transform: uppercase;
+    }
+
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
     }
 
     h1, h2 { margin: 0; }
@@ -266,13 +288,17 @@
         <div class="menu-label">元数据</div>
         <button class="menu-item active" type="button" data-view="events">事件</button>
         <button class="menu-item" type="button" data-view="attributes">事件属性</button>
+        <button class="menu-item" type="button" data-view="user_attributes">用户属性</button>
       </section>
     </aside>
 
     <section class="content">
       <section class="hero">
         <p class="eyebrow">Event Catalog</p>
-        <h1 id="pageTitle">事件</h1>
+        <div class="hero-head">
+          <h1 id="pageTitle">事件</h1>
+          <a class="back-home" href="/">返回主页</a>
+        </div>
         <p class="subtitle">事件列表和事件属性会先保存到本地目录文件，分析模型直接读取这份本地缓存。查询时再把用户选择的参数传给对应接口。</p>
       </section>
 
@@ -317,10 +343,11 @@
     </section>
   </main>
 
-  <script>
+    <script>
     const state = {
       activeView: "events",
-      schemaRows: [],
+      eventSchemaRows: [],
+      userSchemaRows: [],
       eventOptions: [],
       filteredRows: [],
       catalogMeta: null,
@@ -341,8 +368,16 @@
     const catalogMetaEl = document.getElementById("catalogMeta");
     const tableWrapEl = document.getElementById("tableWrap");
 
+    function isUserAttributeView() {
+      return state.activeView === "user_attributes";
+    }
+
     function setStatus(message) {
       statusEl.textContent = message;
+    }
+
+    function updateFilterVisibility() {
+      eventSelectEl.style.display = isUserAttributeView() ? "none" : "";
     }
 
     function formatFieldLabel(fieldName) {
@@ -357,7 +392,7 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
+        .replace(/\"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
 
@@ -445,46 +480,53 @@
       }
     }
 
-    async function loadSchemaRows(forceRefresh = false) {
+    async function loadSchemaRows(forceRefresh = false, source = "events") {
       const params = new URLSearchParams();
-      if (eventSelectEl.value) {
+      if (source === "events" && eventSelectEl.value) {
         params.set("event", eventSelectEl.value);
       }
+      params.set("source", source);
       if (forceRefresh) {
         params.set("refresh", "1");
       }
       const response = await fetch(`/api/event-management-schema?${params.toString()}`);
       if (!response.ok) {
-        throw new Error("事件属性接口请求失败");
+        throw new Error("属性接口请求失败");
       }
-      state.schemaRows = await response.json();
+      const rows = await response.json();
+      if (source === "users") {
+        state.userSchemaRows = rows;
+      } else {
+        state.eventSchemaRows = rows;
+      }
     }
 
     function buildEventSummaryRows() {
       const fieldCountMap = new Map();
-      state.schemaRows.forEach((row) => {
+      state.eventSchemaRows.forEach((row) => {
         const eventName = String(row.event || "");
         fieldCountMap.set(eventName, (fieldCountMap.get(eventName) || 0) + 1);
       });
 
       const sourceEvents = eventSelectEl.value
-        ? [{ event: eventSelectEl.value, display_name: state.schemaRows.find((item) => item.event === eventSelectEl.value)?.event_display_name || eventSelectEl.value }]
+        ? [{ event: eventSelectEl.value, display_name: state.eventSchemaRows.find((item) => item.event === eventSelectEl.value)?.event_display_name || eventSelectEl.value }]
         : state.eventOptions;
       return sourceEvents
         .map((eventItem) => {
           const eventName = getEventOptionValue(eventItem);
           return {
-          event: eventName,
-          display_name: state.schemaRows.find((item) => item.event === eventName)?.event_display_name || getEventOptionDisplayName(eventItem),
-          description: "-",
-          event_type: "自定义事件",
-          field_count: fieldCountMap.get(eventName) || 0
-        }})
+            event: eventName,
+            display_name: state.eventSchemaRows.find((item) => item.event === eventName)?.event_display_name || getEventOptionDisplayName(eventItem),
+            description: "-",
+            event_type: "自定义事件",
+            field_count: fieldCountMap.get(eventName) || 0
+          };
+        })
         .sort((a, b) => a.event.localeCompare(b.event));
     }
 
     function buildAttributeRows() {
-      return state.schemaRows
+      return state.eventSchemaRows
         .map((row) => ({
           event: row.event || "",
           col_name: row.col_name || "",
@@ -498,6 +540,16 @@
         });
     }
 
+    function buildUserAttributeRows() {
+      return state.userSchemaRows
+        .map((row) => ({
+          col_name: row.col_name || "",
+          display_name: row.display_name || formatFieldLabel(row.col_name || ""),
+          type: row.type || ""
+        }))
+        .sort((a, b) => a.col_name.localeCompare(b.col_name));
+    }
+
     function applyFilters(rows) {
       const keyword = keywordInputEl.value.trim().toLowerCase();
       const typeValue = typeSelectEl.value;
@@ -509,7 +561,9 @@
     }
 
     function refreshTypeOptions() {
-      const sourceRows = state.activeView === "events" ? buildEventSummaryRows() : buildAttributeRows();
+      const sourceRows = state.activeView === "events"
+        ? buildEventSummaryRows()
+        : (isUserAttributeView() ? buildUserAttributeRows() : buildAttributeRows());
       const typeValues = state.activeView === "events"
         ? [...new Set(sourceRows.map((row) => row.event_type))]
         : [...new Set(sourceRows.map((row) => row.type))];
@@ -539,7 +593,7 @@
           <thead>
             <tr>
               <th>事件名</th>
-              <th>展示名</th>
+              <th>显示名</th>
               <th>描述</th>
               <th>类型</th>
               <th>属性数</th>
@@ -563,7 +617,7 @@
                     <button class="button" type="button" data-save-event="${row.event}">保存</button>
                     <button class="button" type="button" data-cancel-edit="event">取消</button>
                   ` : `
-                    <button class="button" type="button" data-edit-event="${row.event}" data-display-name="${row.display_name}">编辑显示名</button>
+                    <button class="button" type="button" data-edit-event="${row.event}">编辑显示名</button>
                   `}
                 </td>
               </tr>
@@ -641,7 +695,7 @@
                     <button class="button" type="button" data-save-field="${row.event}::${row.col_name}" data-event="${row.event}" data-col-name="${row.col_name}">保存</button>
                     <button class="button" type="button" data-cancel-edit="field">取消</button>
                   ` : `
-                    <button class="button" type="button" data-edit-field="${row.event}::${row.col_name}" data-event="${row.event}" data-col-name="${row.col_name}" data-display-name="${row.display_name}">编辑显示名</button>
+                    <button class="button" type="button" data-edit-field="${row.event}::${row.col_name}" data-event="${row.event}" data-col-name="${row.col_name}">编辑显示名</button>
                   `}
                 </td>
               </tr>
@@ -688,17 +742,97 @@
       });
     }
 
+    function renderUserAttributesTable(rows) {
+      if (!rows.length) {
+        tableWrapEl.innerHTML = '<div class="empty">当前条件下没有用户属性数据</div>';
+        return;
+      }
+
+      tableWrapEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>属性字段</th>
+              <th>显示名</th>
+              <th>类型</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((row) => `
+              <tr>
+                <td class="link-cell">${row.col_name}</td>
+                <td>
+                  ${state.editing && state.editing.targetType === "user_field" && state.editing.colName === row.col_name ? `
+                    <input class="input" style="height:34px;min-width:180px;" data-inline-input="user-field" value="${escapeHtml(row.display_name)}">
+                  ` : escapeHtml(row.display_name)}
+                </td>
+                <td><span class="type-pill">${row.type}</span></td>
+                <td>
+                  ${state.editing && state.editing.targetType === "user_field" && state.editing.colName === row.col_name ? `
+                    <button class="button" type="button" data-save-user-field="${row.col_name}">保存</button>
+                    <button class="button" type="button" data-cancel-edit="user-field">取消</button>
+                  ` : `
+                    <button class="button" type="button" data-edit-user-field="${row.col_name}">编辑显示名</button>
+                  `}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      tableWrapEl.querySelectorAll("[data-edit-user-field]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = {
+            targetType: "user_field",
+            colName: button.dataset.editUserField
+          };
+          renderCurrentView();
+        });
+      });
+
+      tableWrapEl.querySelectorAll("[data-save-user-field]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const input = tableWrapEl.querySelector('[data-inline-input="user-field"]');
+          try {
+            await updateDisplayName({
+              target_type: "user_field",
+              col_name: button.dataset.saveUserField,
+              display_name: (input?.value || "").trim() || button.dataset.saveUserField
+            });
+            state.editing = null;
+            await refreshAll();
+            setStatus("用户属性显示名已更新");
+          } catch (error) {
+            setStatus(error.message || "更新显示名失败");
+          }
+        });
+      });
+
+      tableWrapEl.querySelectorAll('[data-cancel-edit="user-field"]').forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = null;
+          renderCurrentView();
+        });
+      });
+    }
+
     function renderCurrentView() {
       refreshTypeOptions();
-      const sourceRows = state.activeView === "events" ? buildEventSummaryRows() : buildAttributeRows();
+      const sourceRows = state.activeView === "events"
+        ? buildEventSummaryRows()
+        : (isUserAttributeView() ? buildUserAttributeRows() : buildAttributeRows());
       state.filteredRows = applyFilters(sourceRows);
 
-      pageTitleEl.textContent = state.activeView === "events" ? "事件" : "事件属性";
-      tableTitleEl.textContent = state.activeView === "events" ? "事件列表" : "事件属性列表";
+      pageTitleEl.textContent = state.activeView === "events" ? "事件" : (isUserAttributeView() ? "用户属性" : "事件属性");
+      tableTitleEl.textContent = state.activeView === "events" ? "事件列表" : (isUserAttributeView() ? "用户属性列表" : "事件属性列表");
 
       renderMeta();
       if (state.activeView === "events") {
         renderEventsTable(state.filteredRows);
+      } else if (isUserAttributeView()) {
+        renderUserAttributesTable(state.filteredRows);
       } else {
         renderAttributesTable(state.filteredRows);
       }
@@ -706,7 +840,9 @@
 
     function switchView(nextView) {
       state.activeView = nextView;
+      state.editing = null;
       typeSelectEl.value = "";
+      updateFilterVisibility();
       document.querySelectorAll("[data-view]").forEach((item) => {
         item.classList.toggle("active", item.dataset.view === nextView);
       });
@@ -717,7 +853,8 @@
       setStatus(forceRefresh ? "正在从数据库刷新事件目录..." : "正在加载事件管理数据...");
       await loadCatalogMeta(forceRefresh);
       await loadEventOptions(forceRefresh);
-      await loadSchemaRows(forceRefresh);
+      await loadSchemaRows(forceRefresh, "events");
+      await loadSchemaRows(forceRefresh, "users");
       renderCurrentView();
       setStatus(forceRefresh ? "事件目录已更新" : "加载完成");
     }
@@ -733,7 +870,7 @@
 
     eventSelectEl.addEventListener("change", async () => {
       try {
-        await loadSchemaRows();
+        await loadSchemaRows(false, "events");
         renderCurrentView();
       } catch (error) {
         setStatus(error.message || "切换事件失败");
@@ -759,6 +896,7 @@
 
     window.addEventListener("load", async () => {
       try {
+        updateFilterVisibility();
         await refreshAll();
       } catch (error) {
         setStatus(error.message || "初始化失败");
@@ -767,3 +905,4 @@
   </script>
 </body>
 </html>
+

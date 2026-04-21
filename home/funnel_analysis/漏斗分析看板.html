@@ -139,6 +139,21 @@
     .step-compact { display: grid; grid-template-columns: minmax(0, 1fr) 88px minmax(0, 0.82fr); gap: 8px; align-items: end; }
     .step-filter-panel { display: none; gap: 8px; padding-top: 2px; }
     .step-filter-panel.is-open { display: grid; }
+    .filter-panel-head,
+    .filter-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr) 60px;
+      gap: 8px;
+      align-items: end;
+    }
+    .filter-list { display: grid; gap: 8px; }
     .toolbar {
       padding: 10px 12px;
       display: flex;
@@ -186,6 +201,7 @@
     @media (max-width: 1200px) { .page { grid-template-columns: 1fr; } }
     @media (max-width: 860px) {
       .chart-toolbar-grid, .control-grid, .step-compact { grid-template-columns: 1fr; }
+      .filter-row { grid-template-columns: 1fr; }
       .title-row { flex-direction: column; align-items: flex-start; }
     }
   </style>
@@ -219,6 +235,26 @@
               <option value="minute">分钟</option>
             </select>
           </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="filter-panel-head">
+          <h2>用户属性筛选</h2>
+          <div class="filter-actions">
+            <div class="field" style="width:74px;">
+              <label>新增</label>
+              <button id="addUserFilterButton" class="button-secondary" type="button">+ 条件</button>
+            </div>
+          </div>
+        </div>
+        <div id="userFilterRows" class="filter-list" style="margin-top:12px;"></div>
+        <div class="field" id="userFilterLogicField" style="width:96px;margin-top:8px;">
+          <label for="userFilterLogic">多个条件之间</label>
+          <select id="userFilterLogic">
+            <option value="and">AND</option>
+            <option value="or">OR</option>
+          </select>
         </div>
       </section>
 
@@ -354,7 +390,15 @@
       savedToBoard: "\u5df2\u4fdd\u5b58\u5230\u770b\u677f\uff1a"
     };
 
-    const state = { eventOptions: [], stepSchemaCache: new Map(), steps: [], result: { summary: [], daily: [] }, filterPanelOpen: new Set() };
+    const state = {
+      eventOptions: [],
+      userFieldOptions: [],
+      userFilterGroup: { logic: "and", conditions: [] },
+      stepSchemaCache: new Map(),
+      steps: [],
+      result: { summary: [], daily: [] },
+      filterPanelOpen: new Set()
+    };
     const timePresetEl = document.getElementById("timePreset");
     const startTimeEl = document.getElementById("startTime");
     const endTimeEl = document.getElementById("endTime");
@@ -363,6 +407,10 @@
     const displayModeEl = document.getElementById("displayMode");
     const displayStepEl = document.getElementById("displayStep");
     const stepListEl = document.getElementById("stepList");
+    const userFilterLogicEl = document.getElementById("userFilterLogic");
+    const userFilterLogicFieldEl = document.getElementById("userFilterLogicField");
+    const userFilterRowsEl = document.getElementById("userFilterRows");
+    const addUserFilterButtonEl = document.getElementById("addUserFilterButton");
     const statusEl = document.getElementById("status");
     const saveDashboardButtonEl = document.getElementById("saveDashboardButton");
     const chartWrapEl = document.getElementById("chartWrap");
@@ -453,7 +501,7 @@
       await refreshEventOptions();
     }
     function createStep(index) {
-      return { id: `step_${Date.now()}_${index}`, step_name: `${ZH.stepPrefix}${index + 1}`, event: "", filter_column: "", filter_operator: "=", filter_value: "" };
+      return { id: `step_${Date.now()}_${index}`, step_name: `${ZH.stepPrefix}${index + 1}`, event: "", filter_column: "", filter_operator: "=", filter_value: "", filterLogic: "and", eventFilters: [] };
     }
     function buildGlobalParams() {
       const params = new URLSearchParams();
@@ -482,6 +530,99 @@
       if (!fieldName) return "";
       if (fieldName === "user_id") return ZH.userId;
       return fieldName;
+    }
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function createFilterCondition(source = "event") {
+      return { id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`, source, field: "", operator: "=", value: "" };
+    }
+    function normalizeFilterGroup(group, source = "event") {
+      const logic = group?.logic === "or" ? "or" : "and";
+      const conditions = Array.isArray(group?.conditions)
+        ? group.conditions.map((condition) => ({
+            id: condition.id || `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            source: condition.source || source,
+            field: condition.field || condition.col_name || "",
+            operator: condition.operator || "=",
+            value: condition.value ?? ""
+          }))
+        : [];
+      return { logic, conditions };
+    }
+    function serializeFilterGroup(group, source = "event") {
+      const normalized = normalizeFilterGroup(group, source);
+      return {
+        logic: normalized.logic,
+        conditions: normalized.conditions
+          .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
+          .map((condition) => ({ source, field: condition.field, operator: condition.operator || "=", value: condition.value ?? "" }))
+      };
+    }
+    function operatorOptions(selectedValue = "=") {
+      return [["=", "="], ["!=", "!="], [">", ">"], [">=", ">="], ["<", "<"], ["<=", "<="], ["contains", "contains"], ["not_contains", "not contains"], ["is_empty", "为空"], ["is_not_empty", "不为空"]]
+        .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+    async function loadUserFieldOptions() {
+      if (state.userFieldOptions.length) return state.userFieldOptions;
+      const response = await fetch("/api/event-management-schema?source=users");
+      if (!response.ok) throw new Error("用户属性字段加载失败");
+      const rows = await response.json();
+      state.userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
+      return state.userFieldOptions;
+    }
+    function renderFilterGroupEditor(container, group, fields, source, onChange) {
+      if (!group.conditions.length) { container.innerHTML = `<div class="meta">${ZH.notSet}</div>`; return; }
+      container.innerHTML = group.conditions.map((condition) => `
+        <div class="filter-row" data-filter-id="${condition.id}">
+          <div class="field">
+            <label>${ZH.filterColumn}</label>
+            <select data-role="filter-field">
+              <option value="">${ZH.notSet}</option>
+              ${fields.map((item) => {
+                const rawName = item.col_name || "";
+                const displayName = item.display_name || formatFieldLabel(rawName);
+                const label = displayName === rawName ? formatFieldLabel(rawName) : `${displayName} / ${formatFieldLabel(rawName)}`;
+                return `<option value="${escapeHtml(rawName)}" ${rawName === condition.field ? "selected" : ""}>${escapeHtml(label)}</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>${ZH.operator}</label>
+            <select data-role="filter-operator">${operatorOptions(condition.operator)}</select>
+          </div>
+          <div class="field">
+            <label>${ZH.filterValue}</label>
+            <input data-role="filter-value" value="${escapeHtml(condition.value)}" placeholder="${ZH.placeholder}">
+          </div>
+          <div class="field">
+            <label>${ZH.delete}</label>
+            <button class="button-danger" data-role="filter-remove" type="button">${ZH.delete}</button>
+          </div>
+        </div>
+      `).join("");
+      container.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
+        const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
+        if (!condition) return;
+        rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", (event) => { condition.field = event.target.value; condition.source = source; onChange(); });
+        rowEl.querySelector('[data-role="filter-operator"]').addEventListener("change", (event) => { condition.operator = event.target.value; onChange(); });
+        rowEl.querySelector('[data-role="filter-value"]').addEventListener("input", (event) => { condition.value = event.target.value; onChange(); });
+        rowEl.querySelector('[data-role="filter-remove"]').addEventListener("click", () => {
+          const index = group.conditions.findIndex((item) => item.id === condition.id);
+          if (index >= 0) group.conditions.splice(index, 1);
+          onChange();
+        });
+      });
+    }
+    async function renderUserFilterRows() {
+      userFilterLogicEl.value = state.userFilterGroup.logic;
+      userFilterLogicFieldEl.style.display = state.userFilterGroup.conditions.length > 1 ? "" : "none";
+      renderFilterGroupEditor(userFilterRowsEl, state.userFilterGroup, await loadUserFieldOptions(), "user", renderUserFilterRows);
     }
     function getEventOptionValue(option) {
       return typeof option === "string" ? option : String(option?.event || "");
@@ -545,6 +686,20 @@
               <label>${ZH.filterValue}</label>
               <input data-role="filter-value" placeholder="${ZH.placeholder}">
             </div>
+            <div class="filter-panel-head">
+              <div class="field" style="width:74px;">
+                <label>新增</label>
+                <button class="button-secondary" data-role="add-event-filter" type="button">+ 条件</button>
+              </div>
+            </div>
+            <div class="filter-list" data-role="event-filter-list"></div>
+            <div class="field" data-role="event-filter-logic-field" style="width:96px;">
+              <label>多个条件之间</label>
+              <select data-role="event-filter-logic">
+                <option value="and">AND</option>
+                <option value="or">OR</option>
+              </select>
+            </div>
           </div>
         `;
         const stepNameEl = card.querySelector('[data-role="step-name"]');
@@ -552,14 +707,20 @@
         const filterColumnEl = card.querySelector('[data-role="filter-column"]');
         const filterOperatorEl = card.querySelector('[data-role="filter-operator"]');
         const filterValueEl = card.querySelector('[data-role="filter-value"]');
+        const eventFilterLogicEl = card.querySelector('[data-role="event-filter-logic"]');
+        const eventFilterLogicFieldEl = card.querySelector('[data-role="event-filter-logic-field"]');
+        const addEventFilterEl = card.querySelector('[data-role="add-event-filter"]');
+        const eventFilterListEl = card.querySelector('[data-role="event-filter-list"]');
         const toggleFilterButton = card.querySelector("[data-toggle-filter]");
         eventEl.innerHTML = [`<option value="">${ZH.selectEvent}</option>`].concat(state.eventOptions.map((item) => `<option value="${getEventOptionValue(item)}">${getEventOptionLabel(item)}</option>`)).join("");
         eventEl.value = step.event;
         filterColumnEl.innerHTML = `<option value="">${step.event ? "加载中..." : ZH.notSet}</option>`;
         filterOperatorEl.value = step.filter_operator;
         filterValueEl.value = step.filter_value;
+        eventFilterLogicEl.value = step.filterLogic || "and";
+        eventFilterLogicFieldEl.style.display = (step.eventFilters || []).length > 1 ? "" : "none";
         stepNameEl.addEventListener("input", () => { step.step_name = stepNameEl.value || `${ZH.stepPrefix}${index + 1}`; refreshDisplayStepOptions(); });
-        eventEl.addEventListener("change", async () => { step.event = eventEl.value; step.filter_column = ""; await renderSteps(); });
+        eventEl.addEventListener("change", async () => { step.event = eventEl.value; step.filter_column = ""; step.eventFilters = []; await renderSteps(); });
         toggleFilterButton.addEventListener("click", async () => {
           if (state.filterPanelOpen.has(step.id)) state.filterPanelOpen.delete(step.id); else state.filterPanelOpen.add(step.id);
           await renderSteps();
@@ -567,6 +728,12 @@
         filterColumnEl.addEventListener("change", () => { step.filter_column = filterColumnEl.value; });
         filterOperatorEl.addEventListener("change", () => { step.filter_operator = filterOperatorEl.value; });
         filterValueEl.addEventListener("input", () => { step.filter_value = filterValueEl.value; });
+        eventFilterLogicEl.addEventListener("change", () => { step.filterLogic = eventFilterLogicEl.value; });
+        addEventFilterEl.addEventListener("click", async () => {
+          step.eventFilters = step.eventFilters || [];
+          step.eventFilters.push(createFilterCondition("event"));
+          await renderSteps();
+        });
         const removeButton = card.querySelector("[data-remove-step]");
         if (removeButton) removeButton.addEventListener("click", async () => {
           state.steps = state.steps.filter((item) => item.id !== step.id);
@@ -588,6 +755,13 @@
               if (step.filter_column && fields.some((item) => item.col_name === step.filter_column)) {
                 filterColumnEl.value = step.filter_column;
               }
+              renderFilterGroupEditor(
+                eventFilterListEl,
+                { logic: step.filterLogic || "and", conditions: step.eventFilters || [] },
+                fields,
+                "event",
+                renderSteps
+              );
             })
             .catch(() => {
               filterColumnEl.innerHTML = `<option value="">${ZH.notSet}</option>`;
@@ -599,12 +773,17 @@
       const params = buildGlobalParams();
       params.set("window_value", windowValueEl.value || "7");
       params.set("window_unit", windowUnitEl.value || "day");
+      const userFilterGroup = serializeFilterGroup(state.userFilterGroup, "user");
+      if (userFilterGroup.conditions.length) {
+        params.set("user_filter_group", JSON.stringify(userFilterGroup));
+      }
       state.steps.forEach((step) => {
         params.append("step_name", step.step_name || "");
         params.append("step_event", step.event || "");
         params.append("step_filter_column", step.filter_column || "");
         params.append("step_filter_operator", step.filter_operator || "=");
         params.append("step_filter_value", step.filter_value || "");
+        params.append("step_filter_group", JSON.stringify(serializeFilterGroup({ logic: step.filterLogic || "and", conditions: step.eventFilters || [] }, "event")));
       });
       return params;
     }
@@ -770,12 +949,15 @@
           window_unit: windowUnitEl.value,
           display_mode: displayModeEl.value,
           display_step: displayStepEl.value,
+          user_filter_group: serializeFilterGroup(state.userFilterGroup, "user"),
           steps: state.steps.map((step) => ({
             step_name: step.step_name,
             event: step.event,
             filter_column: step.filter_column,
             filter_operator: step.filter_operator,
-            filter_value: step.filter_value
+            filter_value: step.filter_value,
+            filterLogic: step.filterLogic || "and",
+            filter_group: serializeFilterGroup({ logic: step.filterLogic || "and", conditions: step.eventFilters || [] }, "event")
           }))
         },
         tags: payload.tags,
@@ -797,6 +979,8 @@
     }
     async function refreshEventOptions() { state.stepSchemaCache.clear(); await renderSteps(); await loadEventOptions(); await renderSteps(); formatToolbarRange(); }
     document.getElementById("addStepButton").addEventListener("click", async () => { state.steps.push(createStep(state.steps.length)); await renderSteps(); });
+    userFilterLogicEl.addEventListener("change", () => { state.userFilterGroup.logic = userFilterLogicEl.value; });
+    addUserFilterButtonEl.addEventListener("click", async () => { state.userFilterGroup.conditions.push(createFilterCondition("user")); await renderUserFilterRows(); });
     document.getElementById("queryButton").addEventListener("click", async () => { try { await runQuery(); } catch (error) { setStatus(error.message || ZH.requestFailed); } });
     saveDashboardButtonEl.addEventListener("click", async () => { try { await saveCurrentChartToDashboard(); } catch (error) { setStatus(error.message || ZH.saveBoardFailed); } });
     document.getElementById("refreshButton").addEventListener("click", async () => { try { await runQuery(); } catch (error) { setStatus(error.message || ZH.requestFailed); } });
@@ -805,7 +989,7 @@
     startTimeEl.addEventListener("change", async () => { timePresetEl.value = "custom"; await refreshEventOptions(); });
     endTimeEl.addEventListener("change", async () => { timePresetEl.value = "custom"; await refreshEventOptions(); });
     timePresetEl.addEventListener("change", async () => { try { await applyTimePreset(timePresetEl.value); } catch (error) { setStatus(error.message || ZH.presetFailed); } });
-    window.addEventListener("load", async () => { try { state.steps = [createStep(0), createStep(1)]; await renderSteps(); await refreshEventOptions(); setStatus(ZH.waiting); } catch (error) { setStatus(error.message || ZH.initFailed); } });
+    window.addEventListener("load", async () => { try { state.steps = [createStep(0), createStep(1)]; await renderUserFilterRows(); await renderSteps(); await refreshEventOptions(); setStatus(ZH.waiting); } catch (error) { setStatus(error.message || ZH.initFailed); } });
   </script>
 </body>
 </html>
