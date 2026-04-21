@@ -413,7 +413,7 @@
           </div>
         </div>
         <div id="userFilterRows" class="filter-list"></div>
-        <div class="field" id="userFilterLogicField" style="width:140px;">
+        <div class="field" id="userFilterLogicField" style="width:140px;display:none;">
           <label for="userFilterLogic">多个条件之间</label>
           <select id="userFilterLogic">
             <option value="and">AND</option>
@@ -452,11 +452,22 @@
             </div>
             <div class="field">
               <label for="startFilterValue">筛选值</label>
-              <input id="startFilterValue" placeholder="例如 1234">
+              <input
+                id="startFilterValue"
+                type="text"
+                name="retention_start_filter_value"
+                placeholder="例如 1234"
+                autocomplete="new-password"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+              >
             </div>
           </div>
           <div id="startFilterRows" class="filter-list"></div>
-          <div class="field" id="startFilterLogicField" style="width:140px;">
+          <div class="field" id="startFilterLogicField" style="width:140px;display:none;">
             <label for="startFilterLogic">多个条件之间</label>
             <select id="startFilterLogic">
               <option value="and">AND</option>
@@ -494,11 +505,22 @@
             </div>
             <div class="field">
               <label for="endFilterValue">筛选值</label>
-              <input id="endFilterValue" placeholder="例如 1234">
+              <input
+                id="endFilterValue"
+                type="text"
+                name="retention_end_filter_value"
+                placeholder="例如 1234"
+                autocomplete="new-password"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+              >
             </div>
           </div>
           <div id="endFilterRows" class="filter-list"></div>
-          <div class="field" id="endFilterLogicField" style="width:140px;">
+          <div class="field" id="endFilterLogicField" style="width:140px;display:none;">
             <label for="endFilterLogic">多个条件之间</label>
             <select id="endFilterLogic">
               <option value="and">AND</option>
@@ -713,7 +735,19 @@
           </div>
           <div class="field">
             <label>值</label>
-            <input data-role="filter-value" value="${escapeHtml(condition.value)}" placeholder="例如 1234">
+            <input
+              data-role="filter-value"
+              type="text"
+              name="${source}_filter_${escapeHtml(condition.id)}"
+              value="${escapeHtml(condition.value)}"
+              placeholder="例如 1234"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+            >
           </div>
           <div class="field">
             <label>删除</label>

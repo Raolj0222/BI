@@ -246,6 +246,18 @@
       overflow: auto;
     }
 
+    .chart-empty,
+    .table-empty {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
     .chart-box svg {
       display: block;
       width: 100%;
@@ -473,7 +485,7 @@
           </div>
         </div>
         <div id="dashboardUserFilterRows"></div>
-        <div class="global-filter-actions" id="dashboardUserFilterLogicField">
+        <div class="global-filter-actions" id="dashboardUserFilterLogicField" style="display:none;">
           <label>
             多个条件之间
             <select id="dashboardUserFilterLogic">
@@ -531,12 +543,12 @@
                 </label>
                 <label>
                   <span>Username</span>
-                  <input id="dbUserInput" type="text" placeholder="root">
+                  <input id="dbUserInput" type="text" placeholder="root" autocomplete="off">
                 </label>
                 <label>
                   <span>Password</span>
                   <div class="password-field">
-                    <input id="dbPasswordInput" type="password" placeholder="password">
+                    <input id="dbPasswordInput" type="password" placeholder="password" autocomplete="new-password">
                     <button id="toggleDbPasswordBtn" type="button">显示</button>
                   </div>
                 </label>
@@ -594,6 +606,7 @@
     let settingsNoticeTimer = null;
     let pageNoticeTimer = null;
     let dashboardUserFields = [];
+    let dashboardUserFilterSaveQueue = Promise.resolve();
 
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1105,8 +1118,8 @@
                 <button id="closeCreateUserBtn" type="button">关闭</button>
               </div>
               <div class="project-form">
-                <label><span>用户名</span><input id="newUsernameInput" type="text" placeholder="请输入用户名"></label>
-                <label><span>密码</span><input id="newPasswordInput" type="password" placeholder="请输入密码"></label>
+                <label><span>用户名</span><input id="newUsernameInput" type="text" placeholder="请输入用户名" autocomplete="off"></label>
+                <label><span>密码</span><input id="newPasswordInput" type="password" placeholder="请输入密码" autocomplete="new-password"></label>
               </div>
               ${buildCreateModules()}
               <div class="settings-actions">
@@ -1296,6 +1309,29 @@
         table_columns: Array.isArray(widget?.table_columns) ? widget.table_columns : [],
         table_rows: Array.isArray(widget?.table_rows) ? widget.table_rows : []
       };
+    }
+
+    function isRefreshableWidget(widget) {
+      if (!["event_analysis", "retention_analysis", "funnel_analysis", "sql_analysis"].includes(widget?.model)) {
+        return false;
+      }
+      const payload = widget.edit_payload;
+      if (!payload || typeof payload !== "object") {
+        return false;
+      }
+      if (widget.model === "event_analysis") {
+        return Array.isArray(payload.query_rows) && payload.query_rows.length > 0;
+      }
+      if (widget.model === "retention_analysis") {
+        return Boolean(payload.start_event || payload.end_event);
+      }
+      if (widget.model === "funnel_analysis") {
+        return Array.isArray(payload.steps) && payload.steps.length > 0;
+      }
+      if (widget.model === "sql_analysis") {
+        return Boolean(String(payload.sql || "").trim());
+      }
+      return false;
     }
 
     function normalizeText(value) {
@@ -1508,34 +1544,72 @@
             <select data-role="filter-operator">${operatorOptions(condition.operator)}</select>
           </label>
           <label>值
-            <input data-role="filter-value" value="${esc(condition.value)}" placeholder="例如 1234">
+            <input
+              data-role="filter-value"
+              type="text"
+              name="dashboard_user_filter_${esc(condition.id)}"
+              value="${esc(condition.value)}"
+              placeholder="例如 1234"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+            >
           </label>
           <button data-role="filter-remove" type="button">删除</button>
         </div>
       `).join("");
 
       rowsEl.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
-        const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
-        if (!condition) return;
         rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", async (event) => {
-          condition.field = event.target.value;
-          await saveState(ensureState(), { silent: true });
+          await persistDashboardUserFiltersFromDom();
         });
         rowEl.querySelector('[data-role="filter-operator"]').addEventListener("change", async (event) => {
-          condition.operator = event.target.value;
-          await saveState(ensureState(), { silent: true });
+          await persistDashboardUserFiltersFromDom();
         });
         rowEl.querySelector('[data-role="filter-value"]').addEventListener("input", async (event) => {
-          condition.value = event.target.value;
-          await saveState(ensureState(), { silent: true });
+          await persistDashboardUserFiltersFromDom();
         });
         rowEl.querySelector('[data-role="filter-remove"]').addEventListener("click", async () => {
-          const index = group.conditions.findIndex((item) => item.id === condition.id);
-          if (index >= 0) group.conditions.splice(index, 1);
-          await saveState(ensureState(), { silent: true });
-          await renderDashboardUserFilters(board);
+          rowEl.remove();
+          const { state } = syncDashboardUserFiltersFromDom();
+          await saveState(state, { silent: true });
+          await renderDashboardUserFilters(activeBoard(ensureState()));
         });
       });
+    }
+
+    function syncDashboardUserFiltersFromDom() {
+      const state = ensureState();
+      const board = activeBoard(state);
+      const currentGroup = normalizeFilterGroup(board.user_filter_group, "user");
+      const rowsEl = $("dashboardUserFilterRows");
+      const rowEls = rowsEl ? Array.from(rowsEl.querySelectorAll("[data-filter-id]")) : [];
+      const conditions = rowEls.map((rowEl) => ({
+        id: rowEl.dataset.filterId || uid("filter"),
+        source: "user",
+        field: rowEl.querySelector('[data-role="filter-field"]')?.value || "",
+        operator: rowEl.querySelector('[data-role="filter-operator"]')?.value || "=",
+        value: rowEl.querySelector('[data-role="filter-value"]')?.value ?? ""
+      }));
+      board.user_filter_group = {
+        logic: $("dashboardUserFilterLogic")?.value === "or" ? "or" : currentGroup.logic,
+        conditions
+      };
+      $("dashboardUserFilterLogicField").style.display = conditions.length > 1 ? "" : "none";
+      return { state, board, group: board.user_filter_group };
+    }
+
+    async function persistDashboardUserFiltersFromDom() {
+      dashboardUserFilterSaveQueue = dashboardUserFilterSaveQueue
+        .catch(() => {})
+        .then(async () => {
+          const { state } = syncDashboardUserFiltersFromDom();
+          await saveState(state, { silent: true });
+        });
+      await dashboardUserFilterSaveQueue;
     }
 
     function getGroupByLabel(groupByValue) {
@@ -1657,6 +1731,7 @@
         ...widget,
         x_labels: mergedRows.map((item) => String(item.group_key ?? "")),
         series,
+        card_metric: null,
         saved_at: new Date().toISOString()
       };
 
@@ -1835,21 +1910,83 @@
       };
     }
 
-    async function refreshDynamicWidget(widget, dashboardUserFilterGroup = null) {
+    async function refreshSqlWidget(widget, dashboardUserFilterGroup = null) {
+      const payload = widget.edit_payload || {};
+      const sql = String(payload.sql || "").trim();
+      if (!sql) return widget;
+
+      const userFilterGroup = serializeFilterGroup(dashboardUserFilterGroup, "user");
+      const response = await fetch("/api/sql-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sql,
+          user_filter_group: userFilterGroup.conditions.length ? userFilterGroup : null
+        })
+      });
+      if (!response.ok) throw new Error("sql widget refresh failed");
+
+      const result = await response.json();
+      const rows = Array.isArray(result.rows) ? result.rows : [];
+      const columns = Array.isArray(result.columns) ? result.columns : [];
+      if (widget.chart_type === "table") {
+        return {
+          ...widget,
+          table_columns: columns,
+          table_rows: rows,
+          edit_payload: payload,
+          saved_at: new Date().toISOString()
+        };
+      }
+
+      const xColumn = payload.x_column || columns[0] || "";
+      const yColumn = payload.y_column || columns.find((column) => rows.some((row) => Number.isFinite(Number(row[column])))) || "";
+      const values = rows.map((row) => {
+        const numericValue = Number(row[yColumn]);
+        return Number.isFinite(numericValue) ? numericValue : null;
+      });
+      return {
+        ...widget,
+        chart_type: payload.chart_type || widget.chart_type,
+        show_labels: Boolean(payload.show_labels),
+        x_labels: xColumn ? rows.map((row) => String(row[xColumn] ?? "")) : [],
+        series: yColumn ? [{
+          key: yColumn,
+          label: yColumn,
+          color: widget.series?.[0]?.color || "#db5c34",
+          values
+        }] : [],
+        table_columns: [],
+        table_rows: [],
+        edit_payload: payload,
+        saved_at: new Date().toISOString()
+      };
+    }
+
+    async function refreshDynamicWidget(widget, dashboardUserFilterGroup = null, forceRefresh = false) {
       const dashboardFilters = serializeFilterGroup(dashboardUserFilterGroup, "user");
-      if (!isDynamicTimeWidget(widget) && !dashboardFilters.conditions.length) return widget;
+      if (!isRefreshableWidget(widget)) {
+        return {
+          ...widget,
+          stale_reason: dashboardFilters.conditions.length || forceRefresh
+            ? "该旧图表缺少刷新配置，请从分析模型重新保存到看板后再使用全局筛选。"
+            : ""
+        };
+      }
+      if (!forceRefresh && !isDynamicTimeWidget(widget) && !dashboardFilters.conditions.length) return widget;
       if (widget.model === "event_analysis") return refreshEventWidget(widget, dashboardUserFilterGroup);
       if (widget.model === "retention_analysis") return refreshRetentionWidget(widget, dashboardUserFilterGroup);
       if (widget.model === "funnel_analysis") return refreshFunnelWidget(widget, dashboardUserFilterGroup);
+      if (widget.model === "sql_analysis") return refreshSqlWidget(widget, dashboardUserFilterGroup);
       return widget;
     }
 
-    async function hydrateDynamicWidgets(state) {
+    async function hydrateDynamicWidgets(state, forceRefresh = false) {
       const boards = await Promise.all((state.boards || []).map(async (board) => {
         const dashboardUserFilterGroup = normalizeFilterGroup(board.user_filter_group, "user");
         const widgets = await Promise.all((board.widgets || []).map(async (widget) => {
           try {
-            return await refreshDynamicWidget(widget, dashboardUserFilterGroup);
+            return await refreshDynamicWidget(widget, dashboardUserFilterGroup, forceRefresh);
           } catch (error) {
             console.warn("dynamic widget refresh failed", widget?.id, error);
             return widget;
@@ -1877,15 +2014,16 @@
     function buildTable(widget) {
       const cols = Array.isArray(widget.table_columns) ? widget.table_columns : [];
       const rows = Array.isArray(widget.table_rows) ? widget.table_rows : [];
-      if (!cols.length) return '<section class="empty"><strong>\u6682\u65e0\u8868\u683c\u6570\u636e</strong></section>';
+      if (!cols.length) return '<div class="table-box"><div class="table-empty"><strong>\u6682\u65e0\u8868\u683c\u6570\u636e</strong></div></div>';
       const head = cols.map((col) => `<th>${esc(col)}</th>`).join("");
       const body = rows.map((row) => `<tr>${cols.map((col) => `<td>${esc(row?.[col] ?? "")}</td>`).join("")}</tr>`).join("");
-      return `<div class="table-box"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+      const tableBody = body || `<tr><td colspan="${cols.length}"><div class="table-empty"><strong>\u6682\u65e0\u8868\u683c\u6570\u636e</strong></div></td></tr>`;
+      return `<div class="table-box"><table><thead><tr>${head}</tr></thead><tbody>${tableBody}</tbody></table></div>`;
     }
 
     function buildCard(widget) {
       const metric = widget.card_metric;
-      if (!metric) return '<section class="empty"><strong>\u6682\u65e0\u5361\u7247\u6570\u636e</strong></section>';
+      if (!metric) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u5361\u7247\u6570\u636e</strong></div></div>';
       const diff = metric.diff === null || metric.diff === undefined ? "--" : `${Number(metric.diff) >= 0 ? "+" : ""}${metric.diff}`;
       const rate = metric.diffRate === null || metric.diffRate === undefined ? "" : ` (${Number(metric.diffRate) >= 0 ? "+" : ""}${(Number(metric.diffRate) * 100).toFixed(2)}%)`;
       return `<div class="chart-box"><div class="metric"><div class="sub">${esc(metric.label || widget.title || "metric")}</div><div class="metric-value">${esc(metric.latestValue ?? "--")}</div><div class="sub">${esc(metric.latestLabel || "")}</div><div class="sub">\u524d\u4e00\u65e5 ${esc(metric.previousValue ?? "--")} / ${esc(diff)}${esc(rate)}</div></div></div>`;
@@ -1894,7 +2032,7 @@
     function buildFunnel(widget) {
       const labels = Array.isArray(widget.x_labels) ? widget.x_labels : [];
       const values = Array.isArray(widget.series?.[0]?.values) ? widget.series[0].values.map((v) => Number(v) || 0) : [];
-      if (!labels.length || !values.length) return '<section class="empty"><strong>\u6682\u65e0\u6f0f\u6597\u6570\u636e</strong></section>';
+      if (!labels.length || !values.length) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u6f0f\u6597\u6570\u636e</strong></div></div>';
       const max = Math.max(...values, 1);
       const rows = labels.map((label, index) => {
         const width = Math.max(6, (values[index] / max) * 100);
@@ -1908,14 +2046,14 @@
     function buildCartesian(widget) {
       const labels = Array.isArray(widget.x_labels) ? widget.x_labels : [];
       const series = Array.isArray(widget.series) ? widget.series : [];
-      if (!labels.length || !series.length) return '<section class="empty"><strong>\u6682\u65e0\u56fe\u8868\u6570\u636e</strong></section>';
+      if (!labels.length || !series.length) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u56fe\u8868\u6570\u636e</strong></div></div>';
       const width = 820;
       const height = 280;
       const p = { top: 24, right: 24, bottom: 40, left: 48 };
       const plotWidth = width - p.left - p.right;
       const plotHeight = height - p.top - p.bottom;
       const values = series.flatMap((item) => Array.isArray(item.values) ? item.values : []).filter((v) => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
-      if (!values.length) return '<section class="empty"><strong>\u6682\u65e0\u56fe\u8868\u6570\u636e</strong></section>';
+      if (!values.length) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u56fe\u8868\u6570\u636e</strong></div></div>';
       const min = Math.min(...values);
       const max = Math.max(...values);
       const range = max - min || 1;
@@ -1981,7 +2119,7 @@
           <div class="card-head">
             <div class="card-title">
               <h3>${esc(w.title || "untitled")}</h3>
-              <span>${esc(fmt(w.saved_at))}</span>
+              <span>${esc(w.stale_reason || fmt(w.saved_at))}</span>
             </div>
             <div class="actions">
               <div class="size-group">
@@ -2072,7 +2210,7 @@
       boardRefreshInFlight = true;
       try {
         const state = await loadState();
-        await hydrateDynamicWidgets(state);
+        await hydrateDynamicWidgets(state, trigger === "manual");
         setupBoardRefreshTimer();
         render();
         if (button && trigger === "manual") {
@@ -2288,34 +2426,35 @@
       $("createInput").addEventListener("keydown", async (e) => { if (e.key === "Enter") { e.preventDefault(); if (!canManageCurrentProject()) return; await createBoardFromPanel(); } });
       $("searchInput").addEventListener("input", () => renderBoardList(ensureState()));
       $("dashboardUserFilterLogic").addEventListener("change", async () => {
-        const s = ensureState();
-        const board = activeBoard(s);
-        board.user_filter_group = normalizeFilterGroup(board.user_filter_group, "user");
-        board.user_filter_group.logic = $("dashboardUserFilterLogic").value;
-        await saveState(s, { silent: true });
+        await persistDashboardUserFiltersFromDom();
       });
       $("addDashboardUserFilterBtn").addEventListener("click", async () => {
         if (!canManageCurrentProject()) return;
-        const s = ensureState();
-        const board = activeBoard(s);
+        const { state: s, board } = syncDashboardUserFiltersFromDom();
         board.user_filter_group = normalizeFilterGroup(board.user_filter_group, "user");
         board.user_filter_group.conditions.push({ id: uid("filter"), source: "user", field: "", operator: "=", value: "" });
         await saveState(s, { silent: true });
-        await renderDashboardUserFilters(board);
+        await renderDashboardUserFilters(activeBoard(ensureState()));
       });
       $("refreshDashboardUserFilterBtn").addEventListener("click", async () => {
         if (!canManageCurrentProject()) return;
-        await saveState(ensureState(), { silent: true });
+        await persistDashboardUserFiltersFromDom();
         await refreshBoardData("manual");
       });
       $("boardTitleInput").addEventListener("input", () => { if (!canManageCurrentProject()) return; if (titleTimer) clearTimeout(titleTimer); titleTimer = setTimeout(() => { persistTitle().catch(console.warn); }, 250); });
       $("boardTitleInput").addEventListener("change", () => { if (!canManageCurrentProject()) return; persistTitle().catch(console.warn); });
       $("boardTitleInput").addEventListener("blur", () => { if (!canManageCurrentProject()) return; persistTitle().catch(console.warn); });
-      $("refreshBoardBtn").addEventListener("click", async () => { await refreshBoardData("manual"); });
+      $("refreshBoardBtn").addEventListener("click", async () => {
+        if (canManageCurrentProject()) {
+          await persistDashboardUserFiltersFromDom();
+        }
+        await refreshBoardData("manual");
+      });
       $("saveBoardBtn").addEventListener("click", async () => {
         if (!canManageCurrentProject()) return;
         try {
           await persistTitle();
+          await persistDashboardUserFiltersFromDom();
           await saveState(ensureState());
           showPageNotice("\u770b\u677f\u5df2\u4fdd\u5b58");
         } catch (err) {

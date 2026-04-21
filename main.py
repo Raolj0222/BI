@@ -181,6 +181,7 @@ def default_dashboard_state() -> dict:
                 "name": "\u9ed8\u8ba4\u770b\u677f",
                 "widgets": [],
                 "created_at": "1970-01-01T00:00:00",
+                "user_filter_group": {"logic": "and", "conditions": []},
             }
         ],
         "activeBoardId": board_id,
@@ -190,6 +191,32 @@ def default_dashboard_state() -> dict:
 
 def normalize_board_name(value: object) -> str:
     return str(value or "").strip()
+
+
+def normalize_dashboard_user_filter_group(value: object) -> dict:
+    if not isinstance(value, dict):
+        return {"logic": "and", "conditions": []}
+
+    conditions: list[dict] = []
+    raw_conditions = value.get("conditions")
+    if isinstance(raw_conditions, list):
+        for index, condition in enumerate(raw_conditions):
+            if not isinstance(condition, dict):
+                continue
+            conditions.append(
+                {
+                    "id": str(condition.get("id") or f"filter_{index}"),
+                    "source": "user",
+                    "field": str(condition.get("field") or condition.get("col_name") or ""),
+                    "operator": str(condition.get("operator") or "="),
+                    "value": "" if condition.get("value") is None else str(condition.get("value")),
+                }
+            )
+
+    return {
+        "logic": "or" if value.get("logic") == "or" else "and",
+        "conditions": conditions,
+    }
 
 
 def collapse_duplicate_empty_boards(boards: list[dict], active_board_id: str) -> tuple[list[dict], str]:
@@ -246,6 +273,7 @@ def normalize_dashboard_state(payload: object) -> dict:
                 "name": board_name,
                 "widgets": widgets if isinstance(widgets, list) else [],
                 "created_at": str(board.get("created_at") or ""),
+                "user_filter_group": normalize_dashboard_user_filter_group(board.get("user_filter_group")),
             }
         )
 
@@ -292,6 +320,7 @@ def write_dashboard_files(state: dict) -> None:
             "name": board["name"],
             "widgets": board["widgets"],
             "created_at": board["created_at"],
+            "user_filter_group": board.get("user_filter_group", {"logic": "and", "conditions": []}),
         }
         board_file_path(board["id"], dashboard_boards_dir).write_text(
             json.dumps(board_payload, ensure_ascii=False, indent=2),
@@ -302,6 +331,7 @@ def write_dashboard_files(state: dict) -> None:
                 "id": board["id"],
                 "name": board["name"],
                 "created_at": board["created_at"],
+                "user_filter_group": board.get("user_filter_group", {"logic": "and", "conditions": []}),
             }
         )
 
@@ -359,6 +389,7 @@ def read_dashboard_files() -> dict | None:
                 "name": str(board_payload.get("name") or board_meta.get("name") or f"看板 {index + 1}"),
                 "widgets": board_payload.get("widgets") if isinstance(board_payload.get("widgets"), list) else [],
                 "created_at": str(board_payload.get("created_at") or board_meta.get("created_at") or ""),
+                "user_filter_group": board_payload.get("user_filter_group") or board_meta.get("user_filter_group"),
             }
         )
 
@@ -1001,6 +1032,7 @@ class AppHandler(BaseHTTPRequestHandler):
         params = parse_qs(query)
         result_df = sql_analysis_api.handle(
             "表结构",
+            table_name=params.get("table", ["events"])[0],
             force_refresh=params.get("refresh", ["0"])[0] == "1",
         )
         self.send_json_response(dataframe_to_records(result_df))
@@ -1056,6 +1088,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 "执行SQL",
                 sql=payload.get("sql", ""),
                 force_refresh=bool(payload.get("refresh")),
+                user_filter_group=payload.get("user_filter_group"),
             )
         except ValueError as error:
             self.send_error(HTTPStatus.BAD_REQUEST, str(error))
@@ -1371,6 +1404,7 @@ class AppHandler(BaseHTTPRequestHandler):
         params = parse_qs(query)
         result_df = sql_analysis_api.handle(
             "表结构",
+            table_name=params.get("table", ["events"])[0],
             force_refresh=params.get("refresh", ["0"])[0] == "1",
         )
         self.send_json_response(dataframe_to_records(result_df))
@@ -1390,6 +1424,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 "执行SQL",
                 sql=payload.get("sql", ""),
                 force_refresh=bool(payload.get("refresh")),
+                user_filter_group=payload.get("user_filter_group"),
             )
         except ValueError as error:
             self.send_error(HTTPStatus.BAD_REQUEST, str(error))

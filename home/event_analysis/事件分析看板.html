@@ -455,7 +455,7 @@
           </div>
         </div>
         <div id="userFilterRows" class="filter-list"></div>
-        <div class="field" id="userFilterLogicField" style="width:140px;">
+        <div class="field" id="userFilterLogicField" style="width:140px;display:none;">
           <label for="userFilterLogic">多个条件之间</label>
           <select id="userFilterLogic">
             <option value="and">AND</option>
@@ -882,7 +882,19 @@
           </div>
           <div class="field">
             <label>值</label>
-            <input data-role="filter-value" value="${escapeHtml(condition.value)}" placeholder="例如 1234">
+            <input
+              data-role="filter-value"
+              type="text"
+              name="${source}_filter_${escapeHtml(condition.id)}"
+              value="${escapeHtml(condition.value)}"
+              placeholder="例如 1234"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+            >
           </div>
           <div class="field">
             <label>删除</label>
@@ -1058,7 +1070,18 @@
           </div>
           <div class="field">
             <label>筛选值</label>
-            <input data-role="filterValue" placeholder="例如 1234">
+            <input
+              data-role="filterValue"
+              type="text"
+              name="event_row_filter_${row.id}"
+              placeholder="例如 1234"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+            >
           </div>
           <div class="field">
             <label>删除</label>
@@ -1072,7 +1095,7 @@
               </div>
             </div>
             <div data-role="event-filter-list"></div>
-            <div class="field" data-role="event-filter-logic-field" style="width:140px;">
+            <div class="field" data-role="event-filter-logic-field" style="width:140px;display:none;">
               <label>多个条件之间</label>
               <select data-role="event-filter-logic">
                 <option value="and">AND</option>

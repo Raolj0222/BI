@@ -215,6 +215,39 @@
       line-height: 1.7;
     }
 
+    .table-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px;
+      border: 1px solid rgba(111, 100, 82, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .table-switch-button {
+      min-width: 82px;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .table-switch-button.active {
+      color: var(--ink);
+      border-color: rgba(22, 93, 122, 0.24);
+      background: rgba(242, 246, 253, 0.9);
+      box-shadow: 0 8px 16px rgba(48, 42, 31, 0.06);
+    }
+
     .chart-config {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -279,29 +312,32 @@
 
     .data-switch {
       display: flex;
-      gap: 22px;
-      padding: 0 18px;
+      gap: 8px;
+      padding: 10px 18px 12px;
       background: rgba(255, 255, 255, 0.42);
       border-bottom: 1px solid rgba(111, 100, 82, 0.12);
     }
 
     .switch-button {
-      height: 42px;
-      padding: 0;
-      border: none;
-      border-bottom: 3px solid transparent;
-      border-radius: 0;
-      background: transparent;
+      min-width: 86px;
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid rgba(111, 100, 82, 0.16);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.58);
       color: var(--muted);
       cursor: pointer;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
     }
 
     .switch-button.active {
-      color: #3147c7;
-      border-bottom-color: #3147c7;
-      background: transparent;
+      color: var(--ink);
+      border-color: rgba(22, 93, 122, 0.28);
+      background: rgba(242, 246, 253, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 8px 18px rgba(48, 42, 31, 0.06);
     }
 
     .result-stack {
@@ -447,8 +483,12 @@
         <div class="card-head" style="padding:4px 4px 14px;border-bottom:none;">
           <div>
             <h2>SQL编辑器</h2>
-            <p class="sql-help">仅支持对原始表 <code>events</code> 执行只读 <code>SELECT / WITH</code> 查询。左侧会按事件展示一条原始样例数据，方便直接参考 <code>user_id</code>、<code>event_time</code> 和 <code>props</code> 写 SQL。</p>
+            <p id="sqlHelp" class="sql-help">仅支持对原始表 <code>events</code> / <code>users</code> 执行只读 <code>SELECT / WITH</code> 查询。切换表后会同步更新默认查询和下方样例数据。</p>
           </div>
+        </div>
+        <div class="table-switch" aria-label="选择查询表">
+          <button id="eventsTableButton" class="table-switch-button active" type="button">events</button>
+          <button id="usersTableButton" class="table-switch-button" type="button">users</button>
         </div>
         <textarea id="sqlEditor" spellcheck="false">SELECT event, COUNT(*) AS event_count
 FROM events
@@ -536,8 +576,27 @@ LIMIT 20</textarea>
     const DASHBOARD_EDIT_STORAGE_KEY = "analytics_dashboard_edit_payload_v1";
     const DASHBOARD_TARGET_STORAGE_KEY = "analytics_dashboard_target_v1";
     const SERIES_COLOR = "#db5c34";
+    const DEFAULT_SQL_BY_TABLE = {
+      events: `SELECT event, COUNT(*) AS event_count
+FROM events
+GROUP BY event
+ORDER BY event_count DESC
+LIMIT 20`,
+      users: `SELECT *
+FROM users
+LIMIT 50`
+    };
+    const TABLE_SAMPLE_LABEL = {
+      events: "事件样例",
+      users: "用户样例"
+    };
+    const TABLE_HELP_HTML = {
+      events: "当前选择 <code>events</code> 表，可查询事件发生记录；下方样例按事件类型各展示一条最新原始数据。",
+      users: "当前选择 <code>users</code> 表，可查询用户基础属性；下方样例展示用户表中的基础字段数据。"
+    };
 
     const state = {
+      selectedTable: "events",
       schemaRows: [],
       resultRows: [],
       columns: [],
@@ -560,6 +619,9 @@ LIMIT 20</textarea>
     const chartSectionEl = document.getElementById("chartSection");
     const schemaMetaEl = document.getElementById("schemaMeta");
     const chartMetaEl = document.getElementById("chartMeta");
+    const sqlHelpEl = document.getElementById("sqlHelp");
+    const eventsTableButtonEl = document.getElementById("eventsTableButton");
+    const usersTableButtonEl = document.getElementById("usersTableButton");
     const showSampleButtonEl = document.getElementById("showSampleButton");
     const showResultButtonEl = document.getElementById("showResultButton");
     const schemaCardEl = document.getElementById("schemaCard");
@@ -613,6 +675,66 @@ LIMIT 20</textarea>
       }
     }
 
+    function normalizeTableName(tableName) {
+      return tableName === "users" ? "users" : "events";
+    }
+
+    function inferTableFromSql(sql) {
+      return /\bfrom\s+users\b/i.test(String(sql || "")) ? "users" : "events";
+    }
+
+    function setSelectedTable(tableName, options = {}) {
+      const nextTable = normalizeTableName(tableName);
+      const shouldResetSql = options.resetSql === true;
+      const shouldClearResult = options.clearResult !== false;
+      state.selectedTable = nextTable;
+
+      if (eventsTableButtonEl) {
+        eventsTableButtonEl.classList.toggle("active", nextTable === "events");
+      }
+      if (usersTableButtonEl) {
+        usersTableButtonEl.classList.toggle("active", nextTable === "users");
+      }
+      if (sqlHelpEl) {
+        sqlHelpEl.innerHTML = TABLE_HELP_HTML[nextTable];
+      }
+      if (showSampleButtonEl) {
+        showSampleButtonEl.textContent = TABLE_SAMPLE_LABEL[nextTable];
+      }
+      if (schemaHeadEl) {
+        const titleEl = schemaHeadEl.querySelector("h3");
+        if (titleEl) {
+          titleEl.textContent = TABLE_SAMPLE_LABEL[nextTable];
+        }
+      }
+      if (shouldResetSql && sqlEditorEl) {
+        sqlEditorEl.value = DEFAULT_SQL_BY_TABLE[nextTable];
+      }
+      if (shouldClearResult) {
+        state.resultRows = [];
+        state.columns = [];
+        state.activeDataView = "sample";
+        refreshColumnOptions();
+        refreshChart();
+      }
+      renderDataPanel();
+    }
+
+    async function switchTable(tableName) {
+      const nextTable = normalizeTableName(tableName);
+      if (nextTable === state.selectedTable) {
+        return;
+      }
+      try {
+        setStatus(`正在切换到 ${nextTable} 表...`);
+        setSelectedTable(nextTable, { resetSql: true, clearResult: true });
+        await loadSchema(false);
+        setStatus(`已切换到 ${nextTable} 表`);
+      } catch (error) {
+        setStatus(error.message || "切换表失败");
+      }
+    }
+
     async function loadDashboardState() {
       const response = await fetch("/api/dashboard-state");
       if (!response.ok) {
@@ -663,6 +785,7 @@ LIMIT 20</textarea>
 
     async function loadSchema(forceRefresh = false) {
       const params = new URLSearchParams();
+      params.set("table", state.selectedTable);
       if (forceRefresh) {
         params.set("refresh", "1");
       }
@@ -709,9 +832,9 @@ LIMIT 20</textarea>
       showResultButtonEl.classList.toggle("active", !isSampleView);
 
       if (isSampleView) {
-        schemaMetaEl.textContent = `${state.schemaRows.length} 个事件样例`;
+        schemaMetaEl.textContent = `${state.schemaRows.length} 条 ${state.selectedTable} 示例数据`;
         if (!state.schemaRows.length) {
-          schemaWrapEl.innerHTML = '<div class="empty">暂无事件样例</div>';
+          schemaWrapEl.innerHTML = `<div class="empty">暂无 ${state.selectedTable} 示例数据</div>`;
           return;
         }
         schemaWrapEl.innerHTML = `
@@ -983,6 +1106,7 @@ LIMIT 20</textarea>
         card_metric: chartTypeEl.value === "card" ? buildCardMetric() : null,
         edit_payload: {
           model: "sql_analysis",
+          table_name: state.selectedTable,
           sql: sqlEditorEl.value,
           chart_type: chartTypeEl.value,
           x_column: xColumn,
@@ -1052,6 +1176,7 @@ LIMIT 20</textarea>
         }),
         edit_payload: {
           model: "sql_analysis",
+          table_name: state.selectedTable,
           sql: sqlEditorEl.value,
           chart_type: chartTypeEl.value,
           x_column: xColumnEl.value,
@@ -1070,6 +1195,7 @@ LIMIT 20</textarea>
       if (!payload || payload.model !== "sql_analysis") {
         return;
       }
+      setSelectedTable(payload.table_name || inferTableFromSql(payload.sql), { resetSql: false, clearResult: false });
       sqlEditorEl.value = payload.sql || sqlEditorEl.value;
       chartTypeEl.value = payload.chart_type || "line";
       showLabelsEl.value = payload.show_labels ? "show" : "hide";
@@ -1141,6 +1267,12 @@ LIMIT 20</textarea>
       state.activeDataView = "result";
       renderDataPanel();
     });
+    if (eventsTableButtonEl) {
+      eventsTableButtonEl.addEventListener("click", () => switchTable("events"));
+    }
+    if (usersTableButtonEl) {
+      usersTableButtonEl.addEventListener("click", () => switchTable("users"));
+    }
 
     saveDashboardButtonEl.addEventListener("click", async () => {
       try {
@@ -1186,9 +1318,9 @@ LIMIT 20</textarea>
       showResultButtonEl.classList.toggle("active", !isSampleView);
 
       if (isSampleView) {
-        schemaMetaEl.textContent = `${state.schemaRows.length} 个事件样例`;
+        schemaMetaEl.textContent = `${state.schemaRows.length} 条 ${state.selectedTable} 示例数据`;
         if (!state.schemaRows.length) {
-          schemaWrapEl.innerHTML = '<div class="empty">暂无事件样例</div>';
+          schemaWrapEl.innerHTML = `<div class="empty">暂无 ${state.selectedTable} 示例数据</div>`;
           return;
         }
 
