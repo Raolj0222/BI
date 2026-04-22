@@ -183,7 +183,7 @@
 
     .query-row {
       display: grid;
-      grid-template-columns: 70px minmax(0, 1.1fr) minmax(0, 1fr) 160px minmax(0, 1fr) 120px minmax(0, 1fr) 90px;
+      grid-template-columns: 70px minmax(0, 1.25fr) minmax(0, 1fr) 160px 90px;
       gap: 10px;
       padding: 14px;
       border-radius: 16px;
@@ -225,6 +225,10 @@
       grid-template-columns: minmax(0, 1.2fr) 120px minmax(0, 1fr) 82px;
       gap: 10px;
       align-items: end;
+    }
+
+    .filter-row.has-connector {
+      grid-template-columns: 92px minmax(0, 1.2fr) 120px minmax(0, 1fr) 82px;
     }
 
     .alias-chip {
@@ -397,6 +401,29 @@
         align-items: flex-start;
       }
     }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(6px);
+    }
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 28px 70px rgba(12, 35, 81, 0.20);
+      display: grid;
+      gap: 16px;
+    }
+    .modal-card h3 { margin: 0; color: var(--accent); font-size: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
   </style>
   <link rel="stylesheet" href="/assets/dashboard-ui.css">
 </head>
@@ -561,6 +588,8 @@
     const state = {
       eventOptions: [],
       userFieldOptions: [],
+      userFieldOptionsLoaded: false,
+      userFieldOptionsPromise: null,
       userFilterGroup: { logic: "and", conditions: [] },
       analysisCache: new Map(),
       queryRows: [],
@@ -704,6 +733,62 @@
       }
     }
 
+    function openSaveDialog({ boards, selectedBoardId, defaultTitle }) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "modal-overlay";
+        overlay.innerHTML = `
+          <form class="modal-card">
+            <h3>保存到看板</h3>
+            <div class="field">
+              <label for="saveBoardSelect">目标看板</label>
+              <select id="saveBoardSelect" required>
+                ${boards.map((board) => `<option value="${escapeHtml(board.id)}" ${board.id === selectedBoardId ? "selected" : ""}>${escapeHtml(board.name || "默认看板")}</option>`).join("")}
+                <option value="__new__">新建看板...</option>
+              </select>
+            </div>
+            <div class="field" id="newBoardField" style="display:none;">
+              <label for="newBoardNameInput">新看板名称</label>
+              <input id="newBoardNameInput" type="text" value="默认看板">
+            </div>
+            <div class="field">
+              <label for="widgetTitleInput">图表名称</label>
+              <input id="widgetTitleInput" type="text" value="${escapeHtml(defaultTitle)}" required>
+            </div>
+            <div class="modal-actions">
+              <button class="button-secondary" type="button" data-role="cancel">取消</button>
+              <button class="button-primary" type="submit">保存</button>
+            </div>
+          </form>
+        `;
+        document.body.appendChild(overlay);
+        const form = overlay.querySelector("form");
+        const boardSelect = overlay.querySelector("#saveBoardSelect");
+        const newBoardField = overlay.querySelector("#newBoardField");
+        const newBoardNameInput = overlay.querySelector("#newBoardNameInput");
+        const widgetTitleInput = overlay.querySelector("#widgetTitleInput");
+        const close = (value) => { overlay.remove(); resolve(value); };
+        const syncNewBoardField = () => {
+          newBoardField.style.display = boardSelect.value === "__new__" ? "" : "none";
+          if (boardSelect.value === "__new__") newBoardNameInput.focus();
+        };
+        boardSelect.addEventListener("change", syncNewBoardField);
+        overlay.querySelector('[data-role="cancel"]').addEventListener("click", () => close(null));
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) close(null); });
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const widgetTitle = widgetTitleInput.value.trim() || defaultTitle;
+          if (boardSelect.value === "__new__") {
+            close({ mode: "new", boardName: newBoardNameInput.value.trim() || "默认看板", widgetTitle });
+            return;
+          }
+          close({ mode: "existing", boardId: boardSelect.value, widgetTitle });
+        });
+        widgetTitleInput.select();
+        syncNewBoardField();
+      });
+    }
+
     function loadEditPayload() {
       try {
         const raw = sessionStorage.getItem(DASHBOARD_EDIT_STORAGE_KEY);
@@ -741,18 +826,18 @@
       state.userFilterGroup = normalizeFilterGroup(payload.user_filter_group, "user");
 
       state.queryRows = Array.isArray(payload.query_rows)
-        ? payload.query_rows.map((row, index) => ({
-            id: row.id || `row_${Date.now()}_${index}`,
-            alias: row.alias || getAlias(index),
-            event: row.event || "",
-            aggColumn: row.aggColumn || "",
-            aggMethod: row.aggMethod || "",
-            filterColumn: row.filterColumn || "",
-            filterOperator: row.filterOperator || "=",
-            filterValue: row.filterValue || "",
-            filterLogic: row.filterLogic || row.filter_group?.logic || "and",
-            eventFilters: normalizeFilterGroup(row.filter_group, "event").conditions
-          }))
+        ? payload.query_rows.map((row, index) => {
+            const filterGroup = normalizeFilterGroup(row.filter_group, "event");
+            return {
+              id: row.id || `row_${Date.now()}_${index}`,
+              alias: row.alias || getAlias(index),
+              event: row.event || "",
+              aggColumn: row.aggColumn || "",
+              aggMethod: row.aggMethod || "",
+              filterLogic: row.filterLogic || filterGroup.logic || "and",
+              eventFilters: migrateLegacyEventFilters(row, filterGroup)
+            };
+          })
         : [];
 
       if (!state.queryRows.length) {
@@ -793,6 +878,7 @@
       return {
         id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
         source,
+        connector: "and",
         field: "",
         operator: "=",
         value: ""
@@ -802,15 +888,38 @@
     function normalizeFilterGroup(group, source = "event") {
       const logic = group?.logic === "or" ? "or" : "and";
       const conditions = Array.isArray(group?.conditions)
-        ? group.conditions.map((condition) => ({
+        ? group.conditions.map((condition, index) => ({
             id: condition.id || `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
             source: condition.source || source,
+            connector: index === 0 ? "and" : (condition.connector === "or" || condition.logic === "or" || logic === "or" ? "or" : "and"),
             field: condition.field || condition.col_name || "",
             operator: condition.operator || "=",
             value: condition.value ?? ""
           }))
         : [];
       return { logic, conditions };
+    }
+
+    function migrateLegacyEventFilters(row, filterGroup) {
+      const conditions = [...filterGroup.conditions];
+      if (row.filterColumn && (row.filterValue !== "" || ["is_empty", "is_not_empty"].includes(row.filterOperator))) {
+        const exists = conditions.some((condition) =>
+          condition.field === row.filterColumn
+          && condition.operator === (row.filterOperator || "=")
+          && String(condition.value ?? "") === String(row.filterValue ?? "")
+        );
+        if (!exists) {
+          conditions.unshift({
+            id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            source: "event",
+            connector: "and",
+            field: row.filterColumn,
+            operator: row.filterOperator || "=",
+            value: row.filterValue ?? ""
+          });
+        }
+      }
+      return conditions;
     }
 
     function serializeFilterGroup(group, source = "event") {
@@ -821,6 +930,7 @@
           .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
           .map((condition) => ({
             source,
+            connector: condition.connector === "or" ? "or" : "and",
             field: condition.field,
             operator: condition.operator || "=",
             value: condition.value ?? ""
@@ -844,17 +954,35 @@
       return options.map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
     }
 
+    function connectorOptions(selectedValue = "and") {
+      return [
+        ["and", "AND"],
+        ["or", "OR"]
+      ].map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
     async function loadUserFieldOptions() {
       if (state.userFieldOptions.length) {
         return state.userFieldOptions;
       }
-      const response = await fetch("/api/event-management-schema?source=users");
-      if (!response.ok) {
-        throw new Error("用户属性字段加载失败");
+      if (!state.userFieldOptionsPromise) {
+        state.userFieldOptionsPromise = fetch("/api/event-management-schema?source=users")
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("用户属性字段加载失败");
+            }
+            return response.json();
+          })
+          .then((rows) => {
+            state.userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
+            state.userFieldOptionsLoaded = true;
+            return state.userFieldOptions;
+          })
+          .finally(() => {
+            state.userFieldOptionsPromise = null;
+          });
       }
-      const rows = await response.json();
-      state.userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
-      return state.userFieldOptions;
+      return state.userFieldOptionsPromise;
     }
 
     function renderFilterGroupEditor({ container, group, fields, source, onChange }) {
@@ -862,8 +990,14 @@
         container.innerHTML = '<p class="formula-help" style="margin:0;">未设置筛选条件</p>';
         return;
       }
-      container.innerHTML = group.conditions.map((condition) => `
-        <div class="filter-row" data-filter-id="${condition.id}">
+      container.innerHTML = group.conditions.map((condition, index) => `
+        <div class="filter-row ${index > 0 ? "has-connector" : ""}" data-filter-id="${condition.id}">
+          ${index === 0 ? "" : `
+            <div class="field">
+              <label>连接</label>
+              <select data-role="filter-connector">${connectorOptions(condition.connector || group.logic || "and")}</select>
+            </div>
+          `}
           <div class="field">
             <label>字段</label>
             <select data-role="filter-field">
@@ -906,6 +1040,13 @@
       container.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
         const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
         if (!condition) return;
+        const connectorSelect = rowEl.querySelector('[data-role="filter-connector"]');
+        if (connectorSelect) {
+          connectorSelect.addEventListener("change", (event) => {
+            condition.connector = event.target.value === "or" ? "or" : "and";
+            onChange();
+          });
+        }
         rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", (event) => {
           condition.field = event.target.value;
           condition.source = source;
@@ -929,10 +1070,10 @@
       });
     }
 
-    async function renderUserFilterRows() {
-      const fields = await loadUserFieldOptions();
+    function renderUserFilterRows() {
+      const fields = state.userFieldOptions;
       userFilterLogicEl.value = state.userFilterGroup.logic;
-      userFilterLogicFieldEl.style.display = state.userFilterGroup.conditions.length > 1 ? "" : "none";
+      userFilterLogicFieldEl.style.display = "none";
       renderFilterGroupEditor({
         container: userFilterRowsEl,
         group: state.userFilterGroup,
@@ -940,6 +1081,15 @@
         source: "user",
         onChange: renderUserFilterRows
       });
+      if (!fields.length && !state.userFieldOptionsLoaded) {
+        loadUserFieldOptions()
+          .then(() => {
+            if (state.userFilterGroup.conditions.length) {
+              renderUserFilterRows();
+            }
+          })
+          .catch((error) => setStatus(error.message || "用户属性字段加载失败"));
+      }
     }
 
     function getEventOptionValue(option) {
@@ -1017,9 +1167,6 @@
         event: "",
         aggColumn: "",
         aggMethod: "",
-        filterColumn: "",
-        filterOperator: "=",
-        filterValue: "",
         filterLogic: "and",
         eventFilters: []
       };
@@ -1053,37 +1200,6 @@
             <select data-role="aggMethod"></select>
           </div>
           <div class="field">
-            <label>筛选列</label>
-            <select data-role="filterColumn"></select>
-          </div>
-          <div class="field">
-            <label>运算符</label>
-            <select data-role="filterOperator">
-              <option value="=">=</option>
-              <option value="!=">!=</option>
-              <option value=">">></option>
-              <option value=">=">>=</option>
-              <option value="<"><</option>
-              <option value="<="><=</option>
-              <option value="contains">contains</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>筛选值</label>
-            <input
-              data-role="filterValue"
-              type="text"
-              name="event_row_filter_${row.id}"
-              placeholder="例如 1234"
-              autocomplete="new-password"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              data-lpignore="true"
-              data-1p-ignore="true"
-            >
-          </div>
-          <div class="field">
             <label>删除</label>
             <button class="button-danger" data-role="remove" type="button">删除</button>
           </div>
@@ -1108,9 +1224,6 @@
         const eventSelect = rowEl.querySelector('[data-role="event"]');
         const aggColumnSelect = rowEl.querySelector('[data-role="aggColumn"]');
         const aggMethodSelect = rowEl.querySelector('[data-role="aggMethod"]');
-        const filterColumnSelect = rowEl.querySelector('[data-role="filterColumn"]');
-        const filterOperatorSelect = rowEl.querySelector('[data-role="filterOperator"]');
-        const filterValueInput = rowEl.querySelector('[data-role="filterValue"]');
         const eventFilterLogicSelect = rowEl.querySelector('[data-role="event-filter-logic"]');
         const eventFilterLogicField = rowEl.querySelector('[data-role="event-filter-logic-field"]');
         const eventFilterListEl = rowEl.querySelector('[data-role="event-filter-list"]');
@@ -1126,9 +1239,8 @@
           row.event = eventSelect.value;
           row.aggColumn = "";
           row.aggMethod = "";
-          row.filterColumn = "";
           row.eventFilters = [];
-          await populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, filterColumnSelect, eventFilterListEl);
+          await populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, eventFilterListEl);
         });
 
         aggColumnSelect.addEventListener("change", async () => {
@@ -1140,29 +1252,16 @@
           row.aggMethod = aggMethodSelect.value;
         });
 
-        filterColumnSelect.addEventListener("change", () => {
-          row.filterColumn = filterColumnSelect.value;
-        });
-
-        filterOperatorSelect.value = row.filterOperator;
-        filterOperatorSelect.addEventListener("change", () => {
-          row.filterOperator = filterOperatorSelect.value;
-        });
-
-        filterValueInput.value = row.filterValue;
-        filterValueInput.addEventListener("input", () => {
-          row.filterValue = filterValueInput.value;
-        });
-
         eventFilterLogicSelect.value = row.filterLogic || "and";
-        eventFilterLogicField.style.display = (row.eventFilters || []).length > 1 ? "" : "none";
+        eventFilterLogicField.style.display = "none";
         eventFilterLogicSelect.addEventListener("change", () => {
           row.filterLogic = eventFilterLogicSelect.value;
         });
-        addEventFilterButton.addEventListener("click", async () => {
+        addEventFilterButton.addEventListener("click", () => {
           row.eventFilters = row.eventFilters || [];
           row.eventFilters.push(createFilterCondition("event"));
-          const fields = await loadAnalysisForEvent(row.event);
+          const cacheKey = getAnalysisCacheKey(row.event);
+          const fields = state.analysisCache.get(cacheKey) || [];
           renderFilterGroupEditor({
             container: eventFilterListEl,
             group: { logic: row.filterLogic || "and", conditions: row.eventFilters },
@@ -1170,6 +1269,19 @@
             source: "event",
             onChange: renderQueryRows
           });
+          if (row.event && !fields.length) {
+            loadAnalysisForEvent(row.event)
+              .then((loadedFields) => {
+                renderFilterGroupEditor({
+                  container: eventFilterListEl,
+                  group: { logic: row.filterLogic || "and", conditions: row.eventFilters },
+                  fields: loadedFields,
+                  source: "event",
+                  onChange: renderQueryRows
+                });
+              })
+              .catch((error) => setStatus(error.message || "字段说明接口请求失败"));
+          }
         });
 
         removeButton.addEventListener("click", () => {
@@ -1179,7 +1291,7 @@
         });
 
         queryRowsEl.appendChild(rowEl);
-        populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, filterColumnSelect, eventFilterListEl);
+        populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, eventFilterListEl);
       });
     }
 
@@ -1213,17 +1325,24 @@
       return rows;
     }
 
-    async function populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, filterColumnSelect, eventFilterListEl = null) {
+    async function populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, eventFilterListEl = null) {
       if (!row.event) {
         aggColumnSelect.innerHTML = '<option value="">请选择聚合列</option>';
         aggMethodSelect.innerHTML = '<option value="">请选择聚合方式</option>';
-        filterColumnSelect.innerHTML = '<option value="">请选择筛选列</option>';
+        if (eventFilterListEl) {
+          renderFilterGroupEditor({
+            container: eventFilterListEl,
+            group: { logic: row.filterLogic || "and", conditions: row.eventFilters || [] },
+            fields: [],
+            source: "event",
+            onChange: renderQueryRows
+          });
+        }
         return;
       }
 
       aggColumnSelect.innerHTML = '<option value="">加载中...</option>';
       aggMethodSelect.innerHTML = '<option value="">加载中...</option>';
-      filterColumnSelect.innerHTML = '<option value="">加载中...</option>';
 
       const analysisRows = await loadAnalysisForEvent(row.event);
       if (eventFilterListEl) {
@@ -1251,26 +1370,11 @@
           return `<option value="${name}">${label}</option>`;
         })
         .join("");
-      filterColumnSelect.innerHTML = ['<option value="">不设置</option>']
-        .concat(
-          analysisRows
-            .filter((item, index, arr) => arr.findIndex((value) => value.col_name === item.col_name) === index)
-            .map((item) => {
-              const rawName = item.col_name;
-              const displayName = item.display_name || formatFieldLabel(rawName);
-              const label = displayName === rawName ? formatFieldLabel(rawName) : `${displayName} / ${formatFieldLabel(rawName)}`;
-              return `<option value="${rawName}">${label}</option>`;
-            })
-        )
-        .join("");
 
       if (!row.aggColumn || !dedup.has(row.aggColumn)) {
         row.aggColumn = columnNames[0] || "";
       }
       aggColumnSelect.value = row.aggColumn;
-      if (row.filterColumn) {
-        filterColumnSelect.value = row.filterColumn;
-      }
 
       await populateMethodOptions(row, aggMethodSelect, dedup);
     }
@@ -1335,18 +1439,7 @@
       params.set("agg_column", row.aggColumn);
       params.set("agg_method", row.aggMethod);
       params.set("group_by", groupBySelect.value);
-      if (row.filterColumn && row.filterValue !== "") {
-        row.eventFilters = row.eventFilters || [];
-      }
       const eventConditions = [];
-      if (row.filterColumn && row.filterValue !== "") {
-        eventConditions.push({
-          source: "event",
-          field: row.filterColumn,
-          operator: row.filterOperator,
-          value: row.filterValue
-        });
-      }
       eventConditions.push(...serializeFilterGroup({ logic: row.filterLogic || "and", conditions: row.eventFilters || [] }, "event").conditions);
       if (eventConditions.length) {
         params.set("filter_group", JSON.stringify({ logic: row.filterLogic || "and", conditions: eventConditions }));
@@ -1493,39 +1586,32 @@
       const dashboardState = await ensureDashboardState();
       const activeBoard = dashboardState.boards.find((board) => board.id === dashboardState.activeBoardId) || dashboardState.boards[0];
       const targetBoardRef = getDashboardTargetBoard();
-      const targetBoardName = window.prompt("请输入目标看板名称", targetBoardRef?.name || (activeBoard ? activeBoard.name : "默认看板"));
-      if (targetBoardName === null) {
-        return;
-      }
+      const defaultTitle = state.queryRows
+        .map((row) => `${row.alias}:${row.event || "-"}`)
+        .join(" / ") || "事件分析图表";
+      const dialogResult = await openSaveDialog({
+        boards: dashboardState.boards,
+        selectedBoardId: targetBoardRef?.id || activeBoard?.id,
+        defaultTitle
+      });
+      if (!dialogResult) return;
 
-      const normalizedBoardName = targetBoardName.trim() || "默认看板";
-      let targetBoard = targetBoardRef?.id
-        ? dashboardState.boards.find((board) => board.id === targetBoardRef.id) || null
-        : null;
-      if (!targetBoard || targetBoard.name !== normalizedBoardName) {
-        targetBoard = getDashboardBoardByName(dashboardState, normalizedBoardName);
-      }
+      let targetBoard = dialogResult.mode === "existing"
+        ? dashboardState.boards.find((board) => board.id === dialogResult.boardId) || null
+        : getDashboardBoardByName(dashboardState, dialogResult.boardName);
       if (!targetBoard) {
-        targetBoard = createDashboardBoard(normalizedBoardName);
+        targetBoard = createDashboardBoard(dialogResult.boardName || "默认看板");
         dashboardState.boards.push(targetBoard);
       }
 
       dashboardState.activeBoardId = targetBoard.id;
-
-      const defaultTitle = state.queryRows
-        .map((row) => `${row.alias}:${row.event || "-"}`)
-        .join(" / ") || "事件分析图表";
-      const widgetTitle = window.prompt("请输入图表名称", defaultTitle);
-      if (widgetTitle === null) {
-        return;
-      }
 
       targetBoard.widgets = targetBoard.widgets || [];
       targetBoard.widgets.unshift({
         id: `widget_${Date.now().toString(36)}`,
         model: "event_analysis",
         model_name: "事件分析",
-        title: widgetTitle.trim() || defaultTitle,
+        title: dialogResult.widgetTitle || defaultTitle,
         size: chartTypeSelect.value === "card" ? "small" : "medium",
         show_labels: showLabelsSelect.value === "show",
         chart_type: chartTypeSelect.value,
@@ -1555,9 +1641,6 @@
             event: row.event,
             aggColumn: row.aggColumn,
             aggMethod: row.aggMethod,
-            filterColumn: row.filterColumn,
-            filterOperator: row.filterOperator,
-            filterValue: row.filterValue,
             filterLogic: row.filterLogic || "and",
             filter_group: serializeFilterGroup({ logic: row.filterLogic || "and", conditions: row.eventFilters || [] }, "event")
           }))
@@ -1770,9 +1853,9 @@
     userFilterLogicEl.addEventListener("change", () => {
       state.userFilterGroup.logic = userFilterLogicEl.value;
     });
-    addUserFilterButtonEl.addEventListener("click", async () => {
+    addUserFilterButtonEl.addEventListener("click", () => {
       state.userFilterGroup.conditions.push(createFilterCondition("user"));
-      await renderUserFilterRows();
+      renderUserFilterRows();
     });
     document.getElementById("queryButton").addEventListener("click", async () => {
       try {

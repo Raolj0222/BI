@@ -404,17 +404,20 @@ class EventsAnalysisBase:
         conditions: list[dict[str, str]] = []
         raw_conditions = payload.get("conditions")
         if isinstance(raw_conditions, list):
-            for item in raw_conditions:
+            for index, item in enumerate(raw_conditions):
                 if not isinstance(item, dict):
                     continue
                 field = str(item.get("field") or item.get("col_name") or "").strip()
                 operator = str(item.get("operator") or "=").strip().lower()
                 value = str(item.get("value") or "")
                 source = str(item.get("source") or "").strip().lower()
+                connector = str(item.get("connector") or item.get("logic") or logic).strip().lower()
                 if not field:
                     continue
                 if operator not in {"=", "!=", ">", ">=", "<", "<=", "contains", "not_contains", "is_empty", "is_not_empty"}:
                     operator = "="
+                if connector not in {"and", "or"}:
+                    connector = logic
                 if operator not in {"is_empty", "is_not_empty"} and value == "":
                     continue
                 conditions.append(
@@ -423,6 +426,7 @@ class EventsAnalysisBase:
                         "field": field,
                         "operator": operator,
                         "value": value,
+                        "connector": "and" if index == 0 else connector,
                     }
                 )
 
@@ -468,25 +472,24 @@ class EventsAnalysisBase:
         if not conditions:
             return df
 
-        logic = normalized_group["logic"]
-        if logic == "or":
-            combined_mask = pd.Series(False, index=df.index)
-            for condition in conditions:
-                combined_mask = combined_mask | self.build_condition_mask(
-                    df,
-                    field=condition["field"],
-                    operator=condition["operator"],
-                    value=condition["value"],
-                )
-        else:
-            combined_mask = pd.Series(True, index=df.index)
-            for condition in conditions:
-                combined_mask = combined_mask & self.build_condition_mask(
-                    df,
-                    field=condition["field"],
-                    operator=condition["operator"],
-                    value=condition["value"],
-                )
+        first_condition = conditions[0]
+        combined_mask = self.build_condition_mask(
+            df,
+            field=first_condition["field"],
+            operator=first_condition["operator"],
+            value=first_condition["value"],
+        )
+        for condition in conditions[1:]:
+            next_mask = self.build_condition_mask(
+                df,
+                field=condition["field"],
+                operator=condition["operator"],
+                value=condition["value"],
+            )
+            if condition.get("connector") == "or":
+                combined_mask = combined_mask | next_mask
+            else:
+                combined_mask = combined_mask & next_mask
 
         return df[combined_mask].copy()
 

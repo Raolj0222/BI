@@ -153,6 +153,9 @@
       gap: 8px;
       align-items: end;
     }
+    .filter-row.has-connector {
+      grid-template-columns: 64px minmax(0, 1fr) 78px minmax(0, 1fr) 60px;
+    }
     .filter-list { display: grid; gap: 8px; }
     .toolbar {
       padding: 10px 12px;
@@ -204,31 +207,1172 @@
       .filter-row { grid-template-columns: 1fr; }
       .title-row { flex-direction: column; align-items: flex-start; }
     }
+
+    body.funnel-benchmark {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --line: #e6e8ee;
+      --text: #1f2937;
+      --muted: #747b87;
+      --accent: #1f33b8;
+      --accent-2: #4764f4;
+      color: var(--text);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+    .funnel-benchmark .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 356px minmax(0, 1fr);
+      grid-template-rows: 42px minmax(0, 1fr);
+      gap: 0;
+      background: var(--bg);
+    }
+    .funnel-benchmark .app-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 42px;
+      padding: 0 8px 0 12px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+    .funnel-benchmark h1 {
+      display: block;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 500;
+      color: #111827;
+    }
+    .funnel-benchmark .app-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .funnel-benchmark .sidebar {
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+      height: calc(100vh - 42px);
+      padding: 0;
+      overflow-y: auto;
+      background: #f1f2f5;
+      border-right: 1px solid var(--line);
+    }
+    .funnel-benchmark .content {
+      grid-row: 2;
+      min-width: 0;
+      min-height: 0;
+      padding: 24px 20px;
+      display: grid;
+      grid-template-rows: auto minmax(260px, auto) auto 1fr;
+      gap: 16px;
+      align-content: start;
+      background: #ffffff;
+    }
+    .funnel-benchmark .panel,
+    .funnel-benchmark .chart-toolbar,
+    .funnel-benchmark .chart-panel,
+    .funnel-benchmark .table-panel {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      backdrop-filter: none;
+    }
+    .funnel-benchmark .sidebar .panel {
+      padding: 10px 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+    }
+    .funnel-benchmark .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+    }
+    .funnel-benchmark h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #323947;
+    }
+    .funnel-benchmark .field {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    .funnel-benchmark .field label {
+      font-size: 12px;
+      color: #4b5563;
+    }
+    .funnel-benchmark input,
+    .funnel-benchmark select,
+    .funnel-benchmark button,
+    .funnel-benchmark .back-home {
+      height: 28px;
+      border-radius: 2px;
+      border: 1px solid #d8dce5;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 12px;
+      box-shadow: none;
+      padding: 0 8px;
+    }
+    .funnel-benchmark button,
+    .funnel-benchmark .back-home {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .funnel-benchmark button:hover,
+    .funnel-benchmark .back-home:hover {
+      transform: none;
+      border-color: #b7bfd0;
+      background: #f9fafc;
+    }
+    .funnel-benchmark button:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+    .funnel-benchmark .button-primary {
+      background: #1f33b8;
+      border-color: #1f33b8;
+      color: #ffffff;
+    }
+    .funnel-benchmark .button-secondary {
+      background: #ffffff;
+      color: #1f33b8;
+    }
+    .funnel-benchmark .icon-button {
+      width: 28px;
+      padding: 0;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .funnel-benchmark .icon-button.is-active {
+      color: #1f33b8;
+      border-color: #dfe4ff;
+      background: #f7f8ff;
+    }
+    .funnel-benchmark .standard-grid {
+      grid-template-columns: 76px minmax(0, 1fr);
+      margin-top: 4px;
+    }
+    .funnel-benchmark .standard-grid .field {
+      grid-column: 1 / -1;
+      grid-template-columns: 68px minmax(0, 1fr);
+      align-items: center;
+    }
+    .funnel-benchmark .window-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 48px;
+      gap: 0;
+      margin-top: 10px;
+    }
+    .funnel-benchmark .window-row input {
+      border-right: 0;
+    }
+    .funnel-benchmark .window-row select {
+      border-radius: 0 2px 2px 0;
+    }
+    .funnel-benchmark .steps-panel {
+      padding-bottom: 4px;
+    }
+    .funnel-benchmark .step-list {
+      display: grid;
+      gap: 2px;
+      margin-top: 8px;
+    }
+    .funnel-benchmark .step-card {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .funnel-benchmark .step-head {
+      display: none;
+    }
+    .funnel-benchmark .step-compact {
+      display: grid;
+      grid-template-columns: 22px 24px minmax(0, 1fr) 28px 24px 20px;
+      gap: 2px;
+      align-items: center;
+      min-height: 30px;
+    }
+    .funnel-benchmark .drag-handle {
+      color: #a2a8b3;
+      text-align: center;
+      font-size: 14px;
+    }
+    .funnel-benchmark .step-index {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      background: #2c3038;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .funnel-benchmark .step-compact .field {
+      display: block;
+    }
+    .funnel-benchmark .step-compact .field label {
+      display: none;
+    }
+    .funnel-benchmark .step-compact select,
+    .funnel-benchmark .step-compact input {
+      height: 28px;
+    }
+    .funnel-benchmark .step-name-field {
+      display: none !important;
+    }
+    .funnel-benchmark .button-danger,
+    .funnel-benchmark .step-menu-button {
+      width: 20px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #8b93a1;
+    }
+    .funnel-benchmark .filter-toggle {
+      width: 28px;
+      color: #6b7280;
+    }
+    .funnel-benchmark .step-filter-panel {
+      display: none;
+      margin-left: 44px;
+      padding: 0 0 7px;
+      gap: 4px;
+    }
+    .funnel-benchmark .step-filter-panel.is-open {
+      display: grid;
+    }
+    .funnel-benchmark .legacy-filter-row,
+    .funnel-benchmark .step-filter-panel .filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 20px;
+      gap: 4px;
+      align-items: center;
+    }
+    .funnel-benchmark .legacy-filter-row label,
+    .funnel-benchmark .step-filter-panel .filter-row label {
+      display: none;
+    }
+    .funnel-benchmark .filter-list {
+      display: grid;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .funnel-benchmark .side-section {
+      min-height: 40px;
+    }
+    .funnel-benchmark .sidebar-footer {
+      position: sticky;
+      bottom: 0;
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) 28px;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      background: #f1f2f5;
+      border-top: 1px solid var(--line);
+    }
+    .funnel-benchmark .sidebar-footer .status {
+      grid-column: 1 / -1;
+      margin: 0;
+      min-height: 16px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .funnel-benchmark .sidebar-collapse {
+      grid-column: 3;
+      width: 28px;
+      border: 0;
+      background: transparent;
+      color: #777f8c;
+    }
+    .funnel-benchmark .chart-toolbar {
+      padding: 0;
+    }
+    .funnel-benchmark .chart-toolbar-grid {
+      display: flex;
+      align-items: end;
+      gap: 8px;
+    }
+    .funnel-benchmark .chart-toolbar .field label {
+      display: none;
+    }
+    .funnel-benchmark .chart-toolbar select,
+    .funnel-benchmark .chart-toolbar input {
+      height: 28px;
+    }
+    .funnel-benchmark .view-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .funnel-benchmark .chart-wrap {
+      min-height: 286px;
+      border: 0;
+      border-radius: 0;
+      background: #ffffff;
+      overflow: auto;
+    }
+    .funnel-benchmark .chart-wrap svg {
+      min-width: 760px;
+    }
+    .funnel-benchmark .empty {
+      border: 0;
+      border-radius: 0;
+      background: #fafafa;
+      color: #6b7280;
+    }
+    .funnel-benchmark .table-panel {
+      border-top: 1px solid var(--line);
+      padding-top: 0;
+    }
+    .funnel-benchmark .table-title {
+      min-height: 36px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .funnel-benchmark .detail-table {
+      min-width: 920px;
+      border-collapse: collapse;
+    }
+    .funnel-benchmark .detail-table th,
+    .funnel-benchmark .detail-table td {
+      border: 1px solid #edf0f5;
+      padding: 9px 10px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .funnel-benchmark .detail-table th {
+      background: #fbfcfe;
+      color: #343b48;
+      font-weight: 600;
+    }
+    .funnel-benchmark .funnel-result-table a {
+      color: #1f33b8;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .funnel-benchmark .funnel-result-table span {
+      margin-left: 16px;
+      color: #8a909b;
+    }
+    @media (max-width: 1000px) {
+      .funnel-benchmark .page {
+        grid-template-columns: 1fr;
+        grid-template-rows: 42px auto auto;
+      }
+      .funnel-benchmark .app-header,
+      .funnel-benchmark .sidebar,
+      .funnel-benchmark .content {
+        grid-column: 1;
+      }
+      .funnel-benchmark .sidebar {
+        height: auto;
+      }
+    }
+
+    /* Polished funnel workspace: keep the benchmark interaction shape, but align
+       the visual language with the other analysis models. */
+    body.funnel-benchmark {
+      --bg: #f4f7fc;
+      --panel: rgba(255, 255, 255, 0.96);
+      --line: #dbe4f2;
+      --text: #0f2454;
+      --muted: #7d89a2;
+      --accent: #102d64;
+      --accent-2: #4368a6;
+      --surface: #f2f6fd;
+      --shadow: 0 20px 46px rgba(12, 35, 81, 0.08);
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(67, 104, 166, 0.08), transparent 30%),
+        linear-gradient(180deg, #f7f9fd 0%, #eef2f8 100%);
+      font-size: 13px;
+    }
+
+    .funnel-benchmark .page {
+      grid-template-columns: 360px minmax(0, 1fr);
+      grid-template-rows: 56px minmax(0, 1fr);
+      gap: 0;
+      background: transparent;
+    }
+
+    .funnel-benchmark .app-header {
+      height: 56px;
+      padding: 12px 18px 0 20px;
+      background: transparent;
+      border-bottom: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .funnel-benchmark h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .funnel-benchmark .app-actions {
+      gap: 10px;
+    }
+
+    .funnel-benchmark .app-actions button,
+    .funnel-benchmark .app-actions .back-home {
+      min-width: 76px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .funnel-benchmark .app-actions button:first-child {
+      min-width: 92px;
+    }
+
+    .funnel-benchmark .sidebar {
+      height: calc(100vh - 56px);
+      padding: 14px;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(240, 245, 252, 0.98), rgba(231, 238, 248, 0.98));
+      border-right: 1px solid rgba(130, 146, 168, 0.18);
+      position: sticky;
+      top: 56px;
+      align-self: start;
+      overflow-y: auto;
+    }
+
+    .funnel-benchmark .content {
+      padding: 18px 20px 24px;
+      gap: 14px;
+      background: transparent;
+    }
+
+    .funnel-benchmark .panel,
+    .funnel-benchmark .chart-panel,
+    .funnel-benchmark .table-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .funnel-benchmark .sidebar .panel {
+      padding: 14px;
+      border: 1px solid rgba(130, 146, 168, 0.18);
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(12, 35, 81, 0.05);
+    }
+
+    .funnel-benchmark .chart-toolbar {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .funnel-benchmark .title-row {
+      min-height: 30px;
+      align-items: center;
+    }
+
+    .funnel-benchmark h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .funnel-benchmark .field {
+      gap: 6px;
+    }
+
+    .funnel-benchmark .field label {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .funnel-benchmark input,
+    .funnel-benchmark select,
+    .funnel-benchmark button,
+    .funnel-benchmark .back-home {
+      height: 38px;
+      min-width: 0;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.2;
+      padding: 0 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .funnel-benchmark button,
+    .funnel-benchmark .back-home {
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 10px 18px rgba(67, 104, 166, 0.08);
+      transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+    }
+
+    .funnel-benchmark button:hover,
+    .funnel-benchmark .back-home:hover {
+      transform: translateY(-1px);
+      background: #f8fbff;
+      border-color: #c9d6e8;
+      box-shadow: 0 12px 22px rgba(67, 104, 166, 0.11);
+    }
+
+    .funnel-benchmark button:active,
+    .funnel-benchmark .back-home:active {
+      transform: translateY(0);
+    }
+
+    .funnel-benchmark .button-primary {
+      border-color: #183970;
+      background: linear-gradient(180deg, #15356f 0%, #0f2856 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 24px rgba(15, 40, 86, 0.18);
+    }
+
+    .funnel-benchmark .button-secondary,
+    .funnel-benchmark .back-home {
+      background: linear-gradient(180deg, #eef3fc 0%, #e3ebf8 100%);
+      color: var(--accent);
+    }
+
+    .funnel-benchmark .icon-button,
+    .funnel-benchmark .filter-toggle,
+    .funnel-benchmark .step-menu-button,
+    .funnel-benchmark .sidebar-collapse,
+    .funnel-benchmark .button-danger {
+      width: 38px;
+      min-width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .funnel-benchmark .icon-button.is-active {
+      color: #ffffff;
+      border-color: #183970;
+      background: linear-gradient(180deg, #15356f 0%, #0f2856 100%);
+    }
+
+    .funnel-benchmark .standard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .funnel-benchmark .standard-grid .field {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .funnel-benchmark .window-row {
+      grid-template-columns: minmax(0, 1fr) 74px;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .funnel-benchmark .window-row input,
+    .funnel-benchmark .window-row select {
+      border-radius: 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .funnel-benchmark .step-list {
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .funnel-benchmark .step-card {
+      padding: 10px;
+      border: 1px solid rgba(130, 146, 168, 0.16);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+      box-shadow: 0 8px 18px rgba(12, 35, 81, 0.04);
+    }
+
+    .funnel-benchmark .step-compact {
+      grid-template-columns: 16px 28px minmax(0, 1fr) 38px 38px 30px;
+      gap: 8px;
+      min-height: 38px;
+    }
+
+    .funnel-benchmark .drag-handle {
+      font-size: 16px;
+      color: #a5afbf;
+    }
+
+    .funnel-benchmark .step-index {
+      width: 26px;
+      height: 26px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      box-shadow: 0 8px 16px rgba(16, 45, 100, 0.16);
+    }
+
+    .funnel-benchmark .step-compact select,
+    .funnel-benchmark .step-compact input {
+      height: 38px;
+      width: 100%;
+    }
+
+    .funnel-benchmark .button-danger {
+      background: linear-gradient(180deg, #fff7f7 0%, #fff1f1 100%);
+      color: #b64040;
+      border-color: #f0d1d1;
+    }
+
+    .funnel-benchmark .step-menu-button {
+      width: 30px;
+      min-width: 30px;
+      background: transparent;
+      border-color: transparent;
+      color: #8792a4;
+    }
+
+    .funnel-benchmark .step-filter-panel {
+      margin-left: 52px;
+      padding: 8px 0 2px;
+      gap: 8px;
+    }
+
+    .funnel-benchmark .legacy-filter-row,
+    .funnel-benchmark .step-filter-panel .filter-row {
+      grid-template-columns: minmax(0, 1.15fr) 104px minmax(0, 1fr) 38px;
+      gap: 8px;
+    }
+
+    .funnel-benchmark .filter-list {
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row .field {
+      display: block;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row select,
+    .funnel-benchmark .step-filter-panel .filter-row input,
+    .funnel-benchmark .legacy-filter-row select,
+    .funnel-benchmark .legacy-filter-row input {
+      height: 38px;
+      width: 100%;
+    }
+
+    .funnel-benchmark .side-section {
+      min-height: 62px;
+    }
+
+    .funnel-benchmark .sidebar-footer {
+      grid-template-columns: 84px minmax(0, 1fr) 38px;
+      gap: 10px;
+      position: static;
+      margin-top: 0;
+      padding: 2px 0 0;
+      background: transparent;
+      border-top: 0;
+    }
+
+    .funnel-benchmark .sidebar-footer .button-primary {
+      width: 84px;
+    }
+
+    .funnel-benchmark .sidebar-footer .status {
+      padding: 0 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .funnel-benchmark .chart-toolbar-grid {
+      display: grid;
+      grid-template-columns:
+        132px
+        minmax(160px, 1fr)
+        minmax(160px, 1fr)
+        116px
+        auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .funnel-benchmark .chart-toolbar select,
+    .funnel-benchmark .chart-toolbar input {
+      height: 38px;
+      width: 100%;
+    }
+
+    .funnel-benchmark .view-actions {
+      margin-left: 0;
+      justify-self: end;
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .funnel-benchmark .chart-panel {
+      padding: 18px;
+    }
+
+    .funnel-benchmark .chart-wrap {
+      min-height: 330px;
+      border: 1px solid rgba(130, 146, 168, 0.16);
+      border-radius: 16px;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f9fbff 100%),
+        repeating-linear-gradient(to bottom, transparent 0, transparent 59px, rgba(67, 104, 166, 0.06) 60px);
+    }
+
+    .funnel-benchmark .empty {
+      border: 1px dashed rgba(130, 146, 168, 0.28);
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.74);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .funnel-benchmark .table-panel {
+      overflow: hidden;
+    }
+
+    .funnel-benchmark .table-title {
+      min-height: 46px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(130, 146, 168, 0.16);
+    }
+
+    .funnel-benchmark .detail-table th,
+    .funnel-benchmark .detail-table td {
+      padding: 11px 12px;
+      font-size: 12px;
+      border-color: rgba(130, 146, 168, 0.16);
+    }
+
+    .funnel-benchmark .detail-table th {
+      background: rgba(248, 250, 252, 0.9);
+      color: #334155;
+    }
+
+    @media (max-width: 1180px) {
+      .funnel-benchmark .page {
+        grid-template-columns: 340px minmax(0, 1fr);
+      }
+      .funnel-benchmark .chart-toolbar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .funnel-benchmark .view-actions {
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .funnel-benchmark .app-header {
+        height: auto;
+        min-height: 56px;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+      }
+      .funnel-benchmark .app-actions {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+      .funnel-benchmark .page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+      .funnel-benchmark .sidebar {
+        height: auto;
+        position: static;
+        overflow: visible;
+      }
+      .funnel-benchmark .chart-toolbar-grid,
+      .funnel-benchmark .legacy-filter-row,
+      .funnel-benchmark .step-filter-panel .filter-row,
+      .funnel-benchmark .step-compact {
+        grid-template-columns: 1fr;
+      }
+      .funnel-benchmark .step-filter-panel {
+        margin-left: 0;
+      }
+      .funnel-benchmark .icon-button,
+      .funnel-benchmark .filter-toggle,
+      .funnel-benchmark .button-danger,
+      .funnel-benchmark .step-menu-button {
+        width: 100%;
+      }
+    }
+
+    .funnel-benchmark .step-card {
+      padding: 14px;
+    }
+
+    .funnel-benchmark .step-compact {
+      grid-template-columns: 12px 22px minmax(0, 1fr) 24px 24px;
+      gap: 6px;
+      align-items: center;
+      min-height: 28px;
+    }
+
+    .funnel-benchmark .step-compact .field {
+      min-width: 0;
+    }
+
+    .funnel-benchmark .step-compact select,
+    .funnel-benchmark .step-compact input,
+    .funnel-benchmark .legacy-filter-row select,
+    .funnel-benchmark .legacy-filter-row input,
+    .funnel-benchmark .step-filter-panel .filter-row select,
+    .funnel-benchmark .step-filter-panel .filter-row input {
+      height: 40px;
+      line-height: 40px;
+      padding: 0 34px 0 14px;
+      font-size: 13px;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .funnel-benchmark .step-compact select {
+      height: 28px;
+      line-height: 28px;
+      padding-left: 10px;
+      padding-right: 24px;
+      border-radius: 3px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    .funnel-benchmark .step-compact input {
+      height: 28px;
+      line-height: 28px;
+    }
+
+    .funnel-benchmark .icon-button,
+    .funnel-benchmark .filter-toggle,
+    .funnel-benchmark .button-danger,
+    .funnel-benchmark .sidebar-collapse {
+      width: 24px;
+      min-width: 24px;
+      height: 28px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 3px;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .funnel-benchmark .step-compact .button-danger {
+      width: 24px;
+      min-width: 24px;
+    }
+
+    .funnel-benchmark .filter-toggle {
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .funnel-benchmark .button-danger {
+      font-size: 14px;
+    }
+
+    .funnel-benchmark .step-filter-panel {
+      margin-left: 40px;
+      padding-top: 6px;
+    }
+
+    .funnel-benchmark .legacy-filter-row,
+    .funnel-benchmark .step-filter-panel .filter-row {
+      grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr) 22px;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row.has-connector {
+      grid-template-columns: 44px minmax(0, 1fr) 42px minmax(0, 1fr) 22px;
+    }
+
+    .funnel-benchmark .legacy-filter-row .icon-button {
+      width: 22px;
+      min-width: 22px;
+      height: 28px;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row .field {
+      min-width: 0;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row .button-danger {
+      width: 22px;
+      min-width: 22px;
+      height: 28px;
+    }
+
+    .funnel-benchmark .legacy-filter-row select,
+    .funnel-benchmark .legacy-filter-row input,
+    .funnel-benchmark .step-filter-panel .filter-row select,
+    .funnel-benchmark .step-filter-panel .filter-row input {
+      height: 28px;
+      line-height: 28px;
+      border-radius: 3px;
+      font-size: 12px;
+      padding: 0 8px;
+    }
+
+    .funnel-benchmark .legacy-filter-row select:first-child,
+    .funnel-benchmark .step-filter-panel .filter-row .field:first-child {
+      grid-column: 1 / 4;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row.has-connector .field:nth-child(2) {
+      grid-column: 2 / 5;
+    }
+
+    .funnel-benchmark .legacy-filter-row select:nth-child(2),
+    .funnel-benchmark .step-filter-panel .filter-row .field:nth-child(2) {
+      grid-column: 1;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row.has-connector .field:nth-child(3) {
+      grid-column: 2;
+    }
+
+    .funnel-benchmark .legacy-filter-row input,
+    .funnel-benchmark .step-filter-panel .filter-row .field:nth-child(3) {
+      grid-column: 2 / 4;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row.has-connector .field:nth-child(4) {
+      grid-column: 3 / 5;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row .field:nth-child(4) {
+      grid-column: 4;
+      grid-row: 1 / 3;
+    }
+
+    .funnel-benchmark .step-filter-panel .filter-row.has-connector .field:nth-child(5) {
+      grid-column: 5;
+      grid-row: 1 / 3;
+    }
+
+    .funnel-benchmark .side-section .filter-row,
+    .funnel-benchmark .side-section .filter-row.has-connector {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .funnel-benchmark .side-section .filter-row .field,
+    .funnel-benchmark .side-section .filter-row.has-connector .field {
+      grid-column: 1;
+      grid-row: auto;
+      min-width: 0;
+    }
+
+    .funnel-benchmark .side-section .filter-row label {
+      display: none;
+    }
+
+    .funnel-benchmark .side-section .filter-row select,
+    .funnel-benchmark .side-section .filter-row input {
+      height: 28px;
+      line-height: 28px;
+      border-radius: 3px;
+      font-size: 12px;
+      padding: 0 8px;
+    }
+
+    .funnel-benchmark .side-section .filter-row .button-danger {
+      width: 28px;
+      min-width: 28px;
+      height: 28px;
+      justify-self: end;
+    }
+
+    .funnel-benchmark .step-card {
+      padding: 5px 4px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .funnel-benchmark .step-card + .step-card {
+      border-top: 1px solid rgba(130, 146, 168, 0.10);
+    }
+
+    .funnel-benchmark .step-index {
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      background: #242a34;
+      box-shadow: none;
+    }
+
+    .funnel-benchmark .drag-handle {
+      font-size: 12px;
+      color: #a8b0bd;
+    }
+
+    .funnel-benchmark .filter-toggle,
+    .funnel-benchmark .button-danger {
+      color: #687386;
+      font-size: 13px;
+    }
+
+    .funnel-benchmark .button-danger {
+      color: #6b7280;
+    }
+
+    .funnel-benchmark .steps-panel {
+      padding: 12px 10px;
+    }
+
+    .funnel-benchmark .step-list {
+      gap: 0;
+      margin-top: 8px;
+    }
+
+    .funnel-benchmark.sidebar-collapsed .page {
+      grid-template-columns: 0 minmax(0, 1fr);
+    }
+
+    .funnel-benchmark.sidebar-collapsed .sidebar {
+      overflow: hidden;
+      padding: 0;
+      border-right: 0;
+    }
+
+    .funnel-benchmark.sidebar-collapsed .sidebar > * {
+      display: none;
+    }
+
+    .funnel-benchmark .sidebar-expand {
+      display: none;
+      position: fixed;
+      left: 14px;
+      bottom: 16px;
+      z-index: 20;
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 12px;
+    }
+
+    .funnel-benchmark.sidebar-collapsed .sidebar-expand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 28px 70px rgba(12, 35, 81, 0.20);
+      display: grid;
+      gap: 16px;
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
   </style>
 </head>
-<body>
+<body class="funnel-benchmark">
   <main class="page">
-    <aside class="sidebar">
-      <div class="title-row"><h1>漏斗分析</h1></div>
-      <a class="back-home" href="/">返回主页</a>
-      <!-- <p class="subtitle">配置步骤顺序、时间窗口和筛选条件，右侧展示漏斗图或按日期查看单个步骤的渗透率。</p> -->
+    <header class="app-header">
+      <h1>漏斗分析</h1>
+      <div class="app-actions">
+        <button id="exportButton" class="button-secondary" type="button">导出</button>
+        <button id="saveDashboardButton" class="button-primary" type="button">保存</button>
+        <a class="button-secondary back-home" href="/">返回主页</a>
+      </div>
+    </header>
 
-      <section class="panel">
+    <aside class="sidebar">
+
+      <section class="panel compact-panel">
         <div class="title-row"><h2>转化标准</h2></div>
-        <div class="control-grid" style="margin-top:12px;">
+        <div class="control-grid standard-grid">
           <div class="field">
-            <label for="displayMode">展示方式</label>
+            <label for="displayMode">计算方式</label>
             <select id="displayMode">
-              <option value="funnel">漏斗图</option>
-              <option value="daily">按日期展示步骤渗透率</option>
+              <option value="funnel">总人数</option>
+              <option value="daily">按日期展示</option>
             </select>
           </div>
+        </div>
+        <div class="window-row">
           <div class="field">
-            <label for="windowValue">窗口数值</label>
+            <label for="windowValue">时间窗口</label>
             <input id="windowValue" type="number" min="0" value="7">
           </div>
           <div class="field">
-            <label for="windowUnit">窗口单位</label>
+            <label for="windowUnit">&nbsp;</label>
             <select id="windowUnit">
               <option value="day">天</option>
               <option value="hour">小时</option>
@@ -238,18 +1382,21 @@
         </div>
       </section>
 
-      <section class="panel">
-        <div class="filter-panel-head">
-          <h2>用户属性筛选</h2>
-          <div class="filter-actions">
-            <div class="field" style="width:74px;">
-              <label>新增</label>
-              <button id="addUserFilterButton" class="button-secondary" type="button">+ 条件</button>
-            </div>
-          </div>
+      <section class="panel steps-panel">
+        <div class="title-row">
+          <h2>步骤</h2>
+          <button id="addStepButton" class="icon-button" type="button" title="新增步骤">+</button>
         </div>
-        <div id="userFilterRows" class="filter-list" style="margin-top:12px;"></div>
-        <div class="field" id="userFilterLogicField" style="width:96px;margin-top:8px;display:none;">
+        <div id="stepList" class="step-list"></div>
+      </section>
+
+      <section class="panel compact-panel side-section">
+        <div class="filter-panel-head">
+          <h2>全局筛选</h2>
+          <button id="addUserFilterButton" class="icon-button" type="button" title="新增全局筛选">+</button>
+        </div>
+        <div id="userFilterRows" class="filter-list"></div>
+        <div class="field" id="userFilterLogicField" style="display:none;">
           <label for="userFilterLogic">多个条件之间</label>
           <select id="userFilterLogic">
             <option value="and">AND</option>
@@ -258,40 +1405,16 @@
         </div>
       </section>
 
-      <section class="panel">
-        <div class="title-row">
-          <h2>步骤</h2>
-          <button id="addStepButton" class="button-add-step" type="button" style="width:40px;padding:0;">+</button>
-        </div>
-        <div id="stepList" class="step-list" style="margin-top:12px;"></div>
-      </section>
-
-      <section class="panel">
-        <div class="field">
-          <label>执行查询</label>
-          <button id="queryButton" class="button-primary" type="button">查询漏斗</button>
-        </div>
-        <div class="field" style="margin-top:10px;">
-          <label>保存到看板</label>
-          <button id="saveDashboardButton" class="button-secondary" type="button">保存到看板</button>
-        </div>
-        <p id="status" class="status" style="margin:12px 0 0;">等待查询</p>
-      </section>
+      <div class="sidebar-footer">
+        <button id="queryButton" class="button-primary" type="button">计算</button>
+        <button class="sidebar-collapse" type="button" title="收起侧栏">&laquo;</button>
+        <p id="status" class="status">等待查询</p>
+      </div>
     </aside>
 
     <section class="content">
-      <!-- <section class="panel toolbar">
-        <div class="toolbar-left">
-          <span class="toolbar-chip">UTC +8</span>
-          <span id="toolbarRange" class="toolbar-chip">未设置时间范围</span>
-        </div>
-        <div class="toolbar-right">
-          <span class="toolbar-chip">步骤数 <strong id="stepCount" style="margin-left:6px;">0</strong></span>
-          <span class="toolbar-chip">当前步骤 <strong id="metricLabel" style="margin-left:6px;">-</strong></span>
-        </div>
-      </section> -->
-
-      <section class="panel chart-toolbar">
+      <button class="sidebar-expand" type="button" title="展开侧栏">&raquo;</button>
+      <section class="chart-toolbar">
         <div class="chart-toolbar-grid">
           <div class="field">
             <label for="timePreset">快捷时间</label>
@@ -315,20 +1438,20 @@
             <label for="displayStep">展示步骤</label>
             <select id="displayStep"></select>
           </div>
-          <div class="field">
-            <label>刷新视图</label>
-            <button id="refreshButton" class="button-secondary" type="button">刷新</button>
+          <div class="view-actions">
+            <button id="funnelViewButton" class="icon-button is-active" type="button" title="漏斗图">☰</button>
+            <button id="dailyViewButton" class="icon-button" type="button" title="趋势图">⌁</button>
+            <button id="refreshButton" class="icon-button" type="button" title="刷新">↻</button>
           </div>
         </div>
       </section>
 
-      <section class="panel chart-panel">
-        <div class="title-row" style="margin-bottom:12px;"><h2>图表展示</h2></div>
+      <section class="chart-panel">
         <div id="chartWrap" class="chart-wrap"><div class="empty">请先配置步骤后查询数据</div></div>
       </section>
 
-      <section class="panel table-panel">
-        <div class="title-row" style="margin-bottom:12px;">
+      <section class="table-panel">
+        <div class="title-row table-title">
           <h2>明细数据</h2>
           <span id="tableMeta" class="meta">0 rows</span>
         </div>
@@ -393,6 +1516,8 @@
     const state = {
       eventOptions: [],
       userFieldOptions: [],
+      userFieldOptionsLoaded: false,
+      userFieldOptionsPromise: null,
       userFilterGroup: { logic: "and", conditions: [] },
       stepSchemaCache: new Map(),
       steps: [],
@@ -413,6 +1538,9 @@
     const addUserFilterButtonEl = document.getElementById("addUserFilterButton");
     const statusEl = document.getElementById("status");
     const saveDashboardButtonEl = document.getElementById("saveDashboardButton");
+    const exportButtonEl = document.getElementById("exportButton");
+    const funnelViewButtonEl = document.getElementById("funnelViewButton");
+    const dailyViewButtonEl = document.getElementById("dailyViewButton");
     const chartWrapEl = document.getElementById("chartWrap");
     const chartMetaEl = document.getElementById("chartMeta");
     const tableWrapEl = document.getElementById("tableWrap");
@@ -420,6 +1548,81 @@
     const toolbarRangeEl = document.getElementById("toolbarRange");
 
     function setStatus(message) { if (statusEl) statusEl.textContent = message; }
+    function downloadTextFile(filename, content, mimeType = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+    function csvCell(value) {
+      const text = String(value ?? "");
+      return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+    function openSaveDialog({ boards, selectedBoardId, defaultTitle }) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "modal-overlay";
+        overlay.innerHTML = `
+          <form class="modal-card">
+            <h3>保存到看板</h3>
+            <div class="field">
+              <label for="saveBoardSelect">目标看板</label>
+              <select id="saveBoardSelect" required>
+                ${boards.map((board) => `<option value="${escapeHtml(board.id)}" ${board.id === selectedBoardId ? "selected" : ""}>${escapeHtml(board.name || ZH.defaultBoard)}</option>`).join("")}
+                <option value="__new__">新建看板...</option>
+              </select>
+            </div>
+            <div class="field" id="newBoardField" style="display:none;">
+              <label for="newBoardNameInput">新看板名称</label>
+              <input id="newBoardNameInput" type="text" value="${escapeHtml(ZH.defaultBoard)}">
+            </div>
+            <div class="field">
+              <label for="widgetTitleInput">图表名称</label>
+              <input id="widgetTitleInput" type="text" value="${escapeHtml(defaultTitle)}" required>
+            </div>
+            <div class="modal-actions">
+              <button class="button-secondary" type="button" data-role="cancel">取消</button>
+              <button class="button-primary" type="submit">保存</button>
+            </div>
+          </form>
+        `;
+        document.body.appendChild(overlay);
+        const form = overlay.querySelector("form");
+        const boardSelect = overlay.querySelector("#saveBoardSelect");
+        const newBoardField = overlay.querySelector("#newBoardField");
+        const newBoardNameInput = overlay.querySelector("#newBoardNameInput");
+        const widgetTitleInput = overlay.querySelector("#widgetTitleInput");
+        const close = (value) => {
+          overlay.remove();
+          resolve(value);
+        };
+        const syncNewBoardField = () => {
+          newBoardField.style.display = boardSelect.value === "__new__" ? "" : "none";
+          if (boardSelect.value === "__new__") newBoardNameInput.focus();
+        };
+        boardSelect.addEventListener("change", syncNewBoardField);
+        overlay.querySelector('[data-role="cancel"]').addEventListener("click", () => close(null));
+        overlay.addEventListener("click", (event) => {
+          if (event.target === overlay) close(null);
+        });
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const widgetTitle = widgetTitleInput.value.trim() || defaultTitle;
+          if (boardSelect.value === "__new__") {
+            close({ mode: "new", boardName: newBoardNameInput.value.trim() || ZH.defaultBoard, widgetTitle });
+            return;
+          }
+          close({ mode: "existing", boardId: boardSelect.value, widgetTitle });
+        });
+        widgetTitleInput.select();
+        syncNewBoardField();
+      });
+    }
     async function loadDashboardState() {
       const response = await fetch("/api/dashboard-state");
       if (!response.ok) throw new Error(ZH.loadBoardFailed);
@@ -540,14 +1743,15 @@
         .replace(/'/g, "&#39;");
     }
     function createFilterCondition(source = "event") {
-      return { id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`, source, field: "", operator: "=", value: "" };
+      return { id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`, source, connector: "and", field: "", operator: "=", value: "" };
     }
     function normalizeFilterGroup(group, source = "event") {
       const logic = group?.logic === "or" ? "or" : "and";
       const conditions = Array.isArray(group?.conditions)
-        ? group.conditions.map((condition) => ({
+        ? group.conditions.map((condition, index) => ({
             id: condition.id || `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
             source: condition.source || source,
+            connector: index === 0 ? "and" : (condition.connector === "or" || condition.logic === "or" || logic === "or" ? "or" : "and"),
             field: condition.field || condition.col_name || "",
             operator: condition.operator || "=",
             value: condition.value ?? ""
@@ -561,25 +1765,46 @@
         logic: normalized.logic,
         conditions: normalized.conditions
           .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
-          .map((condition) => ({ source, field: condition.field, operator: condition.operator || "=", value: condition.value ?? "" }))
+          .map((condition) => ({ source, connector: condition.connector === "or" ? "or" : "and", field: condition.field, operator: condition.operator || "=", value: condition.value ?? "" }))
       };
     }
     function operatorOptions(selectedValue = "=") {
-      return [["=", "="], ["!=", "!="], [">", ">"], [">=", ">="], ["<", "<"], ["<=", "<="], ["contains", "contains"], ["not_contains", "not contains"], ["is_empty", "为空"], ["is_not_empty", "不为空"]]
+      return [["=", "等于"], ["!=", "不等于"], [">", "大于"], [">=", "大于等于"], ["<", "小于"], ["<=", "小于等于"], ["contains", "包含"], ["not_contains", "不包含"], ["is_empty", "为空"], ["is_not_empty", "不为空"]]
+        .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+    function connectorOptions(selectedValue = "and") {
+      return [["and", "AND"], ["or", "OR"]]
         .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
     }
     async function loadUserFieldOptions() {
       if (state.userFieldOptions.length) return state.userFieldOptions;
-      const response = await fetch("/api/event-management-schema?source=users");
-      if (!response.ok) throw new Error("用户属性字段加载失败");
-      const rows = await response.json();
-      state.userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
-      return state.userFieldOptions;
+      if (!state.userFieldOptionsPromise) {
+        state.userFieldOptionsPromise = fetch("/api/event-management-schema?source=users")
+          .then((response) => {
+            if (!response.ok) throw new Error("用户属性字段加载失败");
+            return response.json();
+          })
+          .then((rows) => {
+            state.userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
+            state.userFieldOptionsLoaded = true;
+            return state.userFieldOptions;
+          })
+          .finally(() => {
+            state.userFieldOptionsPromise = null;
+          });
+      }
+      return state.userFieldOptionsPromise;
     }
     function renderFilterGroupEditor(container, group, fields, source, onChange) {
       if (!group.conditions.length) { container.innerHTML = `<div class="meta">${ZH.notSet}</div>`; return; }
-      container.innerHTML = group.conditions.map((condition) => `
-        <div class="filter-row" data-filter-id="${condition.id}">
+      container.innerHTML = group.conditions.map((condition, index) => `
+        <div class="filter-row ${index > 0 ? "has-connector" : ""}" data-filter-id="${condition.id}">
+          ${index === 0 ? "" : `
+            <div class="field">
+              <label>连接</label>
+              <select data-role="filter-connector">${connectorOptions(condition.connector || group.logic || "and")}</select>
+            </div>
+          `}
           <div class="field">
             <label>${ZH.filterColumn}</label>
             <select data-role="filter-field">
@@ -614,13 +1839,15 @@
           </div>
           <div class="field">
             <label>${ZH.delete}</label>
-            <button class="button-danger" data-role="filter-remove" type="button">${ZH.delete}</button>
+            <button class="button-danger" data-role="filter-remove" type="button" title="${ZH.delete}">×</button>
           </div>
         </div>
       `).join("");
       container.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
         const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
         if (!condition) return;
+        const connectorSelect = rowEl.querySelector('[data-role="filter-connector"]');
+        if (connectorSelect) connectorSelect.addEventListener("change", (event) => { condition.connector = event.target.value === "or" ? "or" : "and"; onChange(); });
         rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", (event) => { condition.field = event.target.value; condition.source = source; onChange(); });
         rowEl.querySelector('[data-role="filter-operator"]').addEventListener("change", (event) => { condition.operator = event.target.value; onChange(); });
         rowEl.querySelector('[data-role="filter-value"]').addEventListener("input", (event) => { condition.value = event.target.value; onChange(); });
@@ -631,10 +1858,21 @@
         });
       });
     }
-    async function renderUserFilterRows() {
+    function renderUserFilterRows() {
       userFilterLogicEl.value = state.userFilterGroup.logic;
-      userFilterLogicFieldEl.style.display = state.userFilterGroup.conditions.length > 1 ? "" : "none";
-      renderFilterGroupEditor(userFilterRowsEl, state.userFilterGroup, await loadUserFieldOptions(), "user", renderUserFilterRows);
+      userFilterLogicFieldEl.style.display = "none";
+      if (!state.userFilterGroup.conditions.length) {
+        userFilterRowsEl.innerHTML = "";
+      } else {
+      renderFilterGroupEditor(userFilterRowsEl, state.userFilterGroup, state.userFieldOptions, "user", renderUserFilterRows);
+      }
+      if (!state.userFieldOptions.length && !state.userFieldOptionsLoaded) {
+        loadUserFieldOptions()
+          .then(() => {
+            if (state.userFilterGroup.conditions.length) renderUserFilterRows();
+          })
+          .catch((error) => setStatus(error.message || "用户属性字段加载失败"));
+      }
     }
     function getEventOptionValue(option) {
       return typeof option === "string" ? option : String(option?.event || "");
@@ -656,46 +1894,32 @@
         const card = document.createElement("div");
         card.className = "step-card";
         card.innerHTML = `
-          <div class="step-head">
-            <div class="step-main">
-              <span class="step-index">${index + 1}</span>
-              <strong>${step.step_name}</strong>
-            </div>
-            ${state.steps.length > 2 ? `<button class="button-danger" type="button" data-remove-step="${step.id}" style="width:64px;height:30px;">${ZH.delete}</button>` : ""}
-          </div>
           <div class="step-compact">
+            <span class="drag-handle">≡</span>
+            <span class="step-index">${index + 1}</span>
             <div class="field">
               <label>${ZH.event}</label>
               <select data-role="event"></select>
             </div>
-            <div class="field">
-              <label>${ZH.filter}</label>
-              <button class="button-secondary" type="button" data-toggle-filter="${step.id}">${filterOpen ? ZH.collapse : ZH.expand}</button>
-            </div>
-            <div class="field">
+            <button class="filter-toggle" type="button" data-toggle-filter="${step.id}" title="${ZH.filter}">⌯</button>
+            <button class="button-danger" type="button" data-remove-step="${step.id}" title="${ZH.delete}">×</button>
+            <div class="field step-name-field">
               <label>${ZH.stepName}</label>
               <input data-role="step-name" value="${step.step_name}">
             </div>
           </div>
           <div class="step-filter-panel ${filterOpen ? "is-open" : ""}">
-            <div class="field">
-              <label>${ZH.filterColumn}</label>
+            <div class="legacy-filter-row">
               <select data-role="filter-column"></select>
-            </div>
-            <div class="field">
-              <label>${ZH.operator}</label>
               <select data-role="filter-operator">
-                <option value="=">=</option>
-                <option value="!=">!=</option>
-                <option value=">">></option>
-                <option value=">=">>=</option>
-                <option value="<"><</option>
-                <option value="<="><=</option>
-                <option value="contains">contains</option>
+                <option value="=">等于</option>
+                <option value="!=">不等于</option>
+                <option value=">">大于</option>
+                <option value=">=">大于等于</option>
+                <option value="<">小于</option>
+                <option value="<=">小于等于</option>
+                <option value="contains">包含</option>
               </select>
-            </div>
-            <div class="field">
-              <label>${ZH.filterValue}</label>
               <input
                 data-role="filter-value"
                 type="text"
@@ -708,12 +1932,7 @@
                 data-lpignore="true"
                 data-1p-ignore="true"
               >
-            </div>
-            <div class="filter-panel-head">
-              <div class="field" style="width:74px;">
-                <label>新增</label>
-                <button class="button-secondary" data-role="add-event-filter" type="button">+ 条件</button>
-              </div>
+              <button class="icon-button" data-role="add-event-filter" type="button" title="新增筛选">+</button>
             </div>
             <div class="filter-list" data-role="event-filter-list"></div>
             <div class="field" data-role="event-filter-logic-field" style="width:96px;display:none;">
@@ -741,7 +1960,7 @@
         filterOperatorEl.value = step.filter_operator;
         filterValueEl.value = step.filter_value;
         eventFilterLogicEl.value = step.filterLogic || "and";
-        eventFilterLogicFieldEl.style.display = (step.eventFilters || []).length > 1 ? "" : "none";
+        eventFilterLogicFieldEl.style.display = "none";
         stepNameEl.addEventListener("input", () => { step.step_name = stepNameEl.value || `${ZH.stepPrefix}${index + 1}`; refreshDisplayStepOptions(); });
         eventEl.addEventListener("change", async () => { step.event = eventEl.value; step.filter_column = ""; step.eventFilters = []; await renderSteps(); });
         toggleFilterButton.addEventListener("click", async () => {
@@ -755,6 +1974,7 @@
         addEventFilterEl.addEventListener("click", async () => {
           step.eventFilters = step.eventFilters || [];
           step.eventFilters.push(createFilterCondition("event"));
+          state.filterPanelOpen.add(step.id);
           await renderSteps();
         });
         const removeButton = card.querySelector("[data-remove-step]");
@@ -764,6 +1984,13 @@
           await renderSteps();
         });
         stepListEl.appendChild(card);
+        renderFilterGroupEditor(
+          eventFilterListEl,
+          { logic: step.filterLogic || "and", conditions: step.eventFilters || [] },
+          [],
+          "event",
+          renderSteps
+        );
         if (step.event) {
           loadFieldSchemaForEvent(step.event)
             .then((fields) => {
@@ -814,16 +2041,20 @@
       const stepIndex = Number(displayStepEl.value || 1);
       return (state.result.daily || []).filter((item) => Number(item.step_index) === stepIndex).sort((a, b) => String(a.cohort_date).localeCompare(String(b.cohort_date)));
     }
+    function syncViewButtons() {
+      funnelViewButtonEl?.classList.toggle("is-active", displayModeEl.value === "funnel");
+      dailyViewButtonEl?.classList.toggle("is-active", displayModeEl.value === "daily");
+    }
     function renderFunnelChart() {
       const rows = state.result.summary || [];
       if (!rows.length) { chartWrapEl.innerHTML = `<div class="empty">${ZH.noFunnelData}</div>`; return; }
-      const width = 980;
-      const rowHeight = 54;
-      const gapHeight = 40;
-      const topPadding = 20;
+      const width = 1180;
+      const rowHeight = 46;
+      const gapHeight = 30;
+      const topPadding = 22;
       const labelX = 12;
-      const barStartX = 120;
-      const maxBarWidth = 820;
+      const barStartX = 116;
+      const maxBarWidth = 1010;
       const maxUsers = Math.max(...rows.map((row) => Number(row.users) || 0), 1);
       const height = topPadding + rows.length * rowHeight + Math.max(rows.length - 1, 0) * gapHeight + 20;
       const svgParts = rows.map((row, index) => {
@@ -832,25 +2063,25 @@
         const barWidth = Math.max(14, (users / maxUsers) * maxBarWidth);
         const previousUsers = index > 0 ? (Number(rows[index - 1].users) || 0) : null;
         const stepRate = previousUsers ? users / previousUsers : null;
-        const valueX = barStartX + Math.min(barWidth - 10, 52);
-        const valueColor = barWidth >= 72 ? "#ffffff" : "#24324a";
-        const rateCenterX = barStartX + 38;
-        const rateTopY = y - Math.floor(gapHeight / 2) - 12;
+        const valueX = barStartX + Math.min(Math.max(barWidth - 22, 18), 52);
+        const valueColor = barWidth >= 62 ? "#ffffff" : "#1f2937";
+        const rateCenterX = barStartX + 34;
+        const rateTopY = y - Math.floor(gapHeight / 2) - 8;
         return `
           <g>
-            <text x="${labelX}" y="${y + 31}" fill="#24324a" font-size="14" font-weight="600">${row.step_name}</text>
-            <rect x="${barStartX}" y="${y + 8}" width="${barWidth}" height="32" fill="rgba(219,92,52,${Math.max(0.54, 0.96 - index * 0.08)})"></rect>
-            <text x="${valueX}" y="${y + 29}" text-anchor="middle" fill="${valueColor}" font-size="13" font-weight="700">${users.toLocaleString("zh-CN")}</text>
+            <text x="${labelX}" y="${y + 28}" fill="#111827" font-size="12" font-weight="600">${row.step_name}</text>
+            <rect x="${barStartX}" y="${y + 7}" width="${barWidth}" height="32" fill="#4764f4"></rect>
+            <text x="${valueX}" y="${y + 28}" text-anchor="middle" fill="${valueColor}" font-size="12" font-weight="700">${users.toLocaleString("zh-CN")}</text>
             ${stepRate === null ? "" : `
               <g>
-                <path d="M ${rateCenterX - 32} ${rateTopY} L ${rateCenterX + 32} ${rateTopY} L ${rateCenterX + 32} ${rateTopY + 18} L ${rateCenterX} ${rateTopY + 24} L ${rateCenterX - 32} ${rateTopY + 18} Z" fill="#f3f4f6" stroke="#e5e7eb"></path>
-                <text x="${rateCenterX}" y="${rateTopY + 16}" text-anchor="middle" fill="#4b5563" font-size="12" font-weight="700">${(stepRate * 100).toFixed(2)}%</text>
+                <path d="M ${rateCenterX - 32} ${rateTopY} L ${rateCenterX + 32} ${rateTopY} L ${rateCenterX + 32} ${rateTopY + 20} L ${rateCenterX} ${rateTopY + 26} L ${rateCenterX - 32} ${rateTopY + 20} Z" fill="#f4f5f7"></path>
+                <text x="${rateCenterX}" y="${rateTopY + 16}" text-anchor="middle" fill="#1f2937" font-size="11" font-weight="600">${(stepRate * 100).toFixed(2)}%</text>
               </g>
             `}
           </g>
         `;
       }).join("");
-      chartWrapEl.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ZH.funnelAria}">${svgParts}</svg>`;
+      chartWrapEl.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ZH.funnelAria}">${svgParts}<circle cx="32" cy="${height - 12}" r="3" fill="#4764f4"></circle><text x="44" y="${height - 8}" fill="#6b7280" font-size="12">ALL</text></svg>`;
       if (chartMetaEl) chartMetaEl.textContent = ZH.funnelMeta;
     }
     function renderDailyChart() {
@@ -877,7 +2108,25 @@
       if (displayModeEl.value === "funnel") {
         const rows = state.result.summary || [];
         if (!rows.length) { tableWrapEl.innerHTML = `<div class="empty" style="min-height:180px;">${ZH.noData}</div>`; tableMetaEl.textContent = "0 rows"; return; }
-        tableWrapEl.innerHTML = `<div style="overflow-x:auto;"><table class="detail-table"><thead><tr><th>${ZH.thStep}</th><th>${ZH.thEvent}</th><th>${ZH.thUsers}</th><th>${ZH.thRate}</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.step_name}</td><td>${row.event}</td><td>${row.users}</td><td>${(Number(row.rate) * 100).toFixed(2)}%</td></tr>`).join("")}</tbody></table></div>`;
+        const firstUsers = Number(rows[0]?.users) || 0;
+        const finalUsers = Number(rows[rows.length - 1]?.users) || 0;
+        const totalRate = firstUsers ? finalUsers / firstUsers : 0;
+        const headCells = rows.map((row, index) => {
+          const prefix = index + 1;
+          if (index === 0) return `<th colspan="1">${prefix}&nbsp; ${row.step_name}</th>`;
+          return `<th colspan="2">${prefix}&nbsp; ${row.step_name}</th>`;
+        }).join("");
+        const subHeadCells = rows.map((row, index) => index === 0 ? "<th></th>" : "<th>转换</th><th>流失</th>").join("");
+        const dataCells = rows.map((row, index) => {
+          const users = Number(row.users) || 0;
+          if (index === 0) return `<td><a>${users.toLocaleString("zh-CN")}</a></td>`;
+          const prevUsers = Number(rows[index - 1].users) || 0;
+          const rate = prevUsers ? users / prevUsers : 0;
+          const lost = Math.max(prevUsers - users, 0);
+          const lostRate = prevUsers ? lost / prevUsers : 0;
+          return `<td><a>${users.toLocaleString("zh-CN")}</a><span>${(rate * 100).toFixed(2)}%</span></td><td><a>${lost.toLocaleString("zh-CN")}</a><span>${(lostRate * 100).toFixed(2)}%</span></td>`;
+        }).join("");
+        tableWrapEl.innerHTML = `<div style="overflow-x:auto;"><table class="detail-table funnel-result-table"><thead><tr><th rowspan="2">分组</th><th rowspan="2">总转化率</th>${headCells}</tr><tr>${subHeadCells}</tr></thead><tbody><tr><td>ALL</td><td>${(totalRate * 100).toFixed(2)}%</td>${dataCells}</tr></tbody></table></div>`;
         tableMetaEl.textContent = `${rows.length} rows`;
         return;
       }
@@ -933,31 +2182,29 @@
       const dashboardState = await ensureDashboardState();
       const activeBoard = dashboardState.boards.find((board) => board.id === dashboardState.activeBoardId) || dashboardState.boards[0];
       const targetBoardRef = getDashboardTargetBoard();
-      const targetBoardName = window.prompt(ZH.saveBoardPrompt, targetBoardRef?.name || (activeBoard ? activeBoard.name : ZH.defaultBoard));
-      if (targetBoardName === null) return;
+      const dialogResult = await openSaveDialog({
+        boards: dashboardState.boards,
+        selectedBoardId: targetBoardRef?.id || activeBoard?.id,
+        defaultTitle: payload.title
+      });
+      if (!dialogResult) return;
 
-      const normalizedBoardName = targetBoardName.trim() || ZH.defaultBoard;
-      let targetBoard = targetBoardRef?.id
-        ? dashboardState.boards.find((board) => board.id === targetBoardRef.id) || null
-        : null;
-      if (!targetBoard || targetBoard.name !== normalizedBoardName) {
-        targetBoard = getDashboardBoardByName(dashboardState, normalizedBoardName);
-      }
+      let targetBoard = dialogResult.mode === "existing"
+        ? dashboardState.boards.find((board) => board.id === dialogResult.boardId) || null
+        : getDashboardBoardByName(dashboardState, dialogResult.boardName);
       if (!targetBoard) {
-        targetBoard = createDashboardBoard(normalizedBoardName);
+        targetBoard = createDashboardBoard(dialogResult.boardName || ZH.defaultBoard);
         dashboardState.boards.push(targetBoard);
       }
 
       dashboardState.activeBoardId = targetBoard.id;
-      const widgetTitle = window.prompt(ZH.saveTitlePrompt, payload.title);
-      if (widgetTitle === null) return;
 
       targetBoard.widgets = targetBoard.widgets || [];
       targetBoard.widgets.unshift({
         id: `widget_${Date.now().toString(36)}`,
         model: "funnel_analysis",
         model_name: "\u6f0f\u6597\u5206\u6790",
-        title: widgetTitle.trim() || payload.title,
+        title: dialogResult.widgetTitle || payload.title,
         size: "medium",
         show_labels: true,
         chart_type: payload.chart_type,
@@ -990,7 +2237,28 @@
       await saveDashboardState(dashboardState);
       setStatus(`${ZH.savedToBoard}${targetBoard.name}`);
     }
-    function refreshView() { if (displayModeEl.value === "daily") renderDailyChart(); else renderFunnelChart(); renderTable(); formatToolbarRange(); }
+    function refreshView() { syncViewButtons(); if (displayModeEl.value === "daily") renderDailyChart(); else renderFunnelChart(); renderTable(); formatToolbarRange(); }
+    function exportCurrentResult() {
+      if (displayModeEl.value === "daily") {
+        const rows = getDailyRowsForSelectedStep();
+        if (!rows.length) throw new Error("暂无可导出的结果");
+        const header = ["日期", "步骤", "基础用户", "到达用户", "转化率"];
+        const body = rows.map((row) => [
+          row.cohort_date,
+          row.step_name,
+          row.base_users,
+          row.users,
+          `${(Number(row.rate) * 100).toFixed(2)}%`
+        ]);
+        downloadTextFile(`漏斗分析_趋势_${Date.now()}.csv`, `\uFEFF${[header, ...body].map((line) => line.map(csvCell).join(",")).join("\n")}`, "text/csv;charset=utf-8");
+        return;
+      }
+      const rows = state.result.summary || [];
+      if (!rows.length) throw new Error("暂无可导出的结果");
+      const header = ["步骤", "事件", "用户数", "总转化率"];
+      const body = rows.map((row) => [row.step_name, row.event, row.users, `${(Number(row.rate) * 100).toFixed(2)}%`]);
+      downloadTextFile(`漏斗分析_${Date.now()}.csv`, `\uFEFF${[header, ...body].map((line) => line.map(csvCell).join(",")).join("\n")}`, "text/csv;charset=utf-8");
+    }
     async function runQuery() {
       if (state.steps.some((step) => !step.event)) throw new Error(ZH.selectEventEveryStep);
       setStatus(ZH.calculating);
@@ -1003,16 +2271,36 @@
     async function refreshEventOptions() { state.stepSchemaCache.clear(); await renderSteps(); await loadEventOptions(); await renderSteps(); formatToolbarRange(); }
     document.getElementById("addStepButton").addEventListener("click", async () => { state.steps.push(createStep(state.steps.length)); await renderSteps(); });
     userFilterLogicEl.addEventListener("change", () => { state.userFilterGroup.logic = userFilterLogicEl.value; });
-    addUserFilterButtonEl.addEventListener("click", async () => { state.userFilterGroup.conditions.push(createFilterCondition("user")); await renderUserFilterRows(); });
+    addUserFilterButtonEl.addEventListener("click", () => { state.userFilterGroup.conditions.push(createFilterCondition("user")); renderUserFilterRows(); });
     document.getElementById("queryButton").addEventListener("click", async () => { try { await runQuery(); } catch (error) { setStatus(error.message || ZH.requestFailed); } });
     saveDashboardButtonEl.addEventListener("click", async () => { try { await saveCurrentChartToDashboard(); } catch (error) { setStatus(error.message || ZH.saveBoardFailed); } });
+    exportButtonEl.addEventListener("click", () => { try { exportCurrentResult(); setStatus("导出完成"); } catch (error) { setStatus(error.message || "导出失败"); } });
     document.getElementById("refreshButton").addEventListener("click", async () => { try { await runQuery(); } catch (error) { setStatus(error.message || ZH.requestFailed); } });
+    funnelViewButtonEl.addEventListener("click", () => { displayModeEl.value = "funnel"; refreshView(); });
+    dailyViewButtonEl.addEventListener("click", () => { displayModeEl.value = "daily"; refreshView(); });
+    document.querySelector(".sidebar-collapse")?.addEventListener("click", () => {
+      document.body.classList.toggle("sidebar-collapsed");
+    });
+    document.querySelector(".sidebar-expand")?.addEventListener("click", () => {
+      document.body.classList.remove("sidebar-collapsed");
+    });
     displayModeEl.addEventListener("change", refreshView);
     displayStepEl.addEventListener("change", refreshView);
     startTimeEl.addEventListener("change", async () => { timePresetEl.value = "custom"; await refreshEventOptions(); });
     endTimeEl.addEventListener("change", async () => { timePresetEl.value = "custom"; await refreshEventOptions(); });
     timePresetEl.addEventListener("change", async () => { try { await applyTimePreset(timePresetEl.value); } catch (error) { setStatus(error.message || ZH.presetFailed); } });
-    window.addEventListener("load", async () => { try { state.steps = [createStep(0), createStep(1)]; await renderUserFilterRows(); await renderSteps(); await refreshEventOptions(); setStatus(ZH.waiting); } catch (error) { setStatus(error.message || ZH.initFailed); } });
+    window.addEventListener("load", async () => {
+      try {
+        state.steps = [createStep(0), createStep(1)];
+        timePresetEl.value = "today";
+        await renderUserFilterRows();
+        await applyTimePreset("today");
+        await renderSteps();
+        setStatus(ZH.waiting);
+      } catch (error) {
+        setStatus(error.message || ZH.initFailed);
+      }
+    });
   </script>
 </body>
 </html>

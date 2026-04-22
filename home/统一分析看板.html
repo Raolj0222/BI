@@ -367,6 +367,10 @@
       align-items: end;
     }
 
+    .global-filter-row.has-connector {
+      grid-template-columns: 92px minmax(0, 1.2fr) 120px minmax(0, 1fr) 76px;
+    }
+
     .global-filter-row label,
     .global-filter-actions label {
       display: grid;
@@ -606,6 +610,8 @@
     let settingsNoticeTimer = null;
     let pageNoticeTimer = null;
     let dashboardUserFields = [];
+    let dashboardUserFieldsLoaded = false;
+    let dashboardUserFieldsPromise = null;
     let dashboardUserFilterSaveQueue = Promise.resolve();
 
     const $ = (id) => document.getElementById(id);
@@ -614,12 +620,14 @@
     const makeBoard = (name) => ({ id: uid("board"), name: name || "board", widgets: [], created_at: new Date().toISOString(), user_filter_group: { logic: "and", conditions: [] } });
 
     function normalizeFilterGroup(group, source = "user") {
+      const logic = group?.logic === "or" ? "or" : "and";
       return {
-        logic: group?.logic === "or" ? "or" : "and",
+        logic,
         conditions: Array.isArray(group?.conditions)
-          ? group.conditions.map((condition) => ({
+          ? group.conditions.map((condition, index) => ({
               id: condition.id || uid("filter"),
               source: condition.source || source,
+              connector: index === 0 ? "and" : (condition.connector === "or" || condition.logic === "or" || logic === "or" ? "or" : "and"),
               field: condition.field || condition.col_name || "",
               operator: condition.operator || "=",
               value: condition.value ?? ""
@@ -636,6 +644,7 @@
           .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
           .map((condition) => ({
             source,
+            connector: condition.connector === "or" ? "or" : "and",
             field: condition.field,
             operator: condition.operator || "=",
             value: condition.value ?? ""
@@ -653,6 +662,11 @@
 
     function operatorOptions(selectedValue = "=") {
       return [["=", "="], ["!=", "!="], [">", ">"], [">=", ">="], ["<", "<"], ["<=", "<="], ["contains", "contains"], ["not_contains", "not contains"], ["is_empty", "为空"], ["is_not_empty", "不为空"]]
+        .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function connectorOptions(selectedValue = "and") {
+      return [["and", "AND"], ["or", "OR"]]
         .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
     }
 
@@ -1509,26 +1523,43 @@
 
     async function loadDashboardUserFields() {
       if (dashboardUserFields.length) return dashboardUserFields;
-      const response = await fetch("/api/event-management-schema?source=users");
-      if (!response.ok) throw new Error("用户属性字段加载失败");
-      const rows = await response.json();
-      dashboardUserFields = rows.filter((item) => item.col_name && item.col_name !== "props");
-      return dashboardUserFields;
+      if (!dashboardUserFieldsPromise) {
+        dashboardUserFieldsPromise = fetch("/api/event-management-schema?source=users")
+          .then((response) => {
+            if (!response.ok) throw new Error("用户属性字段加载失败");
+            return response.json();
+          })
+          .then((rows) => {
+            dashboardUserFields = rows.filter((item) => item.col_name && item.col_name !== "props");
+            dashboardUserFieldsLoaded = true;
+            return dashboardUserFields;
+          })
+          .finally(() => {
+            dashboardUserFieldsPromise = null;
+          });
+      }
+      return dashboardUserFieldsPromise;
     }
 
     async function renderDashboardUserFilters(board) {
       const group = normalizeFilterGroup(board?.user_filter_group, "user");
       board.user_filter_group = group;
       $("dashboardUserFilterLogic").value = group.logic;
-      $("dashboardUserFilterLogicField").style.display = group.conditions.length > 1 ? "" : "none";
-      const fields = await loadDashboardUserFields();
+      $("dashboardUserFilterLogicField").style.display = "none";
+      const fields = dashboardUserFields;
       const rowsEl = $("dashboardUserFilterRows");
       if (!group.conditions.length) {
         rowsEl.innerHTML = '<div class="meta">未设置用户属性筛选</div>';
+        if (!fields.length && !dashboardUserFieldsLoaded) loadDashboardUserFields().catch(console.warn);
         return;
       }
-      rowsEl.innerHTML = group.conditions.map((condition) => `
-        <div class="global-filter-row" data-filter-id="${esc(condition.id)}">
+      rowsEl.innerHTML = group.conditions.map((condition, index) => `
+        <div class="global-filter-row ${index > 0 ? "has-connector" : ""}" data-filter-id="${esc(condition.id)}">
+          ${index === 0 ? "" : `
+            <label>连接
+              <select data-role="filter-connector">${connectorOptions(condition.connector || group.logic || "and")}</select>
+            </label>
+          `}
           <label>字段
             <select data-role="filter-field">
               <option value="">请选择字段</option>
@@ -1563,6 +1594,9 @@
       `).join("");
 
       rowsEl.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
+        rowEl.querySelector('[data-role="filter-connector"]')?.addEventListener("change", async () => {
+          await persistDashboardUserFiltersFromDom();
+        });
         rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", async (event) => {
           await persistDashboardUserFiltersFromDom();
         });
@@ -1579,6 +1613,11 @@
           await renderDashboardUserFilters(activeBoard(ensureState()));
         });
       });
+      if (!fields.length && !dashboardUserFieldsLoaded) {
+        loadDashboardUserFields()
+          .then(() => renderDashboardUserFilters(activeBoard(ensureState())))
+          .catch(console.warn);
+      }
     }
 
     function syncDashboardUserFiltersFromDom() {
@@ -1590,6 +1629,7 @@
       const conditions = rowEls.map((rowEl) => ({
         id: rowEl.dataset.filterId || uid("filter"),
         source: "user",
+        connector: rowEl.querySelector('[data-role="filter-connector"]')?.value === "or" ? "or" : "and",
         field: rowEl.querySelector('[data-role="filter-field"]')?.value || "",
         operator: rowEl.querySelector('[data-role="filter-operator"]')?.value || "=",
         value: rowEl.querySelector('[data-role="filter-value"]')?.value ?? ""
@@ -1598,7 +1638,7 @@
         logic: $("dashboardUserFilterLogic")?.value === "or" ? "or" : currentGroup.logic,
         conditions
       };
-      $("dashboardUserFilterLogicField").style.display = conditions.length > 1 ? "" : "none";
+      $("dashboardUserFilterLogicField").style.display = "none";
       return { state, board, group: board.user_filter_group };
     }
 
@@ -2432,9 +2472,9 @@
         if (!canManageCurrentProject()) return;
         const { state: s, board } = syncDashboardUserFiltersFromDom();
         board.user_filter_group = normalizeFilterGroup(board.user_filter_group, "user");
-        board.user_filter_group.conditions.push({ id: uid("filter"), source: "user", field: "", operator: "=", value: "" });
-        await saveState(s, { silent: true });
-        await renderDashboardUserFilters(activeBoard(ensureState()));
+        board.user_filter_group.conditions.push({ id: uid("filter"), source: "user", connector: "and", field: "", operator: "=", value: "" });
+        renderDashboardUserFilters(activeBoard(ensureState())).catch(console.warn);
+        saveState(s, { silent: true }).catch(console.warn);
       });
       $("refreshDashboardUserFilterBtn").addEventListener("click", async () => {
         if (!canManageCurrentProject()) return;

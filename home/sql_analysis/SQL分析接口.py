@@ -141,8 +141,12 @@ class SQLAnalysisAPI(EventsAnalysisBase):
 
         if not condition_sql:
             return ""
-        joiner = " OR " if normalized_group["logic"] == "or" else " AND "
-        return joiner.join(f"({item})" for item in condition_sql)
+        sql_parts = [f"({condition_sql[0]})"]
+        for index, item in enumerate(condition_sql[1:], start=1):
+            connector = str(conditions[index].get("connector") or normalized_group["logic"]).strip().lower()
+            joiner = " OR " if connector == "or" else " AND "
+            sql_parts.append(f"{joiner}({item})")
+        return "".join(sql_parts)
 
     def apply_user_filter_to_sql(self, sql: str, user_filter_group: Any) -> str:
         user_where_sql = self.build_user_filter_sql(user_filter_group)

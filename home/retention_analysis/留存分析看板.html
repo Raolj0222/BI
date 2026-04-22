@@ -184,6 +184,10 @@
       align-items: end;
     }
 
+    .filter-row.has-connector {
+      grid-template-columns: 92px minmax(0, 1.2fr) 120px minmax(0, 1fr) 82px;
+    }
+
     .filter-list {
       display: grid;
       gap: 10px;
@@ -351,6 +355,29 @@
         align-items: flex-start;
       }
     }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(6px);
+    }
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 28px 70px rgba(12, 35, 81, 0.20);
+      display: grid;
+      gap: 16px;
+    }
+    .modal-card h3 { margin: 0; color: var(--accent); font-size: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
   </style>
 </head>
 <body>
@@ -433,39 +460,6 @@
               </div>
             </div>
           </div>
-          <div class="filter-grid">
-            <div class="field">
-              <label for="startFilterColumn">筛选列</label>
-              <select id="startFilterColumn"></select>
-            </div>
-            <div class="field">
-              <label for="startFilterOperator">运算符</label>
-              <select id="startFilterOperator">
-                <option value="=">=</option>
-                <option value="!=">!=</option>
-                <option value=">">></option>
-                <option value=">=">>=</option>
-                <option value="<"><</option>
-                <option value="<="><=</option>
-                <option value="contains">contains</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="startFilterValue">筛选值</label>
-              <input
-                id="startFilterValue"
-                type="text"
-                name="retention_start_filter_value"
-                placeholder="例如 1234"
-                autocomplete="new-password"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false"
-                data-lpignore="true"
-                data-1p-ignore="true"
-              >
-            </div>
-          </div>
           <div id="startFilterRows" class="filter-list"></div>
           <div class="field" id="startFilterLogicField" style="width:140px;display:none;">
             <label for="startFilterLogic">多个条件之间</label>
@@ -484,39 +478,6 @@
                 <label>新增</label>
                 <button id="addEndFilterButton" type="button">+ 条件</button>
               </div>
-            </div>
-          </div>
-          <div class="filter-grid">
-            <div class="field">
-              <label for="endFilterColumn">筛选列</label>
-              <select id="endFilterColumn"></select>
-            </div>
-            <div class="field">
-              <label for="endFilterOperator">运算符</label>
-              <select id="endFilterOperator">
-                <option value="=">=</option>
-                <option value="!=">!=</option>
-                <option value=">">></option>
-                <option value=">=">>=</option>
-                <option value="<"><</option>
-                <option value="<="><=</option>
-                <option value="contains">contains</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="endFilterValue">筛选值</label>
-              <input
-                id="endFilterValue"
-                type="text"
-                name="retention_end_filter_value"
-                placeholder="例如 1234"
-                autocomplete="new-password"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false"
-                data-lpignore="true"
-                data-1p-ignore="true"
-              >
             </div>
           </div>
           <div id="endFilterRows" class="filter-list"></div>
@@ -589,12 +550,6 @@
     const startTimeEl = document.getElementById("startTime");
     const endTimeEl = document.getElementById("endTime");
     const maxDayEl = document.getElementById("maxDay");
-    const startFilterColumnEl = document.getElementById("startFilterColumn");
-    const startFilterOperatorEl = document.getElementById("startFilterOperator");
-    const startFilterValueEl = document.getElementById("startFilterValue");
-    const endFilterColumnEl = document.getElementById("endFilterColumn");
-    const endFilterOperatorEl = document.getElementById("endFilterOperator");
-    const endFilterValueEl = document.getElementById("endFilterValue");
     const userFilterLogicEl = document.getElementById("userFilterLogic");
     const userFilterLogicFieldEl = document.getElementById("userFilterLogicField");
     const userFilterRowsEl = document.getElementById("userFilterRows");
@@ -618,6 +573,8 @@
     const tableMetaEl = document.getElementById("tableMeta");
     let retentionRows = [];
     let userFieldOptions = [];
+    let userFieldOptionsLoaded = false;
+    let userFieldOptionsPromise = null;
     let startFieldOptions = [];
     let endFieldOptions = [];
     let userFilterGroup = { logic: "and", conditions: [] };
@@ -660,6 +617,7 @@
       return {
         id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
         source,
+        connector: "and",
         field: "",
         operator: "=",
         value: ""
@@ -669,15 +627,38 @@
     function normalizeFilterGroup(group, source = "event") {
       const logic = group?.logic === "or" ? "or" : "and";
       const conditions = Array.isArray(group?.conditions)
-        ? group.conditions.map((condition) => ({
+        ? group.conditions.map((condition, index) => ({
             id: condition.id || `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
             source: condition.source || source,
+            connector: index === 0 ? "and" : (condition.connector === "or" || condition.logic === "or" || logic === "or" ? "or" : "and"),
             field: condition.field || condition.col_name || "",
             operator: condition.operator || "=",
             value: condition.value ?? ""
           }))
         : [];
       return { logic, conditions };
+    }
+
+    function migrateLegacyFilterGroup(group, legacyColumn, legacyOperator, legacyValue, source = "event") {
+      const normalized = normalizeFilterGroup(group, source);
+      if (legacyColumn && (legacyValue !== "" || ["is_empty", "is_not_empty"].includes(legacyOperator))) {
+        const exists = normalized.conditions.some((condition) =>
+          condition.field === legacyColumn
+          && condition.operator === (legacyOperator || "=")
+          && String(condition.value ?? "") === String(legacyValue ?? "")
+        );
+        if (!exists) {
+          normalized.conditions.unshift({
+            id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            source,
+            connector: "and",
+            field: legacyColumn,
+            operator: legacyOperator || "=",
+            value: legacyValue ?? ""
+          });
+        }
+      }
+      return normalized;
     }
 
     function serializeFilterGroup(group, source = "event") {
@@ -688,6 +669,7 @@
           .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
           .map((condition) => ({
             source,
+            connector: condition.connector === "or" ? "or" : "and",
             field: condition.field,
             operator: condition.operator || "=",
             value: condition.value ?? ""
@@ -710,13 +692,26 @@
       ].map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
     }
 
+    function connectorOptions(selectedValue = "and") {
+      return [
+        ["and", "AND"],
+        ["or", "OR"]
+      ].map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
     function renderFilterGroupEditor(container, group, fields, source, onChange) {
       if (!group.conditions.length) {
         container.innerHTML = '<div class="meta">未设置筛选条件</div>';
         return;
       }
-      container.innerHTML = group.conditions.map((condition) => `
-        <div class="filter-row" data-filter-id="${condition.id}">
+      container.innerHTML = group.conditions.map((condition, index) => `
+        <div class="filter-row ${index > 0 ? "has-connector" : ""}" data-filter-id="${condition.id}">
+          ${index === 0 ? "" : `
+            <div class="field">
+              <label>连接</label>
+              <select data-role="filter-connector">${connectorOptions(condition.connector || group.logic || "and")}</select>
+            </div>
+          `}
           <div class="field">
             <label>字段</label>
             <select data-role="filter-field">
@@ -759,6 +754,13 @@
       container.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
         const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
         if (!condition) return;
+        const connectorSelect = rowEl.querySelector('[data-role="filter-connector"]');
+        if (connectorSelect) {
+          connectorSelect.addEventListener("change", (event) => {
+            condition.connector = event.target.value === "or" ? "or" : "and";
+            onChange();
+          });
+        }
         rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", (event) => {
           condition.field = event.target.value;
           condition.source = source;
@@ -782,28 +784,46 @@
 
     async function loadUserFieldOptions() {
       if (userFieldOptions.length) return userFieldOptions;
-      const response = await fetch("/api/event-management-schema?source=users");
-      if (!response.ok) throw new Error("用户属性字段加载失败");
-      const rows = await response.json();
-      userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
-      return userFieldOptions;
+      if (!userFieldOptionsPromise) {
+        userFieldOptionsPromise = fetch("/api/event-management-schema?source=users")
+          .then((response) => {
+            if (!response.ok) throw new Error("用户属性字段加载失败");
+            return response.json();
+          })
+          .then((rows) => {
+            userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
+            userFieldOptionsLoaded = true;
+            return userFieldOptions;
+          })
+          .finally(() => {
+            userFieldOptionsPromise = null;
+          });
+      }
+      return userFieldOptionsPromise;
     }
 
-    async function renderUserFilterRows() {
+    function renderUserFilterRows() {
       userFilterLogicEl.value = userFilterGroup.logic;
-      userFilterLogicFieldEl.style.display = userFilterGroup.conditions.length > 1 ? "" : "none";
-      renderFilterGroupEditor(userFilterRowsEl, userFilterGroup, await loadUserFieldOptions(), "user", renderUserFilterRows);
+      userFilterLogicFieldEl.style.display = "none";
+      renderFilterGroupEditor(userFilterRowsEl, userFilterGroup, userFieldOptions, "user", renderUserFilterRows);
+      if (!userFieldOptions.length && !userFieldOptionsLoaded) {
+        loadUserFieldOptions()
+          .then(() => {
+            if (userFilterGroup.conditions.length) renderUserFilterRows();
+          })
+          .catch((error) => setStatus(error.message || "用户属性字段加载失败"));
+      }
     }
 
     function renderStartFilterRows() {
       startFilterLogicEl.value = startFilterGroup.logic;
-      startFilterLogicFieldEl.style.display = startFilterGroup.conditions.length > 1 ? "" : "none";
+      startFilterLogicFieldEl.style.display = "none";
       renderFilterGroupEditor(startFilterRowsEl, startFilterGroup, startFieldOptions, "event", renderStartFilterRows);
     }
 
     function renderEndFilterRows() {
       endFilterLogicEl.value = endFilterGroup.logic;
-      endFilterLogicFieldEl.style.display = endFilterGroup.conditions.length > 1 ? "" : "none";
+      endFilterLogicFieldEl.style.display = "none";
       renderFilterGroupEditor(endFilterRowsEl, endFilterGroup, endFieldOptions, "event", renderEndFilterRows);
     }
 
@@ -916,6 +936,62 @@
       }
     }
 
+    function openSaveDialog({ boards, selectedBoardId, defaultTitle }) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "modal-overlay";
+        overlay.innerHTML = `
+          <form class="modal-card">
+            <h3>保存到看板</h3>
+            <div class="field">
+              <label for="saveBoardSelect">目标看板</label>
+              <select id="saveBoardSelect" required>
+                ${boards.map((board) => `<option value="${escapeHtml(board.id)}" ${board.id === selectedBoardId ? "selected" : ""}>${escapeHtml(board.name || "默认看板")}</option>`).join("")}
+                <option value="__new__">新建看板...</option>
+              </select>
+            </div>
+            <div class="field" id="newBoardField" style="display:none;">
+              <label for="newBoardNameInput">新看板名称</label>
+              <input id="newBoardNameInput" type="text" value="默认看板">
+            </div>
+            <div class="field">
+              <label for="widgetTitleInput">图表名称</label>
+              <input id="widgetTitleInput" type="text" value="${escapeHtml(defaultTitle)}" required>
+            </div>
+            <div class="modal-actions">
+              <button class="button-secondary" type="button" data-role="cancel">取消</button>
+              <button class="button-primary" type="submit">保存</button>
+            </div>
+          </form>
+        `;
+        document.body.appendChild(overlay);
+        const form = overlay.querySelector("form");
+        const boardSelect = overlay.querySelector("#saveBoardSelect");
+        const newBoardField = overlay.querySelector("#newBoardField");
+        const newBoardNameInput = overlay.querySelector("#newBoardNameInput");
+        const widgetTitleInput = overlay.querySelector("#widgetTitleInput");
+        const close = (value) => { overlay.remove(); resolve(value); };
+        const syncNewBoardField = () => {
+          newBoardField.style.display = boardSelect.value === "__new__" ? "" : "none";
+          if (boardSelect.value === "__new__") newBoardNameInput.focus();
+        };
+        boardSelect.addEventListener("change", syncNewBoardField);
+        overlay.querySelector('[data-role="cancel"]').addEventListener("click", () => close(null));
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) close(null); });
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const widgetTitle = widgetTitleInput.value.trim() || defaultTitle;
+          if (boardSelect.value === "__new__") {
+            close({ mode: "new", boardName: newBoardNameInput.value.trim() || "默认看板", widgetTitle });
+            return;
+          }
+          close({ mode: "existing", boardId: boardSelect.value, widgetTitle });
+        });
+        widgetTitleInput.select();
+        syncNewBoardField();
+      });
+    }
+
     function loadEditPayload() {
       try {
         const raw = sessionStorage.getItem(DASHBOARD_EDIT_STORAGE_KEY);
@@ -947,13 +1023,21 @@
       maxDayEl.value = payload.max_day || "7";
       displayModeEl.value = payload.display_mode || "default";
       displayDayEl.value = payload.display_day ?? "";
-      startFilterOperatorEl.value = payload.start_filter_operator || "=";
-      startFilterValueEl.value = payload.start_filter_value || "";
-      endFilterOperatorEl.value = payload.end_filter_operator || "=";
-      endFilterValueEl.value = payload.end_filter_value || "";
       userFilterGroup = normalizeFilterGroup(payload.user_filter_group, "user");
-      startFilterGroup = normalizeFilterGroup(payload.start_filter_group, "event");
-      endFilterGroup = normalizeFilterGroup(payload.end_filter_group, "event");
+      startFilterGroup = migrateLegacyFilterGroup(
+        payload.start_filter_group,
+        payload.start_filter_column || "",
+        payload.start_filter_operator || "=",
+        payload.start_filter_value ?? "",
+        "event"
+      );
+      endFilterGroup = migrateLegacyFilterGroup(
+        payload.end_filter_group,
+        payload.end_filter_column || "",
+        payload.end_filter_operator || "=",
+        payload.end_filter_value ?? "",
+        "event"
+      );
 
       await bootstrap();
 
@@ -961,8 +1045,6 @@
       endEventEl.value = payload.end_event || "";
       await refreshFilterSchemas();
 
-      startFilterColumnEl.value = payload.start_filter_column || "";
-      endFilterColumnEl.value = payload.end_filter_column || "";
       await renderUserFilterRows();
       renderStartFilterRows();
       renderEndFilterRows();
@@ -977,18 +1059,6 @@
       if (startTimeEl.value) params.set("start_time", startTimeEl.value);
       if (endTimeEl.value) params.set("end_time", endTimeEl.value);
       params.set("max_day", maxDayEl.value || "7");
-
-      if (startFilterColumnEl.value && startFilterValueEl.value !== "") {
-        params.set("start_filter_column", startFilterColumnEl.value);
-        params.set("start_filter_operator", startFilterOperatorEl.value);
-        params.set("start_filter_value", startFilterValueEl.value);
-      }
-
-      if (endFilterColumnEl.value && endFilterValueEl.value !== "") {
-        params.set("end_filter_column", endFilterColumnEl.value);
-        params.set("end_filter_operator", endFilterOperatorEl.value);
-        params.set("end_filter_value", endFilterValueEl.value);
-      }
 
       const serializedUserFilters = serializeFilterGroup(userFilterGroup, "user");
       if (serializedUserFilters.conditions.length) {
@@ -1029,7 +1099,7 @@
       if (currentEnd) endEventEl.value = currentEnd;
     }
 
-    async function loadFieldSchemaForEvent(eventName, targetSelect, currentValue = "") {
+    async function loadFieldSchemaForEvent(eventName) {
       const params = new URLSearchParams();
       if (eventName) params.set("event", eventName);
       if (startTimeEl.value) params.set("start_time", startTimeEl.value);
@@ -1042,26 +1112,13 @@
 
       const rows = await response.json();
       const uniqueFields = rows.filter((item, index, arr) => arr.findIndex((value) => value.col_name === item.col_name) === index);
-      const options = ['<option value="">不设置</option>']
-        .concat(uniqueFields.map((item) => {
-          const rawName = item.col_name;
-          const displayName = item.display_name || formatFieldLabel(rawName);
-          const label = displayName === rawName ? formatFieldLabel(rawName) : `${displayName} / ${formatFieldLabel(rawName)}`;
-          return `<option value="${rawName}">${label}</option>`;
-        }))
-        .join("");
-
-      targetSelect.innerHTML = options;
-      if (currentValue && uniqueFields.some((item) => item.col_name === currentValue)) {
-        targetSelect.value = currentValue;
-      }
       return uniqueFields;
     }
 
     async function refreshFilterSchemas() {
       const [startFields, endFields] = await Promise.all([
-        loadFieldSchemaForEvent(startEventEl.value, startFilterColumnEl, startFilterColumnEl.value),
-        loadFieldSchemaForEvent(endEventEl.value, endFilterColumnEl, endFilterColumnEl.value),
+        loadFieldSchemaForEvent(startEventEl.value),
+        loadFieldSchemaForEvent(endEventEl.value),
       ]);
       startFieldOptions = startFields || [];
       endFieldOptions = endFields || [];
@@ -1141,40 +1198,33 @@
       const dashboardState = await ensureDashboardState();
       const activeBoard = dashboardState.boards.find((board) => board.id === dashboardState.activeBoardId) || dashboardState.boards[0];
       const targetBoardRef = getDashboardTargetBoard();
-      const targetBoardName = window.prompt("请输入目标看板名称", targetBoardRef?.name || (activeBoard ? activeBoard.name : "默认看板"));
-      if (targetBoardName === null) {
-        return;
-      }
-
-      const normalizedBoardName = targetBoardName.trim() || "默认看板";
-      let targetBoard = targetBoardRef?.id
-        ? dashboardState.boards.find((board) => board.id === targetBoardRef.id) || null
-        : null;
-      if (!targetBoard || targetBoard.name !== normalizedBoardName) {
-        targetBoard = getDashboardBoardByName(dashboardState, normalizedBoardName);
-      }
-      if (!targetBoard) {
-        targetBoard = createDashboardBoard(normalizedBoardName);
-        dashboardState.boards.push(targetBoard);
-      }
-
-      dashboardState.activeBoardId = targetBoard.id;
-
       const selectedDay = getSelectedRetentionDay();
       const defaultTitle = displayModeEl.value === "cohort_day"
         ? `${startEventEl.value || "-"} 到 ${endEventEl.value || "-"} 第 ${selectedDay} 日留存`
         : `${startEventEl.value || "-"} 到 ${endEventEl.value || "-"} 留存曲线`;
-      const widgetTitle = window.prompt("请输入图表名称", defaultTitle);
-      if (widgetTitle === null) {
-        return;
+      const dialogResult = await openSaveDialog({
+        boards: dashboardState.boards,
+        selectedBoardId: targetBoardRef?.id || activeBoard?.id,
+        defaultTitle
+      });
+      if (!dialogResult) return;
+
+      let targetBoard = dialogResult.mode === "existing"
+        ? dashboardState.boards.find((board) => board.id === dialogResult.boardId) || null
+        : getDashboardBoardByName(dashboardState, dialogResult.boardName);
+      if (!targetBoard) {
+        targetBoard = createDashboardBoard(dialogResult.boardName || "默认看板");
+        dashboardState.boards.push(targetBoard);
       }
+
+      dashboardState.activeBoardId = targetBoard.id;
 
       targetBoard.widgets = targetBoard.widgets || [];
       targetBoard.widgets.unshift({
         id: `widget_${Date.now().toString(36)}`,
         model: "retention_analysis",
         model_name: "留存分析",
-        title: widgetTitle.trim() || defaultTitle,
+        title: dialogResult.widgetTitle || defaultTitle,
         size: "medium",
         show_labels: true,
         chart_type: "line",
@@ -1195,12 +1245,6 @@
           start_time: startTimeEl.value,
           end_time: endTimeEl.value,
           max_day: maxDayEl.value,
-          start_filter_column: startFilterColumnEl.value,
-          start_filter_operator: startFilterOperatorEl.value,
-          start_filter_value: startFilterValueEl.value,
-          end_filter_column: endFilterColumnEl.value,
-          end_filter_operator: endFilterOperatorEl.value,
-          end_filter_value: endFilterValueEl.value,
           user_filter_group: serializeFilterGroup(userFilterGroup, "user"),
           start_filter_group: serializeFilterGroup(startFilterGroup, "event"),
           end_filter_group: serializeFilterGroup(endFilterGroup, "event"),
@@ -1364,9 +1408,9 @@
     userFilterLogicEl.addEventListener("change", () => {
       userFilterGroup.logic = userFilterLogicEl.value;
     });
-    addUserFilterButtonEl.addEventListener("click", async () => {
+    addUserFilterButtonEl.addEventListener("click", () => {
       userFilterGroup.conditions.push(createFilterCondition("user"));
-      await renderUserFilterRows();
+      renderUserFilterRows();
     });
     startFilterLogicEl.addEventListener("change", () => {
       startFilterGroup.logic = startFilterLogicEl.value;
@@ -1385,8 +1429,8 @@
 
     startEventEl.addEventListener("change", async () => {
       try {
-        startFilterColumnEl.value = "";
-        await loadFieldSchemaForEvent(startEventEl.value, startFilterColumnEl);
+        startFieldOptions = await loadFieldSchemaForEvent(startEventEl.value);
+        renderStartFilterRows();
       } catch (error) {
         setStatus(error.message || "开始事件字段加载失败");
       }
@@ -1394,8 +1438,8 @@
 
     endEventEl.addEventListener("change", async () => {
       try {
-        endFilterColumnEl.value = "";
-        await loadFieldSchemaForEvent(endEventEl.value, endFilterColumnEl);
+        endFieldOptions = await loadFieldSchemaForEvent(endEventEl.value);
+        renderEndFilterRows();
       } catch (error) {
         setStatus(error.message || "结束事件字段加载失败");
       }
