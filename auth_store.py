@@ -70,6 +70,7 @@ def _normalize_users(payload: Any) -> dict[str, list[dict[str, Any]]]:
                     "enabled": bool(item.get("enabled", True)),
                     "salt": str(item.get("salt") or ""),
                     "password_hash": str(item.get("password_hash") or ""),
+                    "password_plain": str(item.get("password_plain") or ""),
                     "project_permissions": _normalize_project_permissions(item.get("project_permissions")),
                     "created_at": str(item.get("created_at") or datetime.now().isoformat(timespec="seconds")),
                 }
@@ -91,6 +92,11 @@ def ensure_default_admin() -> dict[str, Any]:
     payload = load_users()
     for user in payload["users"]:
         if user["username"] == DEFAULT_ADMIN_USERNAME:
+            if not str(user.get("password_plain") or "").strip():
+                expected_hash = _hash_password(DEFAULT_ADMIN_PASSWORD, str(user.get("salt") or ""))
+                if user.get("password_hash") == expected_hash:
+                    user["password_plain"] = DEFAULT_ADMIN_PASSWORD
+                    save_users(payload)
             return user
 
     salt = secrets.token_hex(16)
@@ -100,6 +106,7 @@ def ensure_default_admin() -> dict[str, Any]:
         "enabled": True,
         "salt": salt,
         "password_hash": _hash_password(DEFAULT_ADMIN_PASSWORD, salt),
+        "password_plain": DEFAULT_ADMIN_PASSWORD,
         "project_permissions": {},
         "created_at": datetime.now().isoformat(timespec="seconds"),
     }
@@ -108,19 +115,47 @@ def ensure_default_admin() -> dict[str, Any]:
     return user
 
 
-def _public_user_payload(user: dict[str, Any]) -> dict[str, Any]:
-    return {
+def _public_user_payload(user: dict[str, Any], include_password: bool = False) -> dict[str, Any]:
+    payload = {
         "username": user["username"],
         "role": user["role"],
         "enabled": bool(user.get("enabled", True)),
         "project_permissions": user.get("project_permissions", {}),
         "created_at": user["created_at"],
     }
+    if include_password:
+        payload["password_plain"] = str(user.get("password_plain") or "")
+    return payload
 
 
 def list_users() -> list[dict[str, Any]]:
     ensure_default_admin()
-    return [_public_user_payload(user) for user in load_users()["users"]]
+    return [_public_user_payload(user, include_password=True) for user in load_users()["users"]]
+
+
+def list_project_members(project_id: str) -> list[dict[str, Any]]:
+    ensure_default_admin()
+    normalized_project_id = str(project_id or "").strip()
+    if not normalized_project_id:
+        return []
+
+    members: list[dict[str, Any]] = []
+    for user in load_users()["users"]:
+        if user.get("role") == "system_admin":
+            continue
+        permission = _normalize_project_permissions(user.get("project_permissions")).get(normalized_project_id)
+        if not permission:
+            continue
+        members.append(
+            {
+                "username": user["username"],
+                "role": user.get("role", "project_user"),
+                "enabled": bool(user.get("enabled", True)),
+                "project_permission": permission,
+            }
+        )
+    members.sort(key=lambda item: item["username"])
+    return members
 
 
 def authenticate(username: str, password: str) -> dict[str, Any] | None:
@@ -206,12 +241,13 @@ def create_user(username: str, password: str, project_permissions: dict[str, str
         "enabled": True,
         "salt": salt,
         "password_hash": _hash_password(raw_password, salt),
+        "password_plain": raw_password,
         "project_permissions": normalized_permissions,
         "created_at": datetime.now().isoformat(timespec="seconds"),
     }
     payload["users"].append(user)
     save_users(payload)
-    return _public_user_payload(user)
+    return _public_user_payload(user, include_password=True)
 
 
 def update_user_permissions(username: str, project_permissions: dict[str, str] | None = None) -> dict[str, Any]:

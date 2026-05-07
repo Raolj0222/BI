@@ -20,6 +20,7 @@ from auth_store import (
     ensure_default_admin,
     get_session_user,
     get_user_permission,
+    list_project_members,
     list_users,
     remove_project_from_users,
     set_session_active_project,
@@ -50,10 +51,12 @@ RETENTION_ANALYSIS_DIR = HOME_DIR / "retention_analysis"
 FUNNEL_ANALYSIS_DIR = HOME_DIR / "funnel_analysis"
 EVENT_MANAGEMENT_DIR = HOME_DIR / "event_management"
 SQL_ANALYSIS_DIR = HOME_DIR / "sql_analysis"
+PROJECT_LOGS_DIR = HOME_DIR / "project_logs"
 DATA_DIR = BASE_DIR / "data"
 LOGIN_HTML_FILE = HOME_DIR / "login.html"
 UI_REFERENCE_HTML_FILE = HOME_DIR / "ui灵感参考.html"
 SQL_ANALYSIS_HTML_FILE = SQL_ANALYSIS_DIR / "SQL分析看板.html"
+PROJECT_LOGS_HTML_FILE = PROJECT_LOGS_DIR / "项目日志.html"
 EVENT_MANAGEMENT_HTML_FILE = EVENT_MANAGEMENT_DIR / "\u4e8b\u4ef6\u7ba1\u7406\u770b\u677f.html"
 HOME_HTML_FILE = HOME_DIR / "统一分析看板.html"
 
@@ -182,10 +185,25 @@ def default_dashboard_state() -> dict:
                 "widgets": [],
                 "created_at": "1970-01-01T00:00:00",
                 "user_filter_group": {"logic": "and", "conditions": []},
+                "visibility": {"mode": "all", "usernames": []},
             }
         ],
         "activeBoardId": board_id,
         "refresh_interval_minutes": DEFAULT_DASHBOARD_REFRESH_MINUTES,
+    }
+
+
+def empty_dashboard_state(
+    *,
+    refresh_interval_minutes: int = DEFAULT_DASHBOARD_REFRESH_MINUTES,
+    reason: str = "",
+) -> dict:
+    return {
+        "boards": [],
+        "activeBoardId": "",
+        "refresh_interval_minutes": refresh_interval_minutes,
+        "allow_empty": True,
+        "empty_state_reason": reason,
     }
 
 
@@ -216,6 +234,27 @@ def normalize_dashboard_user_filter_group(value: object) -> dict:
     return {
         "logic": "or" if value.get("logic") == "or" else "and",
         "conditions": conditions,
+    }
+
+
+def normalize_board_visibility(value: object) -> dict:
+    if not isinstance(value, dict):
+        return {"mode": "all", "usernames": []}
+
+    usernames: list[str] = []
+    raw_usernames = value.get("usernames")
+    if isinstance(raw_usernames, list):
+        seen: set[str] = set()
+        for username in raw_usernames:
+            normalized_username = str(username or "").strip()
+            if not normalized_username or normalized_username in seen:
+                continue
+            seen.add(normalized_username)
+            usernames.append(normalized_username)
+
+    return {
+        "mode": "specific" if str(value.get("mode") or "").strip().lower() == "specific" else "all",
+        "usernames": usernames,
     }
 
 
@@ -274,6 +313,7 @@ def normalize_dashboard_state(payload: object) -> dict:
                 "widgets": widgets if isinstance(widgets, list) else [],
                 "created_at": str(board.get("created_at") or ""),
                 "user_filter_group": normalize_dashboard_user_filter_group(board.get("user_filter_group")),
+                "visibility": normalize_board_visibility(board.get("visibility")),
             }
         )
 
@@ -321,6 +361,7 @@ def write_dashboard_files(state: dict) -> None:
             "widgets": board["widgets"],
             "created_at": board["created_at"],
             "user_filter_group": board.get("user_filter_group", {"logic": "and", "conditions": []}),
+            "visibility": board.get("visibility", {"mode": "all", "usernames": []}),
         }
         board_file_path(board["id"], dashboard_boards_dir).write_text(
             json.dumps(board_payload, ensure_ascii=False, indent=2),
@@ -332,6 +373,7 @@ def write_dashboard_files(state: dict) -> None:
                 "name": board["name"],
                 "created_at": board["created_at"],
                 "user_filter_group": board.get("user_filter_group", {"logic": "and", "conditions": []}),
+                "visibility": board.get("visibility", {"mode": "all", "usernames": []}),
             }
         )
 
@@ -390,6 +432,7 @@ def read_dashboard_files() -> dict | None:
                 "widgets": board_payload.get("widgets") if isinstance(board_payload.get("widgets"), list) else [],
                 "created_at": str(board_payload.get("created_at") or board_meta.get("created_at") or ""),
                 "user_filter_group": board_payload.get("user_filter_group") or board_meta.get("user_filter_group"),
+                "visibility": board_payload.get("visibility") or board_meta.get("visibility"),
             }
         )
 
@@ -424,6 +467,54 @@ def update_dashboard_refresh_settings(refresh_interval_minutes: object) -> dict[
     saved_state = save_dashboard_state(state)
     return {
         "refresh_interval_minutes": int(saved_state.get("refresh_interval_minutes", DEFAULT_DASHBOARD_REFRESH_MINUTES) or DEFAULT_DASHBOARD_REFRESH_MINUTES)
+    }
+
+
+def user_can_access_board(user: dict | None, project_id: str, board: dict) -> bool:
+    if has_manage_permission(user, project_id):
+        return True
+
+    permission = get_user_permission(user, project_id)
+    if permission is None:
+        return False
+
+    visibility = normalize_board_visibility(board.get("visibility"))
+    if visibility["mode"] != "specific":
+        return True
+
+    username = str((user or {}).get("username") or "").strip()
+    return bool(username and username in visibility["usernames"])
+
+
+def filter_dashboard_state_for_user(state: dict, user: dict | None, project_id: str) -> dict:
+    if has_manage_permission(user, project_id):
+        return normalize_dashboard_state(state)
+
+    normalized_state = normalize_dashboard_state(state)
+    visible_boards = [
+        board
+        for board in normalized_state.get("boards", [])
+        if isinstance(board, dict) and user_can_access_board(user, project_id, board)
+    ]
+    if not visible_boards:
+        return empty_dashboard_state(
+            refresh_interval_minutes=int(
+                normalized_state.get("refresh_interval_minutes", DEFAULT_DASHBOARD_REFRESH_MINUTES)
+                or DEFAULT_DASHBOARD_REFRESH_MINUTES
+            ),
+            reason="no_board_access",
+        )
+
+    active_board_id = str(normalized_state.get("activeBoardId") or "")
+    if not any(board["id"] == active_board_id for board in visible_boards):
+        active_board_id = visible_boards[0]["id"]
+    return {
+        "boards": visible_boards,
+        "activeBoardId": active_board_id,
+        "refresh_interval_minutes": int(
+            normalized_state.get("refresh_interval_minutes", DEFAULT_DASHBOARD_REFRESH_MINUTES)
+            or DEFAULT_DASHBOARD_REFRESH_MINUTES
+        ),
     }
 
 
@@ -650,6 +741,12 @@ class AppHandler(BaseHTTPRequestHandler):
             if not self.require_project_manage():
                 return
             self.serve_html(SQL_ANALYSIS_HTML_FILE)
+            return
+
+        if parsed_url.path == "/project-logs":
+            if not self.require_project_access():
+                return
+            self.serve_html(PROJECT_LOGS_HTML_FILE)
             return
 
         if parsed_url.path == "/api/event-analysis":
@@ -1106,9 +1203,15 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def serve_dashboard_state(self) -> None:
         if self.current_project_permission():
-            self.send_json_response(load_dashboard_state())
+            self.send_json_response(
+                filter_dashboard_state_for_user(
+                    load_dashboard_state(),
+                    self.current_user(),
+                    self.current_project_id(),
+                )
+            )
             return
-        self.send_json_response(default_dashboard_state())
+        self.send_json_response(empty_dashboard_state(reason="no_project_access"))
 
     def update_dashboard_state(self) -> None:
         content_length = int(self.headers.get("Content-Length", "0") or "0")
@@ -1151,6 +1254,7 @@ class AppHandler(BaseHTTPRequestHandler):
     def serve_session(self) -> None:
         user = self.current_user()
         all_projects = list_projects()
+        current_project_id = self.current_project_id()
         if (user or {}).get("role") == "system_admin":
             accessible_projects = [
                 {"id": item["id"], "name": item["name"], "permission": "system_admin"}
@@ -1166,9 +1270,10 @@ class AppHandler(BaseHTTPRequestHandler):
         self.send_json_response(
             {
                 "current_user": user,
-                "active_project_id": self.current_project_id(),
+                "active_project_id": current_project_id,
                 "current_project_permission": self.current_project_permission(),
                 "accessible_projects": accessible_projects,
+                "current_project_members": list_project_members(current_project_id) if self.can_manage_current_project() else [],
             }
         )
 
@@ -1270,8 +1375,13 @@ class AppHandler(BaseHTTPRequestHandler):
                     "current_user": self.current_user(),
                     "active_project_id": self.current_project_id(),
                     "current_project_permission": self.current_project_permission(),
+                    "current_project_members": list_project_members(self.current_project_id()) if self.can_manage_current_project() else [],
                 },
-                "dashboard_state": load_dashboard_state(),
+                "dashboard_state": filter_dashboard_state_for_user(
+                    load_dashboard_state(),
+                    self.current_user(),
+                    self.current_project_id(),
+                ),
             }
         )
 

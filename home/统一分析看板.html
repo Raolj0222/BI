@@ -101,6 +101,192 @@
       outline: none;
     }
 
+    .toolbar-primary {
+      display: grid;
+      gap: 8px;
+      min-width: 260px;
+      overflow: visible;
+    }
+
+    .board-visibility-shell {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(219, 228, 242, 0.92);
+      border-radius: 14px;
+      background: rgba(248, 251, 255, 0.84);
+      overflow: visible;
+    }
+
+    .board-visibility-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .board-visibility-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .board-visibility-head strong {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .board-visibility-select {
+      min-width: 160px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #f2f6fd;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .board-visibility-users {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      position: relative;
+      overflow: visible;
+    }
+
+    .board-visibility-picker {
+      position: relative;
+      display: inline-block;
+      width: 220px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .board-visibility-trigger {
+      min-height: 34px;
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 12px;
+      border-radius: 10px;
+      text-align: left;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .board-visibility-trigger span:last-child {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .board-visibility-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(219, 228, 242, 0.72);
+      background: rgba(248, 251, 255, 0.82);
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 8px;
+      box-sizing: border-box;
+    }
+
+    .board-visibility-option span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board-visibility-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 27, 45, 0.22);
+      backdrop-filter: blur(4px);
+    }
+
+    .board-visibility-modal-card {
+      width: min(360px, calc(100vw - 24px));
+      max-height: min(70vh, 520px);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(219, 228, 242, 0.96);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.99);
+      box-shadow: 0 24px 40px rgba(12, 35, 81, 0.18);
+    }
+
+    .board-visibility-modal-head,
+    .board-visibility-modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .board-visibility-modal-head strong {
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .board-visibility-modal-search {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(219, 228, 242, 0.92);
+      background: #f8fbff;
+      color: var(--text);
+    }
+
+    .board-visibility-modal-list {
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+
+    .board-visibility-option:last-child {
+      margin-bottom: 0;
+    }
+
+    .board-visibility-option input {
+      margin: 0;
+    }
+
+    .board-visibility-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .board-visibility-summary-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(232, 238, 249, 0.96);
+      border: 1px solid rgba(219, 228, 242, 0.96);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
     .actions,
     .create-actions,
     .board-actions {
@@ -462,11 +648,27 @@
     </aside>
     <main class="main">
       <section class="panel toolbar">
-        <div>
+        <div class="toolbar-primary">
           <input id="boardTitleInput" class="board-title" value="&#40664;&#35748;&#30475;&#26495;" aria-label="&#30475;&#26495;&#21517;&#31216;">
           <div id="boardMeta" class="meta">0 widgets</div>
+          <div id="boardVisibilityShell" class="board-visibility-shell" hidden>
+            <div class="board-visibility-head">
+              <strong>看板可见范围</strong>
+              <select id="boardVisibilityMode" class="board-visibility-select">
+                <option value="all">全部可见</option>
+                <option value="specific">指定用户可见</option>
+              </select>
+            </div>
+            <div id="boardVisibilityUsers" class="board-visibility-users"></div>
+            <div id="boardVisibilityMeta" class="meta"></div>
+            <div class="board-visibility-actions">
+              <button id="cancelBoardVisibilityBtn" type="button">取消</button>
+              <button id="saveBoardVisibilityBtn" class="primary" type="button">保存并关闭</button>
+            </div>
+          </div>
         </div>
         <div class="actions">
+          <button id="toggleBoardVisibilityBtn" type="button">看板权限</button>
           <a href="/event-analysis">&#26032;&#22686;&#20107;&#20214;&#22270;&#34920;</a>
           <a href="/retention-analysis">&#26032;&#22686;&#30041;&#23384;&#22270;&#34920;</a>
           <a href="/funnel-analysis">&#26032;&#22686;&#28431;&#26007;&#22270;&#34920;</a>
@@ -613,11 +815,24 @@
     let dashboardUserFieldsLoaded = false;
     let dashboardUserFieldsPromise = null;
     let dashboardUserFilterSaveQueue = Promise.resolve();
+    let boardVisibilityMenuOpen = false;
+    let boardVisibilityPanelOpen = false;
+    let boardVisibilityDraft = null;
+    let boardVisibilitySaving = false;
+    let boardVisibilityPortalEl = null;
+    let boardVisibilitySearchText = "";
 
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const uid = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    const makeBoard = (name) => ({ id: uid("board"), name: name || "board", widgets: [], created_at: new Date().toISOString(), user_filter_group: { logic: "and", conditions: [] } });
+    const makeBoard = (name) => ({
+      id: uid("board"),
+      name: name || "board",
+      widgets: [],
+      created_at: new Date().toISOString(),
+      user_filter_group: { logic: "and", conditions: [] },
+      visibility: { mode: "all", usernames: [] }
+    });
 
     function normalizeFilterGroup(group, source = "user") {
       const logic = group?.logic === "or" ? "or" : "and";
@@ -658,6 +873,135 @@
       if (!base.conditions.length) return dashboard;
       if (!dashboard.conditions.length) return base;
       return { logic: "and", conditions: base.conditions.concat(dashboard.conditions) };
+    }
+
+    function normalizeBoardVisibility(visibility) {
+      const mode = visibility?.mode === "specific" ? "specific" : "all";
+      const usernames = Array.isArray(visibility?.usernames)
+        ? [...new Set(visibility.usernames.map((item) => String(item || "").trim()).filter(Boolean))]
+        : [];
+      return { mode, usernames };
+    }
+
+    function cloneBoardVisibility(visibility) {
+      const normalized = normalizeBoardVisibility(visibility);
+      return {
+        mode: normalized.mode,
+        usernames: [...normalized.usernames]
+      };
+    }
+
+    function currentProjectMembers() {
+      return Array.isArray(sessionCache?.current_project_members) ? sessionCache.current_project_members : [];
+    }
+
+    function closeBoardVisibilityMenu() {
+      boardVisibilityMenuOpen = false;
+      boardVisibilitySearchText = "";
+      if (boardVisibilityPortalEl) {
+        boardVisibilityPortalEl.remove();
+        boardVisibilityPortalEl = null;
+      }
+    }
+
+    function ensureBoardVisibilityPanelHidden() {
+      const shell = $("boardVisibilityShell");
+      if (!shell) return;
+      if (!boardVisibilityPanelOpen) {
+        shell.hidden = true;
+        shell.style.display = "none";
+      }
+    }
+
+    function updateBoardVisibilityMenuState(forceOpen = null) {
+      if (typeof forceOpen === "boolean") boardVisibilityMenuOpen = forceOpen;
+      if (!boardVisibilityMenuOpen) {
+        closeBoardVisibilityMenu();
+        return;
+      }
+      renderBoardVisibility(activeBoard(ensureState()));
+    }
+
+    function renderBoardVisibilityPortal(optionsHtml, selectedCount) {
+      closeBoardVisibilityMenu();
+      const portal = document.createElement("div");
+      portal.id = "boardVisibilityModal";
+      portal.className = "board-visibility-modal";
+      portal.innerHTML = `
+        <div class="board-visibility-modal-card">
+          <div class="board-visibility-modal-head">
+            <strong>选择可见用户</strong>
+            <button id="boardVisibilityModalCloseBtn" type="button">关闭</button>
+          </div>
+          <input id="boardVisibilitySearchInput" class="board-visibility-modal-search" type="search" placeholder="搜索用户名" value="${esc(boardVisibilitySearchText)}">
+          <div id="boardVisibilityModalList" class="board-visibility-modal-list">${optionsHtml}</div>
+          <div class="board-visibility-modal-actions">
+            <div class="meta">当前已选择 ${selectedCount} 个用户</div>
+            <button id="boardVisibilityModalDoneBtn" class="primary" type="button">完成选择</button>
+          </div>
+        </div>
+      `;
+      portal.addEventListener("click", (event) => {
+        if (event.target === portal) closeBoardVisibilityMenu();
+      });
+      portal.querySelector(".board-visibility-modal-card")?.addEventListener("click", (event) => {
+        event.stopPropagation();
+      });
+      portal.querySelector("#boardVisibilityModalCloseBtn")?.addEventListener("click", () => {
+        closeBoardVisibilityMenu();
+      });
+      portal.querySelector("#boardVisibilityModalDoneBtn")?.addEventListener("click", () => {
+        syncBoardVisibilityDraftFromDom();
+        closeBoardVisibilityMenu();
+        renderBoardVisibility(activeBoard(ensureState()));
+      });
+      portal.querySelector("#boardVisibilitySearchInput")?.addEventListener("input", (event) => {
+        boardVisibilitySearchText = String(event.target?.value || "");
+        renderBoardVisibility(activeBoard(ensureState()));
+      });
+      portal.addEventListener("click", (event) => {
+        event.stopPropagation();
+      });
+      portal.addEventListener("wheel", (event) => {
+        event.stopPropagation();
+      }, { passive: true });
+      document.body.appendChild(portal);
+      boardVisibilityPortalEl = portal;
+      portal.querySelectorAll("[data-board-visibility-user]").forEach((node) => {
+        node.addEventListener("change", () => {
+          syncBoardVisibilityDraftFromDom();
+          const checkedCount = portal.querySelectorAll("[data-board-visibility-user]:checked").length;
+          const meta = portal.querySelector(".board-visibility-modal-actions .meta");
+          if (meta) meta.textContent = `当前已选择 ${checkedCount} 个用户`;
+        });
+      });
+    }
+
+    function openBoardVisibilityPanel() {
+      const board = activeBoard(ensureState());
+      if (!board) return;
+      boardVisibilityPanelOpen = true;
+      boardVisibilityDraft = cloneBoardVisibility(board.visibility);
+      const shell = $("boardVisibilityShell");
+      if (shell) {
+        shell.hidden = false;
+        shell.style.display = "grid";
+      }
+      renderBoardVisibility(board);
+      updatePermissionUI();
+    }
+
+    function closeBoardVisibilityPanel() {
+      boardVisibilityPanelOpen = false;
+      boardVisibilityDraft = null;
+      closeBoardVisibilityMenu();
+      const shell = $("boardVisibilityShell");
+      if (shell) {
+        shell.hidden = true;
+        shell.style.display = "none";
+      }
+      renderBoardVisibility(activeBoard(ensureState()));
+      updatePermissionUI();
     }
 
     function operatorOptions(selectedValue = "=") {
@@ -738,6 +1082,7 @@
 
     function updatePermissionUI() {
       const canManage = canManageCurrentProject();
+      const hasBoard = Boolean(activeBoard(ensureState()));
       const settingsButton = $("openSettingsBtn");
       if (settingsButton) settingsButton.style.display = sessionCache?.current_user?.role === "system_admin" ? "" : "none";
       renderProjectSwitcher();
@@ -755,6 +1100,22 @@
       const titleInput = $("boardTitleInput");
       if (titleInput) titleInput.readOnly = !canManage;
 
+      const addFilterBtn = $("addDashboardUserFilterBtn");
+      if (addFilterBtn) addFilterBtn.style.display = canManage && hasBoard ? "" : "none";
+      const refreshFilterBtn = $("refreshDashboardUserFilterBtn");
+      if (refreshFilterBtn) refreshFilterBtn.disabled = !hasBoard;
+      const toggleVisibilityBtn = $("toggleBoardVisibilityBtn");
+      if (toggleVisibilityBtn) toggleVisibilityBtn.style.display = canManage && hasBoard ? "" : "none";
+      const visibilityMode = $("boardVisibilityMode");
+      if (visibilityMode) visibilityMode.disabled = !canManage || !hasBoard || !boardVisibilityPanelOpen;
+      const saveVisibilityBtn = $("saveBoardVisibilityBtn");
+      if (saveVisibilityBtn) {
+        saveVisibilityBtn.disabled = !canManage || !hasBoard || !boardVisibilityPanelOpen || boardVisibilitySaving;
+        saveVisibilityBtn.textContent = boardVisibilitySaving ? "保存中..." : "保存并关闭";
+      }
+      const cancelVisibilityBtn = $("cancelBoardVisibilityBtn");
+      if (cancelVisibilityBtn) cancelVisibilityBtn.disabled = !boardVisibilityPanelOpen || boardVisibilitySaving;
+
       document.querySelectorAll(".card [data-open]").forEach((node) => {
         node.style.display = canManage ? "" : "none";
       });
@@ -768,6 +1129,147 @@
       document.querySelectorAll(".toolbar .actions a[href]").forEach((node) => {
         node.style.display = canManage ? "" : "none";
       });
+    }
+
+    function syncBoardVisibilityDraftFromDom() {
+      const mode = $("boardVisibilityMode")?.value === "specific" ? "specific" : "all";
+      const checkedNodes = Array.from(document.querySelectorAll("[data-board-visibility-user]"));
+      const usernames = mode === "specific"
+        ? checkedNodes
+            .filter((node) => node.checked)
+            .map((node) => String(node.value || "").trim())
+            .filter(Boolean)
+        : [];
+      boardVisibilityDraft = normalizeBoardVisibility({ mode, usernames });
+      return boardVisibilityDraft;
+    }
+
+    async function saveBoardVisibilityPanel() {
+      if (!canManageCurrentProject()) return;
+      const state = ensureState();
+      const board = activeBoard(state);
+      if (!board) return;
+      boardVisibilitySaving = true;
+      updatePermissionUI();
+      try {
+        const visibility = cloneBoardVisibility(
+          boardVisibilityDraft || {
+            mode: $("boardVisibilityMode")?.value === "specific" ? "specific" : "all",
+            usernames: [],
+          }
+        );
+        board.visibility = cloneBoardVisibility(visibility);
+        await saveState(state, { silent: true });
+        closeBoardVisibilityPanel();
+        render();
+        showPageNotice("看板权限已保存");
+      } catch (error) {
+        console.warn(error);
+        showPageNotice("看板权限保存失败", "error");
+      } finally {
+        boardVisibilitySaving = false;
+        updatePermissionUI();
+      }
+    }
+
+    function renderBoardVisibility(board) {
+      const shell = $("boardVisibilityShell");
+      const usersEl = $("boardVisibilityUsers");
+      const selectEl = $("boardVisibilityMode");
+      const metaEl = $("boardVisibilityMeta");
+      if (!shell || !usersEl || !selectEl || !metaEl) return;
+
+      if (!canManageCurrentProject() || !board) {
+        shell.hidden = true;
+        shell.style.display = "none";
+        return;
+      }
+
+      shell.hidden = !boardVisibilityPanelOpen;
+      shell.style.display = boardVisibilityPanelOpen ? "grid" : "none";
+      if (!boardVisibilityPanelOpen) return;
+      const visibility = cloneBoardVisibility(boardVisibilityDraft || board.visibility);
+      boardVisibilityDraft = cloneBoardVisibility(visibility);
+      selectEl.value = visibility.mode;
+      const members = currentProjectMembers();
+      const selected = new Set(visibility.usernames);
+      const missingUsers = visibility.usernames.filter((username) => !members.some((member) => member.username === username));
+      selectEl.onchange = () => {
+        closeBoardVisibilityMenu();
+        syncBoardVisibilityDraftFromDom();
+        renderBoardVisibility(activeBoard(ensureState()));
+      };
+
+      if (visibility.mode !== "specific") {
+        usersEl.innerHTML = "";
+        closeBoardVisibilityMenu();
+        metaEl.textContent = "当前项目下有权限进入项目的人都可以看到这个看板。";
+        return;
+      }
+
+      const searchText = boardVisibilitySearchText.trim().toLowerCase();
+      const visibleMembers = searchText
+        ? members.filter((member) => `${member.username}${member.project_permission === "manage" ? "管理" : "查看"}`.toLowerCase().includes(searchText))
+        : members;
+      const memberOptions = visibleMembers.map((member) => `
+        <label class="board-visibility-option">
+          <input
+            type="checkbox"
+            data-board-visibility-user
+            value="${esc(member.username)}"
+            ${selected.has(member.username) ? "checked" : ""}
+          >
+          <span>${esc(member.username)}${member.project_permission === "manage" ? " · 管理" : " · 查看"}${member.enabled === false ? " · 已停用" : ""}</span>
+        </label>
+      `).join("");
+      const missingOptions = missingUsers.map((username) => `
+        <label class="board-visibility-option">
+          <input type="checkbox" data-board-visibility-user value="${esc(username)}" checked>
+          <span>${esc(username)} · 已不在当前项目用户列表</span>
+        </label>
+      `).join("");
+
+      const selectedMembers = visibility.usernames.map((username) => {
+        const member = members.find((item) => item.username === username);
+        return member
+          ? `${member.username}${member.project_permission === "manage" ? " · 管理" : " · 查看"}`
+          : `${username} · 已不在项目中`;
+      });
+      const summaryChips = selectedMembers.length
+        ? `<div class="board-visibility-summary">${selectedMembers.map((label) => `<span class="board-visibility-summary-chip">${esc(label)}</span>`).join("")}</div>`
+        : '<div class="sub">当前还没有选中具体用户。</div>';
+      const hasChooserUsers = Boolean(members.length || missingUsers.length);
+      const hasRenderedOptions = Boolean(memberOptions || missingOptions);
+      const portalOptionsHtml = hasRenderedOptions
+        ? `${memberOptions}${missingOptions}`
+        : '<div class="sub">没有匹配到用户，请换个关键词试试。</div>';
+      usersEl.innerHTML = hasChooserUsers
+        ? `
+          <div class="board-visibility-picker">
+            <button id="boardVisibilityTrigger" class="board-visibility-trigger" type="button">
+              <span>${visibility.usernames.length ? `已选择 ${visibility.usernames.length} 个用户` : "选择可见用户"}</span>
+              <span>${boardVisibilityMenuOpen ? "弹窗打开中" : "打开"}</span>
+            </button>
+          </div>
+          ${summaryChips}
+        `
+        : '<div class="sub">当前项目还没有可选用户；切换为“指定用户可见”后，只有项目管理者和系统管理员能看到该看板。</div>';
+      metaEl.textContent = visibility.usernames.length
+        ? `已指定 ${visibility.usernames.length} 个用户可见；项目管理者和系统管理员始终可见。`
+        : "还没有选中具体用户；当前只有项目管理者和系统管理员可以看到该看板。";
+
+      $("boardVisibilityTrigger")?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        updateBoardVisibilityMenuState(!boardVisibilityMenuOpen);
+        if (boardVisibilityMenuOpen) {
+          renderBoardVisibilityPortal(portalOptionsHtml, visibility.usernames.length);
+        }
+      });
+      if (boardVisibilityMenuOpen) {
+        renderBoardVisibilityPortal(portalOptionsHtml, visibility.usernames.length);
+      } else {
+        closeBoardVisibilityMenu();
+      }
     }
 
     function resetProjectForm(project = null) {
@@ -1155,7 +1657,7 @@
       $("userList").querySelectorAll("[data-show-password]").forEach((button) => {
         button.addEventListener("click", () => {
           const username = button.getAttribute("data-show-password");
-          $("userList").querySelectorAll(".user-password-inline").forEach((panel) => {
+          $("userList").querySelectorAll("[id^='passwordPanel_']").forEach((panel) => {
             if (panel.id !== `passwordPanel_${username}`) panel.hidden = true;
           });
           const panel = document.getElementById(`passwordPanel_${username}`);
@@ -1364,11 +1866,21 @@
         name: normalizeText(b.name || `board_${i + 1}`),
         widgets: Array.isArray(b.widgets) ? b.widgets.map(normalizeWidget) : [],
         created_at: String(b.created_at || ""),
-        user_filter_group: normalizeFilterGroup(b.user_filter_group, "user")
+        user_filter_group: normalizeFilterGroup(b.user_filter_group, "user"),
+        visibility: normalizeBoardVisibility(b.visibility)
       }));
+      if (!boards.length && payload?.allow_empty) {
+        return {
+          boards: [],
+          activeBoardId: "",
+          refresh_interval_minutes: normalizeRefreshInterval(payload?.refresh_interval_minutes || 60),
+          allow_empty: true,
+          empty_state_reason: String(payload?.empty_state_reason || "")
+        };
+      }
       if (!boards.length) {
         return {
-          boards: [{ id: "board_default", name: "\u9ed8\u8ba4\u770b\u677f", widgets: [], created_at: new Date(0).toISOString(), user_filter_group: { logic: "and", conditions: [] } }],
+          boards: [{ id: "board_default", name: "\u9ed8\u8ba4\u770b\u677f", widgets: [], created_at: new Date(0).toISOString(), user_filter_group: { logic: "and", conditions: [] }, visibility: { mode: "all", usernames: [] } }],
           activeBoardId: "board_default",
           refresh_interval_minutes: normalizeRefreshInterval(payload?.refresh_interval_minutes || 60)
         };
@@ -1407,7 +1919,7 @@
     }
 
     function activeBoard(state = ensureState()) {
-      return state.boards.find((b) => b.id === state.activeBoardId) || state.boards[0];
+      return state.boards.find((b) => b.id === state.activeBoardId) || state.boards[0] || null;
     }
 
     function updateDashboardRefreshUI() {
@@ -1542,6 +2054,11 @@
     }
 
     async function renderDashboardUserFilters(board) {
+      if (!board) {
+        $("dashboardUserFilterRows").innerHTML = '<div class="sub">当前没有可配置的看板。</div>';
+        $("dashboardUserFilterLogicField").style.display = "none";
+        return;
+      }
       const group = normalizeFilterGroup(board?.user_filter_group, "user");
       board.user_filter_group = group;
       $("dashboardUserFilterLogic").value = group.logic;
@@ -1623,6 +2140,9 @@
     function syncDashboardUserFiltersFromDom() {
       const state = ensureState();
       const board = activeBoard(state);
+      if (!board) {
+        return { state, board: null, group: { logic: "and", conditions: [] } };
+      }
       const currentGroup = normalizeFilterGroup(board.user_filter_group, "user");
       const rowsEl = $("dashboardUserFilterRows");
       const rowEls = rowsEl ? Array.from(rowsEl.querySelectorAll("[data-filter-id]")) : [];
@@ -1647,6 +2167,7 @@
         .catch(() => {})
         .then(async () => {
           const { state } = syncDashboardUserFiltersFromDom();
+          if (!activeBoard(state)) return;
           await saveState(state, { silent: true });
         });
       await dashboardUserFilterSaveQueue;
@@ -2139,11 +2660,34 @@
     function renderBoardList(state) {
       const q = $("searchInput").value.trim().toLowerCase();
       const boards = state.boards.filter((b) => !q || b.name.toLowerCase().includes(q));
-      $("boardList").innerHTML = boards.map((b) => `<button class="board-item ${b.id === state.activeBoardId ? "active" : ""}" data-board-id="${esc(b.id)}"><strong>${esc(b.name)}</strong></button>`).join("");
-      $("boardList").querySelectorAll("[data-board-id]").forEach((btn) => btn.addEventListener("click", async () => { const s = ensureState(); s.activeBoardId = btn.dataset.boardId; await saveState(s); render(); }));
+      $("boardList").innerHTML = boards.length
+        ? boards.map((b) => `<button class="board-item ${b.id === state.activeBoardId ? "active" : ""}" data-board-id="${esc(b.id)}"><strong>${esc(b.name)}</strong></button>`).join("")
+        : '<div class="sub">当前没有可显示的看板</div>';
+      $("boardList").querySelectorAll("[data-board-id]").forEach((btn) => btn.addEventListener("click", async () => {
+        closeBoardVisibilityPanel();
+        const s = ensureState();
+        s.activeBoardId = btn.dataset.boardId;
+        if (canManageCurrentProject()) {
+          await saveState(s);
+        } else {
+          stateCache = normState(s);
+        }
+        render();
+      }));
     }
 
     function renderWidgets(board) {
+      const state = ensureState();
+      if (!board) {
+        $("boardTitleInput").value = "";
+        $("boardMeta").textContent = state?.empty_state_reason === "no_board_access"
+          ? "当前项目已有看板，但你未被授权查看"
+          : "当前没有可用看板";
+        $("widgetContainer").innerHTML = state?.empty_state_reason === "no_board_access"
+          ? '<section class="empty"><strong>当前项目下暂无你可查看的看板</strong><div class="sub">请联系项目管理员把该看板设置为“全部可见”，或把你的账号加入指定可见名单。</div></section>'
+          : '<section class="empty"><strong>当前还没有可显示的看板</strong><div class="sub">如果你已经有项目权限但看不到看板，可能是当前项目尚未创建看板。</div></section>';
+        return;
+      }
       const widgets = (board.widgets || []).map(normalizeWidget);
       board.widgets = widgets;
       $("boardTitleInput").value = board.name;
@@ -2236,6 +2780,7 @@
       renderBoardList(s);
       const board = activeBoard(s);
       renderWidgets(board);
+      renderBoardVisibility(board);
       renderDashboardUserFilters(board).catch(console.warn);
       updatePermissionUI();
     }
@@ -2291,6 +2836,7 @@
     }
 
     async function createBoardFromPanel() {
+      closeBoardVisibilityPanel();
       const s = ensureState();
       const name = ($("createInput").value || "").trim() || `board_${s.boards.length + 1}`;
       const b = makeBoard(name);
@@ -2439,6 +2985,9 @@
       $("openSettingsBtn").addEventListener("click", () => { openSettingsModal().catch(console.warn); });
       $("closeSettingsBtn").addEventListener("click", () => { closeSettingsModal(); });
       $("settingsOverlay").addEventListener("click", (event) => { if (event.target === $("settingsOverlay")) closeSettingsModal(); });
+      document.addEventListener("click", () => { if (boardVisibilityMenuOpen) closeBoardVisibilityMenu(); });
+      window.addEventListener("resize", () => { if (boardVisibilityMenuOpen) updateBoardVisibilityPortalPosition(); });
+      window.addEventListener("scroll", () => { if (boardVisibilityMenuOpen) updateBoardVisibilityPortalPosition(); }, true);
       document.querySelectorAll("[data-settings-tab]").forEach((button) => button.addEventListener("click", () => setSettingsTab(button.dataset.settingsTab)));
       const legacyNewProjectBtn = $("newProjectBtn");
       if (legacyNewProjectBtn) {
@@ -2460,6 +3009,19 @@
       $("activateProjectBtn").onclick = handleProjectConfigActivate;
       $("saveDashboardRefreshIntervalBtn").onclick = handleDashboardRefreshSave;
       $("validateProjectDbBtn").onclick = handleProjectDbValidate;
+      $("toggleBoardVisibilityBtn").addEventListener("click", () => {
+        if (!canManageCurrentProject() || !activeBoard(ensureState())) return;
+        if (boardVisibilityPanelOpen) return;
+        openBoardVisibilityPanel();
+      });
+      $("cancelBoardVisibilityBtn").addEventListener("click", () => {
+        closeBoardVisibilityPanel();
+      });
+      $("saveBoardVisibilityBtn").addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        await saveBoardVisibilityPanel();
+      });
       $("addBoardBtn").addEventListener("click", () => { if (!canManageCurrentProject()) return; $("createPanel").classList.toggle("open"); if ($("createPanel").classList.contains("open")) $("createInput").focus(); });
       $("createConfirm").addEventListener("click", async () => { if (!canManageCurrentProject()) return; await createBoardFromPanel(); });
       $("createCancel").addEventListener("click", () => { $("createPanel").classList.remove("open"); });
@@ -2504,6 +3066,7 @@
       });
       $("deleteBoardBtn").addEventListener("click", async () => {
         if (!canManageCurrentProject()) return;
+        closeBoardVisibilityPanel();
         const s = ensureState();
         if (s.boards.length <= 1) { window.alert("keep one board"); return; }
         const b = activeBoard(s);
@@ -2536,6 +3099,7 @@
 
     window.addEventListener("load", () => {
       bindShell();
+      ensureBoardVisibilityPanelHidden();
       loadSession()
         .then(() => refreshBoardData("auto"))
         .catch((err) => {
