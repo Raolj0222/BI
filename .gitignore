@@ -19,6 +19,6 @@ env/
 Thumbs.db
 
 # Temp / debug files
-tmp_*.txt
-tmp_*.log
-tmp_*.js
+# tmp_*.txt
+# tmp_*.log
+# tmp_*.js
