@@ -1,0 +1,623 @@
+{
+  "boards": [
+    {
+      "id": "board_mmmxcmkk",
+      "name": "默认看板",
+      "widgets": [
+        {
+          "id": "widget_mn47jrnf",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "昨日注册",
+          "size": "small",
+          "show_labels": true,
+          "chart_type": "card",
+          "x_labels": [
+            "2026-05-06"
+          ],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: register_success / user_id / nunique",
+              "color": "#db5c34",
+              "values": [
+                5
+              ]
+            }
+          ],
+          "card_metric": {
+            "label": "A: register_success / user_id / nunique",
+            "color": "#db5c34",
+            "latestLabel": "2026-05-06",
+            "latestValue": 5,
+            "previousValue": null,
+            "diff": null,
+            "diffRate": null
+          },
+          "edit_payload": {
+            "model": "event_analysis",
+            "time_preset": "yesterday",
+            "start_time": "2026-05-06T00:00",
+            "end_time": "2026-05-06T23:59",
+            "formula": "",
+            "formula_format": "decimal",
+            "display_mode": "formula_first",
+            "chart_type": "card",
+            "group_by": "event_date",
+            "show_labels": true,
+            "query_rows": [
+              {
+                "id": "row_1774332118043_0",
+                "alias": "A",
+                "event": "register_success",
+                "aggColumn": "user_id",
+                "aggMethod": "nunique",
+                "filterColumn": "",
+                "filterOperator": "=",
+                "filterValue": ""
+              }
+            ]
+          },
+          "tags": [
+            "卡片图",
+            "分组: 日期",
+            "原始序列"
+          ],
+          "saved_at": "2026-05-07T08:49:02.654Z",
+          "table_columns": [],
+          "table_rows": []
+        },
+        {
+          "id": "widget_mn428sxh",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "昨日新增",
+          "size": "small",
+          "show_labels": true,
+          "chart_type": "card",
+          "x_labels": [
+            "2026-05-06"
+          ],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: register_success / user_id / count",
+              "color": "#db5c34",
+              "values": [
+                5
+              ]
+            }
+          ],
+          "card_metric": {
+            "label": "A: register_success / user_id / count",
+            "color": "#db5c34",
+            "latestLabel": "2026-05-06",
+            "latestValue": 5,
+            "previousValue": null,
+            "diff": null,
+            "diffRate": null
+          },
+          "edit_payload": {
+            "model": "event_analysis",
+            "time_preset": "yesterday",
+            "start_time": "2026-05-06T00:00",
+            "end_time": "2026-05-06T23:59",
+            "formula": "",
+            "formula_format": "decimal",
+            "display_mode": "formula_first",
+            "chart_type": "card",
+            "group_by": "event_date",
+            "show_labels": true,
+            "query_rows": [
+              {
+                "id": "row_1774323218041_0",
+                "alias": "A",
+                "event": "register_success",
+                "aggColumn": "user_id",
+                "aggMethod": "count",
+                "filterColumn": "",
+                "filterOperator": "=",
+                "filterValue": ""
+              }
+            ]
+          },
+          "tags": [
+            "卡片图",
+            "分组: 日期",
+            "原始序列"
+          ],
+          "saved_at": "2026-05-07T08:49:03.083Z",
+          "table_columns": [],
+          "table_rows": []
+        },
+        {
+          "id": "widget_mmn5w3z6",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "昨日任务完成人数",
+          "size": "small",
+          "show_labels": true,
+          "chart_type": "card",
+          "x_labels": [
+            "2026-03-11"
+          ],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: task_award_draw / id / count",
+              "color": "#db5c34",
+              "values": [
+                24
+              ]
+            }
+          ],
+          "card_metric": {
+            "label": "A: task_award_draw / id / count",
+            "color": "#db5c34",
+            "latestLabel": "2026-03-11",
+            "latestValue": 24,
+            "previousValue": null,
+            "diff": null,
+            "diffRate": null
+          },
+          "edit_payload": {
+            "model": "event_analysis",
+            "time_preset": "yesterday",
+            "start_time": "2026-03-11T00:00",
+            "end_time": "2026-03-11T23:59",
+            "formula": "",
+            "formula_format": "decimal",
+            "display_mode": "formula_first",
+            "chart_type": "card",
+            "group_by": "event_date",
+            "show_labels": true,
+            "query_rows": [
+              {
+                "id": "row_1773301403959_0",
+                "alias": "A",
+                "event": "task_award_draw",
+                "aggColumn": "id",
+                "aggMethod": "count",
+                "filterColumn": "",
+                "filterOperator": "=",
+                "filterValue": ""
+              }
+            ]
+          },
+          "tags": [
+            "卡片图",
+            "分组: event_date",
+            "原始序列"
+          ],
+          "saved_at": "2026-03-12T07:43:59.778Z",
+          "table_columns": [],
+          "table_rows": []
+        },
+        {
+          "id": "widget_mmn5p46s",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "昨日游戏人数",
+          "size": "small",
+          "show_labels": true,
+          "chart_type": "card",
+          "x_labels": [],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: game_click / id / count",
+              "color": "#db5c34",
+              "values": []
+            }
+          ],
+          "card_metric": null,
+          "edit_payload": {
+            "model": "event_analysis",
+            "time_preset": "yesterday",
+            "start_time": "2026-05-06T00:00",
+            "end_time": "2026-05-06T23:59",
+            "formula": "",
+            "formula_format": "decimal",
+            "display_mode": "formula_first",
+            "chart_type": "card",
+            "group_by": "event_date",
+            "show_labels": true,
+            "query_rows": [
+              {
+                "id": "row_1773301092739_0",
+                "alias": "A",
+                "event": "game_click",
+                "aggColumn": "id",
+                "aggMethod": "count",
+                "filterColumn": "",
+                "filterOperator": "=",
+                "filterValue": ""
+              }
+            ]
+          },
+          "tags": [
+            "卡片图",
+            "分组: event_date",
+            "原始序列"
+          ],
+          "saved_at": "2026-05-07T08:49:01.968Z",
+          "table_columns": [],
+          "table_rows": []
+        },
+        {
+          "id": "widget_mmn5bw1n",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "昨日付费",
+          "size": "small",
+          "show_labels": true,
+          "chart_type": "card",
+          "x_labels": [],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: deposit / id / count",
+              "color": "#db5c34",
+              "values": []
+            }
+          ],
+          "card_metric": null,
+          "edit_payload": {
+            "model": "event_analysis",
+            "time_preset": "yesterday",
+            "start_time": "2026-05-06T00:00",
+            "end_time": "2026-05-06T23:59",
+            "formula": "",
+            "formula_format": "decimal",
+            "display_mode": "formula_first",
+            "chart_type": "card",
+            "group_by": "event_date",
+            "show_labels": true,
+            "query_rows": [
+              {
+                "id": "row_1773300466229_0",
+                "alias": "A",
+                "event": "deposit",
+                "aggColumn": "id",
+                "aggMethod": "count",
+                "filterColumn": "",
+                "filterOperator": "=",
+                "filterValue": ""
+              }
+            ]
+          },
+          "tags": [
+            "卡片图",
+            "分组: event_date",
+            "原始序列"
+          ],
+          "saved_at": "2026-05-07T08:49:01.166Z",
+          "table_columns": [],
+          "table_rows": []
+        },
+        {
+          "id": "widget_mmnbs7ni",
+          "model": "funnel_analysis",
+          "model_name": "漏斗分析",
+          "title": "注册-游戏渗透",
+          "size": "small",
+          "show_labels": true,
+          "chart_type": "funnel",
+          "x_labels": [
+            "步骤1",
+            "步骤2"
+          ],
+          "series": [
+            {
+              "key": "users",
+              "label": "用户数",
+              "color": "#15356f",
+              "values": [
+                130,
+                0
+              ]
+            }
+          ],
+          "edit_payload": {
+            "model": "funnel_analysis",
+            "time_preset": "last14",
+            "start_time": "2026-04-23T00:00",
+            "end_time": "2026-05-06T23:59",
+            "window_value": "1",
+            "window_unit": "day",
+            "display_mode": "funnel",
+            "display_step": "1",
+            "steps": [
+              {
+                "step_name": "步骤1",
+                "event": "register_success",
+                "filter_column": "",
+                "filter_operator": "=",
+                "filter_value": ""
+              },
+              {
+                "step_name": "步骤2",
+                "event": "game_click",
+                "filter_column": "",
+                "filter_operator": "=",
+                "filter_value": ""
+              }
+            ]
+          },
+          "tags": [
+            "漏斗分析",
+            "漏斗图",
+            "2步"
+          ],
+          "saved_at": "2026-05-07T08:49:00.149Z",
+          "table_columns": [],
+          "table_rows": []
+        },
+        {
+          "id": "widget_mmn2f1ti",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "付费人数",
+          "size": "medium",
+          "chart_type": "line",
+          "x_labels": [
+            "2026-03-02",
+            "2026-03-03",
+            "2026-03-04",
+            "2026-03-05",
+            "2026-03-06",
+            "2026-03-07",
+            "2026-03-09",
+            "2026-03-10",
+            "2026-03-11"
+          ],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: deposit / id / count",
+              "color": "#db5c34",
+              "values": [
+                7,
+                4,
+                15,
+                19,
+                11,
+                6,
+                3,
+                7,
+                21
+              ]
+            }
+          ],
+          "tags": [
+            "折线图",
+            "分组: event_date",
+            "原始序列"
+          ],
+          "saved_at": "2026-03-12T06:06:44.982Z",
+          "show_labels": true,
+          "table_columns": [],
+          "table_rows": [],
+          "stale_reason": ""
+        },
+        {
+          "id": "widget_mmn2gv6b",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "付费金额",
+          "size": "medium",
+          "chart_type": "line",
+          "x_labels": [
+            "2026-03-02",
+            "2026-03-03",
+            "2026-03-04",
+            "2026-03-05",
+            "2026-03-06",
+            "2026-03-07",
+            "2026-03-09",
+            "2026-03-10",
+            "2026-03-11"
+          ],
+          "series": [
+            {
+              "key": "formula_result",
+              "label": "公式结果: A/1000000",
+              "color": "#111827",
+              "values": [
+                5500,
+                3000,
+                14500,
+                26100,
+                12100,
+                9100,
+                6000,
+                12100,
+                27500
+              ]
+            }
+          ],
+          "tags": [
+            "折线图",
+            "分组: event_date",
+            "公式: A/1000000"
+          ],
+          "saved_at": "2026-03-12T06:08:09.683Z",
+          "show_labels": true,
+          "table_columns": [],
+          "table_rows": [],
+          "stale_reason": ""
+        },
+        {
+          "id": "widget_mn74xu39",
+          "model": "sql_analysis",
+          "model_name": "SQL分析",
+          "title": "TOP20事件上报监控",
+          "size": "medium",
+          "show_labels": true,
+          "chart_type": "bar",
+          "x_labels": [
+            "task_award_draw",
+            "register_success",
+            "game_click",
+            "deposit",
+            "source_event",
+            "invite_success",
+            "band_phone"
+          ],
+          "series": [
+            {
+              "key": "event_count",
+              "label": "event_count",
+              "color": "#db5c34",
+              "values": [
+                263,
+                69,
+                33,
+                28,
+                3,
+                2,
+                1
+              ]
+            }
+          ],
+          "card_metric": null,
+          "edit_payload": {
+            "model": "sql_analysis",
+            "sql": "SELECT event, COUNT(*) AS event_count\nFROM events\nGROUP BY event\nORDER BY event_count DESC\nLIMIT 20",
+            "chart_type": "bar",
+            "x_column": "event",
+            "y_column": "event_count",
+            "show_labels": true
+          },
+          "tags": [
+            "柱状图",
+            "X轴: event",
+            "Y轴: event_count"
+          ],
+          "saved_at": "2026-03-26T07:12:44.181Z",
+          "table_columns": [],
+          "table_rows": []
+        }
+      ],
+      "created_at": "2026-03-12T03:44:53.828Z",
+      "user_filter_group": {
+        "logic": "and",
+        "conditions": [
+          {
+            "id": "filter_mov8vkj73hzc",
+            "source": "user",
+            "field": "",
+            "operator": "=",
+            "value": ""
+          }
+        ]
+      },
+      "visibility": {
+        "mode": "specific",
+        "usernames": [
+          "test4"
+        ]
+      }
+    },
+    {
+      "id": "board_mncldfmqs5bb",
+      "name": "实时数据",
+      "widgets": [],
+      "created_at": "2026-03-30T02:51:36.674Z",
+      "user_filter_group": {
+        "logic": "and",
+        "conditions": []
+      },
+      "visibility": {
+        "mode": "all",
+        "usernames": []
+      }
+    },
+    {
+      "id": "board_mov4b356t6cy",
+      "name": "专属看板",
+      "widgets": [
+        {
+          "id": "widget_mov4rhye",
+          "model": "event_analysis",
+          "model_name": "事件分析",
+          "title": "过去14日新增",
+          "size": "medium",
+          "show_labels": true,
+          "chart_type": "line",
+          "x_labels": [
+            "2026-04-23",
+            "2026-04-24",
+            "2026-04-27",
+            "2026-04-28"
+          ],
+          "series": [
+            {
+              "key": "A",
+              "label": "A: invite_success / user_id / count",
+              "color": "#db5c34",
+              "values": [
+                1,
+                1,
+                2,
+                1
+              ]
+            }
+          ],
+          "card_metric": null,
+          "edit_payload": {
+            "model": "event_analysis",
+            "time_preset": "last14",
+            "start_time": "2026-04-23T00:00",
+            "end_time": "2026-05-06T23:59",
+            "formula": "",
+            "formula_format": "decimal",
+            "display_mode": "formula_first",
+            "chart_type": "line",
+            "group_by": "event_date",
+            "show_labels": true,
+            "user_filter_group": {
+              "logic": "and",
+              "conditions": []
+            },
+            "query_rows": [
+              {
+                "id": "row_1778136806345_0",
+                "alias": "A",
+                "event": "invite_success",
+                "aggColumn": "user_id",
+                "aggMethod": "count",
+                "filterLogic": "and",
+                "filter_group": {
+                  "logic": "and",
+                  "conditions": []
+                }
+              }
+            ]
+          },
+          "tags": [
+            "折线图",
+            "分组: 日期",
+            "原始序列"
+          ],
+          "saved_at": "2026-05-07T08:49:02.712Z",
+          "table_columns": [],
+          "table_rows": []
+        }
+      ],
+      "created_at": "2026-05-07T06:41:13.386Z",
+      "user_filter_group": {
+        "logic": "and",
+        "conditions": []
+      },
+      "visibility": {
+        "mode": "specific",
+        "usernames": [
+          "test4"
+        ]
+      }
+    }
+  ],
+  "activeBoardId": "board_mmmxcmkk",
+  "refresh_interval_minutes": 60
+}

@@ -1,0 +1,908 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>事件管理</title>
+  <style>
+    :root {
+      --bg: #f4efe8;
+      --sidebar: rgba(255, 251, 245, 0.92);
+      --panel: rgba(255, 252, 246, 0.94);
+      --line: #d8cebf;
+      --ink: #1f2430;
+      --muted: #6b7280;
+      --accent: #cf5f35;
+      --accent-2: #1f5d78;
+      --shadow: 0 20px 42px rgba(48, 42, 31, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(31, 93, 120, 0.10), transparent 30%),
+        radial-gradient(circle at top right, rgba(207, 95, 53, 0.12), transparent 28%),
+        linear-gradient(180deg, #f8f3ea 0%, #efe7da 100%);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid rgba(111, 100, 82, 0.12);
+      padding: 22px 0;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .sidebar-title {
+      padding: 0 22px;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .menu-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .menu-label {
+      padding: 0 22px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .menu-item {
+      height: 42px;
+      margin: 0 10px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      text-align: left;
+      padding: 0 14px;
+      font-size: 14px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .menu-item.active {
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: 0 10px 18px rgba(48, 42, 31, 0.08);
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .hero,
+    .toolbar,
+    .table-panel {
+      background: var(--panel);
+      border: 1px solid rgba(111, 100, 82, 0.12);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 26px 28px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--accent-2);
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    h1, h2 { margin: 0; }
+    h1 {
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .subtitle,
+    .status,
+    .meta-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filters,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input,
+    .select,
+    .button {
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0 14px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .input {
+      min-width: 220px;
+    }
+
+    .select {
+      min-width: 180px;
+    }
+
+    .select.compact {
+      min-width: 160px;
+    }
+
+    .button {
+      cursor: pointer;
+      background: linear-gradient(180deg, rgba(255,255,255,0.76), rgba(255,255,255,0.50));
+      box-shadow: 0 10px 18px rgba(48, 42, 31, 0.08);
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-head {
+      padding: 18px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      min-height: 480px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(111, 100, 82, 0.12);
+      font-size: 14px;
+      text-align: left;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #374151;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .link-cell {
+      color: #375dfb;
+    }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(31, 93, 120, 0.10);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .empty {
+      min-height: 480px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer {
+      padding: 12px 20px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1080px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid rgba(111, 100, 82, 0.12);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="sidebar-title">数据管理</div>
+      <section class="menu-group">
+        <div class="menu-label">元数据</div>
+        <button class="menu-item active" type="button" data-view="events">事件</button>
+        <button class="menu-item" type="button" data-view="attributes">事件属性</button>
+        <button class="menu-item" type="button" data-view="user_attributes">用户属性</button>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="hero">
+        <p class="eyebrow">Event Catalog</p>
+        <div class="hero-head">
+          <h1 id="pageTitle">事件</h1>
+          <a class="back-home" href="/">返回主页</a>
+        </div>
+        <p class="subtitle">事件列表和事件属性会先保存到本地目录文件，分析模型直接读取这份本地缓存。查询时再把用户选择的参数传给对应接口。</p>
+      </section>
+
+      <section class="toolbar">
+        <div class="filters">
+          <input id="keywordInput" class="input" type="text" placeholder="搜索事件名或属性字段">
+          <select id="eventSelect" class="select">
+            <option value="">全部事件</option>
+          </select>
+          <select id="typeSelect" class="select">
+            <option value="">全部类型</option>
+          </select>
+          <select id="refreshIntervalSelect" class="select compact">
+            <option value="15">15 分钟更新</option>
+            <option value="30">30 分钟更新</option>
+            <option value="60">60 分钟更新</option>
+            <option value="360">6 小时更新</option>
+            <option value="1440">24 小时更新</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button id="saveIntervalButton" class="button" type="button">保存更新周期</button>
+          <button id="refreshButton" class="button" type="button">刷新列表</button>
+        </div>
+      </section>
+
+      <p id="status" class="status">正在加载事件管理数据...</p>
+
+      <section class="table-panel">
+        <div class="table-head">
+          <h2 id="tableTitle">事件列表</h2>
+          <span id="tableMeta" class="meta-text">0 rows</span>
+        </div>
+        <div id="tableWrap" class="table-wrap">
+          <div class="empty">暂无数据</div>
+        </div>
+        <div class="footer">
+          <span id="footerText">0 条</span>
+          <span id="catalogMeta">未刷新</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+    <script>
+    const state = {
+      activeView: "events",
+      eventSchemaRows: [],
+      userSchemaRows: [],
+      eventOptions: [],
+      filteredRows: [],
+      catalogMeta: null,
+      editing: null
+    };
+
+    const pageTitleEl = document.getElementById("pageTitle");
+    const tableTitleEl = document.getElementById("tableTitle");
+    const keywordInputEl = document.getElementById("keywordInput");
+    const eventSelectEl = document.getElementById("eventSelect");
+    const typeSelectEl = document.getElementById("typeSelect");
+    const refreshIntervalSelectEl = document.getElementById("refreshIntervalSelect");
+    const saveIntervalButtonEl = document.getElementById("saveIntervalButton");
+    const refreshButtonEl = document.getElementById("refreshButton");
+    const statusEl = document.getElementById("status");
+    const tableMetaEl = document.getElementById("tableMeta");
+    const footerTextEl = document.getElementById("footerText");
+    const catalogMetaEl = document.getElementById("catalogMeta");
+    const tableWrapEl = document.getElementById("tableWrap");
+
+    function isUserAttributeView() {
+      return state.activeView === "user_attributes";
+    }
+
+    function setStatus(message) {
+      statusEl.textContent = message;
+    }
+
+    function updateFilterVisibility() {
+      eventSelectEl.style.display = isUserAttributeView() ? "none" : "";
+    }
+
+    function formatFieldLabel(fieldName) {
+      if (fieldName === "user_id") {
+        return "用户ID / user_id";
+      }
+      return fieldName || "";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getEventOptionValue(option) {
+      return typeof option === "string" ? option : String(option?.event || "");
+    }
+
+    function getEventOptionDisplayName(option) {
+      const value = getEventOptionValue(option);
+      return typeof option === "string" ? option : String(option?.display_name || value);
+    }
+
+    function formatCatalogMeta() {
+      if (!state.catalogMeta || !state.catalogMeta.updated_at) {
+        catalogMetaEl.textContent = "未刷新";
+        return;
+      }
+      const updatedAt = String(state.catalogMeta.updated_at || "").replace("T", " ");
+      const interval = Number(state.catalogMeta.refresh_interval_minutes || 60);
+      catalogMetaEl.textContent = `上次更新时间 ${updatedAt} / 周期 ${interval} 分钟`;
+    }
+
+    async function loadCatalogMeta(forceRefresh = false) {
+      const params = new URLSearchParams();
+      if (forceRefresh) {
+        params.set("refresh", "1");
+      }
+      const response = await fetch(`/api/event-management-settings?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error("事件目录信息接口请求失败");
+      }
+      state.catalogMeta = await response.json();
+      refreshIntervalSelectEl.value = String(state.catalogMeta.refresh_interval_minutes || 60);
+      formatCatalogMeta();
+    }
+
+    async function saveRefreshInterval() {
+      const response = await fetch("/api/event-management-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          refresh_interval_minutes: Number(refreshIntervalSelectEl.value || 60)
+        })
+      });
+      if (!response.ok) {
+        throw new Error("保存更新周期失败");
+      }
+      state.catalogMeta = await response.json();
+      formatCatalogMeta();
+    }
+
+    async function updateDisplayName(payload) {
+      const response = await fetch("/api/event-management-display-name", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error("更新显示名失败");
+      }
+      return response.json();
+    }
+
+    async function loadEventOptions(forceRefresh = false) {
+      const params = new URLSearchParams();
+      if (forceRefresh) {
+        params.set("refresh", "1");
+      }
+      const response = await fetch(`/api/event-management-events?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error("事件列表接口请求失败");
+      }
+      state.eventOptions = await response.json();
+      const currentValue = eventSelectEl.value;
+      eventSelectEl.innerHTML = ['<option value="">全部事件</option>']
+        .concat(state.eventOptions.map((item) => {
+          const value = getEventOptionValue(item);
+          const displayName = getEventOptionDisplayName(item);
+          const label = displayName === value ? value : `${displayName} / ${value}`;
+          return `<option value="${value}">${label}</option>`;
+        }))
+        .join("");
+      if (currentValue && state.eventOptions.some((item) => getEventOptionValue(item) === currentValue)) {
+        eventSelectEl.value = currentValue;
+      }
+    }
+
+    async function loadSchemaRows(forceRefresh = false, source = "events") {
+      const params = new URLSearchParams();
+      if (source === "events" && eventSelectEl.value) {
+        params.set("event", eventSelectEl.value);
+      }
+      params.set("source", source);
+      if (forceRefresh) {
+        params.set("refresh", "1");
+      }
+      const response = await fetch(`/api/event-management-schema?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error("属性接口请求失败");
+      }
+      const rows = await response.json();
+      if (source === "users") {
+        state.userSchemaRows = rows;
+      } else {
+        state.eventSchemaRows = rows;
+      }
+    }
+
+    function buildEventSummaryRows() {
+      const fieldCountMap = new Map();
+      state.eventSchemaRows.forEach((row) => {
+        const eventName = String(row.event || "");
+        fieldCountMap.set(eventName, (fieldCountMap.get(eventName) || 0) + 1);
+      });
+
+      const sourceEvents = eventSelectEl.value
+        ? [{ event: eventSelectEl.value, display_name: state.eventSchemaRows.find((item) => item.event === eventSelectEl.value)?.event_display_name || eventSelectEl.value }]
+        : state.eventOptions;
+      return sourceEvents
+        .map((eventItem) => {
+          const eventName = getEventOptionValue(eventItem);
+          return {
+            event: eventName,
+            display_name: state.eventSchemaRows.find((item) => item.event === eventName)?.event_display_name || getEventOptionDisplayName(eventItem),
+            description: "-",
+            event_type: "自定义事件",
+            field_count: fieldCountMap.get(eventName) || 0
+          };
+        })
+        .sort((a, b) => a.event.localeCompare(b.event));
+    }
+
+    function buildAttributeRows() {
+      return state.eventSchemaRows
+        .map((row) => ({
+          event: row.event || "",
+          col_name: row.col_name || "",
+          display_name: row.display_name || formatFieldLabel(row.col_name || ""),
+          type: row.type || ""
+        }))
+        .sort((a, b) => {
+          const eventCompare = a.event.localeCompare(b.event);
+          if (eventCompare !== 0) return eventCompare;
+          return a.col_name.localeCompare(b.col_name);
+        });
+    }
+
+    function buildUserAttributeRows() {
+      return state.userSchemaRows
+        .map((row) => ({
+          col_name: row.col_name || "",
+          display_name: row.display_name || formatFieldLabel(row.col_name || ""),
+          type: row.type || ""
+        }))
+        .sort((a, b) => a.col_name.localeCompare(b.col_name));
+    }
+
+    function applyFilters(rows) {
+      const keyword = keywordInputEl.value.trim().toLowerCase();
+      const typeValue = typeSelectEl.value;
+      return rows.filter((row) => {
+        const keywordMatched = !keyword || Object.values(row).some((value) => String(value || "").toLowerCase().includes(keyword));
+        const typeMatched = !typeValue || String(row.type || row.event_type || "") === typeValue;
+        return keywordMatched && typeMatched;
+      });
+    }
+
+    function refreshTypeOptions() {
+      const sourceRows = state.activeView === "events"
+        ? buildEventSummaryRows()
+        : (isUserAttributeView() ? buildUserAttributeRows() : buildAttributeRows());
+      const typeValues = state.activeView === "events"
+        ? [...new Set(sourceRows.map((row) => row.event_type))]
+        : [...new Set(sourceRows.map((row) => row.type))];
+      const currentValue = typeSelectEl.value;
+      typeSelectEl.innerHTML = ['<option value="">全部类型</option>']
+        .concat(typeValues.map((value) => `<option value="${value}">${value}</option>`))
+        .join("");
+      if (currentValue && typeValues.includes(currentValue)) {
+        typeSelectEl.value = currentValue;
+      }
+    }
+
+    function renderMeta() {
+      tableMetaEl.textContent = `${state.filteredRows.length} rows`;
+      footerTextEl.textContent = `${state.filteredRows.length} 条`;
+      formatCatalogMeta();
+    }
+
+    function renderEventsTable(rows) {
+      if (!rows.length) {
+        tableWrapEl.innerHTML = '<div class="empty">当前条件下没有事件数据</div>';
+        return;
+      }
+
+      tableWrapEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>事件名</th>
+              <th>显示名</th>
+              <th>描述</th>
+              <th>类型</th>
+              <th>属性数</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((row) => `
+              <tr>
+                <td class="link-cell">${row.event}</td>
+                <td>
+                  ${state.editing && state.editing.targetType === "event" && state.editing.event === row.event ? `
+                    <input class="input" style="height:34px;min-width:180px;" data-inline-input="event" value="${escapeHtml(row.display_name)}">
+                  ` : escapeHtml(row.display_name)}
+                </td>
+                <td>${row.description}</td>
+                <td><span class="type-pill">${row.event_type}</span></td>
+                <td>${row.field_count}</td>
+                <td>
+                  ${state.editing && state.editing.targetType === "event" && state.editing.event === row.event ? `
+                    <button class="button" type="button" data-save-event="${row.event}">保存</button>
+                    <button class="button" type="button" data-cancel-edit="event">取消</button>
+                  ` : `
+                    <button class="button" type="button" data-edit-event="${row.event}">编辑显示名</button>
+                  `}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      tableWrapEl.querySelectorAll("[data-edit-event]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = {
+            targetType: "event",
+            event: button.dataset.editEvent
+          };
+          renderCurrentView();
+        });
+      });
+
+      tableWrapEl.querySelectorAll("[data-save-event]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const input = tableWrapEl.querySelector('[data-inline-input="event"]');
+          try {
+            await updateDisplayName({
+              target_type: "event",
+              event: button.dataset.saveEvent,
+              display_name: (input?.value || "").trim() || button.dataset.saveEvent
+            });
+            state.editing = null;
+            await refreshAll();
+            setStatus("事件显示名已更新");
+          } catch (error) {
+            setStatus(error.message || "更新显示名失败");
+          }
+        });
+      });
+
+      tableWrapEl.querySelectorAll('[data-cancel-edit="event"]').forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = null;
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderAttributesTable(rows) {
+      if (!rows.length) {
+        tableWrapEl.innerHTML = '<div class="empty">当前条件下没有事件属性数据</div>';
+        return;
+      }
+
+      tableWrapEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>事件名</th>
+              <th>属性字段</th>
+              <th>显示名</th>
+              <th>类型</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((row) => `
+              <tr>
+                <td class="link-cell">${row.event}</td>
+                <td>${row.col_name}</td>
+                <td>
+                  ${state.editing && state.editing.targetType === "field" && state.editing.event === row.event && state.editing.colName === row.col_name ? `
+                    <input class="input" style="height:34px;min-width:180px;" data-inline-input="field" value="${escapeHtml(row.display_name)}">
+                  ` : escapeHtml(row.display_name)}
+                </td>
+                <td><span class="type-pill">${row.type}</span></td>
+                <td>
+                  ${state.editing && state.editing.targetType === "field" && state.editing.event === row.event && state.editing.colName === row.col_name ? `
+                    <button class="button" type="button" data-save-field="${row.event}::${row.col_name}" data-event="${row.event}" data-col-name="${row.col_name}">保存</button>
+                    <button class="button" type="button" data-cancel-edit="field">取消</button>
+                  ` : `
+                    <button class="button" type="button" data-edit-field="${row.event}::${row.col_name}" data-event="${row.event}" data-col-name="${row.col_name}">编辑显示名</button>
+                  `}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      tableWrapEl.querySelectorAll("[data-edit-field]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = {
+            targetType: "field",
+            event: button.dataset.event,
+            colName: button.dataset.colName
+          };
+          renderCurrentView();
+        });
+      });
+
+      tableWrapEl.querySelectorAll("[data-save-field]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const input = tableWrapEl.querySelector('[data-inline-input="field"]');
+          try {
+            await updateDisplayName({
+              target_type: "field",
+              event: button.dataset.event,
+              col_name: button.dataset.colName,
+              display_name: (input?.value || "").trim() || button.dataset.colName
+            });
+            state.editing = null;
+            await refreshAll();
+            setStatus("属性显示名已更新");
+          } catch (error) {
+            setStatus(error.message || "更新显示名失败");
+          }
+        });
+      });
+
+      tableWrapEl.querySelectorAll('[data-cancel-edit="field"]').forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = null;
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderUserAttributesTable(rows) {
+      if (!rows.length) {
+        tableWrapEl.innerHTML = '<div class="empty">当前条件下没有用户属性数据</div>';
+        return;
+      }
+
+      tableWrapEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>属性字段</th>
+              <th>显示名</th>
+              <th>类型</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((row) => `
+              <tr>
+                <td class="link-cell">${row.col_name}</td>
+                <td>
+                  ${state.editing && state.editing.targetType === "user_field" && state.editing.colName === row.col_name ? `
+                    <input class="input" style="height:34px;min-width:180px;" data-inline-input="user-field" value="${escapeHtml(row.display_name)}">
+                  ` : escapeHtml(row.display_name)}
+                </td>
+                <td><span class="type-pill">${row.type}</span></td>
+                <td>
+                  ${state.editing && state.editing.targetType === "user_field" && state.editing.colName === row.col_name ? `
+                    <button class="button" type="button" data-save-user-field="${row.col_name}">保存</button>
+                    <button class="button" type="button" data-cancel-edit="user-field">取消</button>
+                  ` : `
+                    <button class="button" type="button" data-edit-user-field="${row.col_name}">编辑显示名</button>
+                  `}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      tableWrapEl.querySelectorAll("[data-edit-user-field]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = {
+            targetType: "user_field",
+            colName: button.dataset.editUserField
+          };
+          renderCurrentView();
+        });
+      });
+
+      tableWrapEl.querySelectorAll("[data-save-user-field]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const input = tableWrapEl.querySelector('[data-inline-input="user-field"]');
+          try {
+            await updateDisplayName({
+              target_type: "user_field",
+              col_name: button.dataset.saveUserField,
+              display_name: (input?.value || "").trim() || button.dataset.saveUserField
+            });
+            state.editing = null;
+            await refreshAll();
+            setStatus("用户属性显示名已更新");
+          } catch (error) {
+            setStatus(error.message || "更新显示名失败");
+          }
+        });
+      });
+
+      tableWrapEl.querySelectorAll('[data-cancel-edit="user-field"]').forEach((button) => {
+        button.addEventListener("click", () => {
+          state.editing = null;
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderCurrentView() {
+      refreshTypeOptions();
+      const sourceRows = state.activeView === "events"
+        ? buildEventSummaryRows()
+        : (isUserAttributeView() ? buildUserAttributeRows() : buildAttributeRows());
+      state.filteredRows = applyFilters(sourceRows);
+
+      pageTitleEl.textContent = state.activeView === "events" ? "事件" : (isUserAttributeView() ? "用户属性" : "事件属性");
+      tableTitleEl.textContent = state.activeView === "events" ? "事件列表" : (isUserAttributeView() ? "用户属性列表" : "事件属性列表");
+
+      renderMeta();
+      if (state.activeView === "events") {
+        renderEventsTable(state.filteredRows);
+      } else if (isUserAttributeView()) {
+        renderUserAttributesTable(state.filteredRows);
+      } else {
+        renderAttributesTable(state.filteredRows);
+      }
+    }
+
+    function switchView(nextView) {
+      state.activeView = nextView;
+      state.editing = null;
+      typeSelectEl.value = "";
+      updateFilterVisibility();
+      document.querySelectorAll("[data-view]").forEach((item) => {
+        item.classList.toggle("active", item.dataset.view === nextView);
+      });
+      renderCurrentView();
+    }
+
+    async function refreshAll(forceRefresh = false) {
+      setStatus(forceRefresh ? "正在从数据库刷新事件目录..." : "正在加载事件管理数据...");
+      await loadCatalogMeta(forceRefresh);
+      await loadEventOptions(forceRefresh);
+      await loadSchemaRows(forceRefresh, "events");
+      await loadSchemaRows(forceRefresh, "users");
+      renderCurrentView();
+      setStatus(forceRefresh ? "事件目录已更新" : "加载完成");
+    }
+
+    document.querySelectorAll("[data-view]").forEach((item) => {
+      item.addEventListener("click", () => {
+        switchView(item.dataset.view);
+      });
+    });
+
+    keywordInputEl.addEventListener("input", renderCurrentView);
+    typeSelectEl.addEventListener("change", renderCurrentView);
+
+    eventSelectEl.addEventListener("change", async () => {
+      try {
+        await loadSchemaRows(false, "events");
+        renderCurrentView();
+      } catch (error) {
+        setStatus(error.message || "切换事件失败");
+      }
+    });
+
+    saveIntervalButtonEl.addEventListener("click", async () => {
+      try {
+        await saveRefreshInterval();
+        setStatus("更新周期已保存");
+      } catch (error) {
+        setStatus(error.message || "保存更新周期失败");
+      }
+    });
+
+    refreshButtonEl.addEventListener("click", async () => {
+      try {
+        await refreshAll(true);
+      } catch (error) {
+        setStatus(error.message || "刷新失败");
+      }
+    });
+
+    window.addEventListener("load", async () => {
+      try {
+        updateFilterVisibility();
+        await refreshAll();
+      } catch (error) {
+        setStatus(error.message || "初始化失败");
+      }
+    });
+  </script>
+</body>
+</html>
+

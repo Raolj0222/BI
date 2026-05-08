@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据后台 UI 灵感参考</title>
+  <style>
+    :root {
+      --bg: #edf2f7;
+      --ink: #122033;
+      --muted: #5f6f84;
+      --line: rgba(134, 153, 177, 0.22);
+      --panel: rgba(255, 255, 255, 0.86);
+      --shadow: 0 20px 50px rgba(24, 39, 75, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Segoe UI Variable Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(147, 197, 253, 0.18), transparent 22%),
+        radial-gradient(circle at top right, rgba(148, 163, 184, 0.18), transparent 26%),
+        linear-gradient(180deg, #f8fbff 0%, #eef3fb 100%);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero,
+    .style-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(34px, 4vw, 56px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      max-width: 860px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-item {
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      display: grid;
+      gap: 6px;
+    }
+
+    .summary-item strong {
+      font-size: 13px;
+    }
+
+    .summary-item span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .styles {
+      display: grid;
+      gap: 20px;
+    }
+
+    .style-card {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .style-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .style-meta {
+      display: grid;
+      gap: 8px;
+    }
+
+    .style-meta p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      max-width: 920px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .tag.good {
+      background: rgba(14, 116, 144, 0.08);
+      color: #155e75;
+      border-color: rgba(14, 116, 144, 0.14);
+    }
+
+    .tag.warn {
+      background: rgba(180, 83, 9, 0.08);
+      color: #9a3412;
+      border-color: rgba(180, 83, 9, 0.14);
+    }
+
+    .preview {
+      min-height: 540px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      position: relative;
+    }
+
+    .frame {
+      min-height: 540px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      padding: 20px 14px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 14px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 16px;
+    }
+
+    .brand strong {
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span,
+    .nav-item small,
+    .mini-card span,
+    .table td,
+    .table th,
+    .note {
+      color: inherit;
+      opacity: 0.72;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: grid;
+      gap: 2px;
+      border: 1px solid transparent;
+    }
+
+    .content {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .action {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hero-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
+      gap: 16px;
+    }
+
+    .panel {
+      border-radius: 20px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel h3 {
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      padding: 16px;
+      border-radius: 18px;
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mini-card strong {
+      font-size: 26px;
+      letter-spacing: -0.04em;
+    }
+
+    .layout-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 16px;
+    }
+
+    .chart {
+      height: 240px;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bars,
+    .rings {
+      position: absolute;
+      inset: 0;
+    }
+
+    .bars {
+      display: flex;
+      align-items: end;
+      justify-content: space-evenly;
+      gap: 10px;
+      padding: 26px 22px 18px;
+    }
+
+    .bar {
+      width: 12%;
+      border-radius: 14px 14px 6px 6px;
+      position: relative;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table th,
+    .table td {
+      padding: 12px 0;
+      text-align: left;
+      border-bottom: 1px solid currentColor;
+      border-bottom-color: rgba(127, 140, 158, 0.18);
+    }
+
+    .rings {
+      display: grid;
+      place-items: center;
+    }
+
+    .ring {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 26px;
+      border-radius: 50%;
+      background: inherit;
+      filter: brightness(1.08);
+    }
+
+    .caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mobbin {
+      background:
+        radial-gradient(circle at top left, rgba(165, 180, 252, 0.16), transparent 22%),
+        linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+    }
+
+    .mobbin .sidebar {
+      background: rgba(16, 33, 74, 0.96);
+      color: #edf4ff;
+    }
+
+    .mobbin .brand,
+    .mobbin .nav-item.active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobbin .nav-item {
+      color: rgba(237, 244, 255, 0.92);
+    }
+
+    .mobbin .content {
+      background: transparent;
+      color: #0f1f3a;
+    }
+
+    .mobbin .chip,
+    .mobbin .action,
+    .mobbin .panel,
+    .mobbin .mini-card {
+      border: 1px solid rgba(140, 160, 185, 0.18);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 18px 36px rgba(22, 35, 63, 0.08);
+    }
+
+    .mobbin .action.primary {
+      background: linear-gradient(180deg, #172d59 0%, #0d1d3d 100%);
+      color: #ffffff;
+    }
+
+    .mobbin .chart {
+      background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+      border: 1px solid rgba(140, 160, 185, 0.16);
+    }
+
+    .mobbin .bar {
+      background: linear-gradient(180deg, #7399ff 0%, #2f5fd7 100%);
+    }
+
+    .mobbin .ring {
+      background: conic-gradient(#214db7 0 62%, #8fb1ff 62% 82%, rgba(143, 177, 255, 0.18) 82% 100%);
+    }
+
+    .behance {
+      background:
+        radial-gradient(circle at top right, rgba(34, 211, 238, 0.18), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.12), transparent 24%),
+        linear-gradient(180deg, #08111f 0%, #0b1730 100%);
+      color: #e8f1ff;
+    }
+
+    .behance .sidebar {
+      background: rgba(7, 14, 28, 0.8);
+      color: #e6f0ff;
+      border-right: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .behance .brand,
+    .behance .nav-item.active,
+    .behance .chip,
+    .behance .action,
+    .behance .panel,
+    .behance .mini-card {
+      background: rgba(11, 23, 48, 0.78);
+      border: 1px solid rgba(98, 126, 180, 0.24);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .behance .action.primary {
+      background: linear-gradient(90deg, #2dd4bf 0%, #3b82f6 100%);
+      color: #08111f;
+    }
+
+    .behance .chart {
+      background: linear-gradient(180deg, rgba(7, 17, 36, 0.8) 0%, rgba(11, 23, 48, 0.92) 100%);
+      border: 1px solid rgba(98, 126, 180, 0.18);
+    }
+
+    .behance .bar {
+      background: linear-gradient(180deg, #2dd4bf 0%, #2563eb 100%);
+      box-shadow: 0 0 24px rgba(45, 212, 191, 0.28);
+    }
+
+    .behance .ring {
+      background: conic-gradient(#2dd4bf 0 58%, #3b82f6 58% 84%, rgba(59, 130, 246, 0.18) 84% 100%);
+    }
+
+    .dribbble {
+      background:
+        radial-gradient(circle at top left, rgba(253, 186, 116, 0.16), transparent 20%),
+        radial-gradient(circle at top right, rgba(244, 114, 182, 0.14), transparent 20%),
+        linear-gradient(180deg, #fff9f5 0%, #fdf2f8 100%);
+      color: #2d133f;
+    }
+
+    .dribbble .sidebar {
+      background: rgba(255, 255, 255, 0.75);
+      color: #6a2354;
+      border-right: 1px solid rgba(236, 72, 153, 0.12);
+    }
+
+    .dribbble .brand,
+    .dribbble .nav-item.active,
+    .dribbble .chip,
+    .dribbble .action,
+    .dribbble .panel,
+    .dribbble .mini-card {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(236, 72, 153, 0.12);
+      box-shadow: 0 22px 44px rgba(190, 24, 93, 0.08);
+    }
+
+    .dribbble .action.primary {
+      background: linear-gradient(90deg, #fb7185 0%, #f472b6 100%);
+      color: #ffffff;
+    }
+
+    .dribbble .chart {
+      background: linear-gradient(180deg, #ffffff 0%, #fff7fb 100%);
+      border: 1px solid rgba(236, 72, 153, 0.1);
+    }
+
+    .dribbble .bar {
+      background: linear-gradient(180deg, #fdba74 0%, #f472b6 100%);
+    }
+
+    .dribbble .ring {
+      background: conic-gradient(#fb7185 0 52%, #f472b6 52% 80%, rgba(251, 113, 133, 0.16) 80% 100%);
+    }
+
+    .godly {
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.08), transparent 18%),
+        linear-gradient(180deg, #f6f5f1 0%, #ece8de 100%);
+      color: #1f2320;
+    }
+
+    .godly .sidebar {
+      background: rgba(30, 34, 31, 0.96);
+      color: #f3efe3;
+    }
+
+    .godly .brand,
+    .godly .nav-item.active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .godly .chip,
+    .godly .action,
+    .godly .panel,
+    .godly .mini-card {
+      background: rgba(255, 252, 245, 0.82);
+      border: 1px solid rgba(55, 65, 59, 0.12);
+      box-shadow: 0 18px 36px rgba(44, 49, 46, 0.08);
+    }
+
+    .godly .action.primary {
+      background: #1f2320;
+      color: #f6f2e8;
+    }
+
+    .godly .chart {
+      background: linear-gradient(180deg, #fffdf8 0%, #f5f1e7 100%);
+      border: 1px solid rgba(55, 65, 59, 0.08);
+    }
+
+    .godly .bar {
+      background: linear-gradient(180deg, #59675e 0%, #283028 100%);
+    }
+
+    .godly .ring {
+      background: conic-gradient(#283028 0 64%, #7a8b79 64% 84%, rgba(40, 48, 40, 0.14) 84% 100%);
+    }
+
+    @media (max-width: 1100px) {
+      .summary,
+      .metrics,
+      .hero-bar,
+      .layout-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .frame {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        grid-template-rows: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="eyebrow">UI Reference</span>
+      <div>
+        <h1>按你项目定制的数据后台风格参考</h1>
+      </div>
+      <p>
+        你现在的项目更接近“企业分析后台”，核心页面是统一分析、事件分析、漏斗分析、留存分析和 SQL 分析。
+        所以下面这 4 套不是简单照搬灵感网站，而是把它们的视觉语言翻译成你的业务场景，方便你直接判断哪条路最贴近预期。
+      </p>
+      <div class="summary">
+        <div class="summary-item">
+          <strong>当前项目气质</strong>
+          <span>浅色、专业、偏产品化，适合 SaaS 分析平台和运营后台。</span>
+        </div>
+        <div class="summary-item">
+          <strong>最稳妥方向</strong>
+          <span>Mobbin / SaaS 型，最容易和你现有页面融合。</span>
+        </div>
+        <div class="summary-item">
+          <strong>更强视觉方向</strong>
+          <span>Behance / 科技深色型，更适合汇报和重点看板。</span>
+        </div>
+        <div class="summary-item">
+          <strong>谨慎使用方向</strong>
+          <span>Dribbble 概念感强，适合局部强化，不建议整站照搬。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="styles">
+      <article class="style-card">
+        <div class="style-head">
+          <div class="style-meta">
+            <h2>方向 A: Mobbin / 成熟 SaaS 后台</h2>
+            <p>最适合你当前项目。整体偏轻盈、清晰、可信，导航、筛选、卡片和数据表都很均衡，改造成本最低。</p>
+          </div>
+          <div class="tags">
+            <span class="tag good">适合当前项目</span>
+            <span class="tag">浅色企业感</span>
+            <span class="tag">真实产品味道强</span>
+          </div>
+        </div>
+        <div class="preview mobbin">
+          <div class="frame">
+            <aside class="sidebar">
+              <div class="brand">
+                <strong>Insight Studio</strong>
+                <span>统一分析工作台</span>
+              </div>
+              <div class="nav">
+                <div class="nav-item active"><strong>统一分析</strong><small>项目概览与趋势</small></div>
+                <div class="nav-item"><strong>事件分析</strong><small>行为路径与转化</small></div>
+                <div class="nav-item"><strong>漏斗分析</strong><small>关键步骤流失</small></div>
+                <div class="nav-item"><strong>留存分析</strong><small>用户回访趋势</small></div>
+                <div class="nav-item"><strong>SQL 分析</strong><small>高级自定义查询</small></div>
+              </div>
+              <div class="note">更像真实 SaaS 产品，不会喧宾夺主。</div>
+            </aside>
+            <section class="content">
+              <div class="topbar">
+                <div>
+                  <h3>北极星指标总览</h3>
+                  <div class="caption"><span>最近 30 天</span><span>项目: 默认项目</span></div>
+                </div>
+                <div class="filters">
+                  <div class="chip">全端</div>
+                  <div class="chip">自然流量</div>
+                  <div class="action primary">导出报表</div>
+                </div>
+              </div>
+              <div class="metrics">
+                <div class="mini-card"><span>活跃用户</span><strong>126,820</strong><span>周环比 +8.4%</span></div>
+                <div class="mini-card"><span>付费转化率</span><strong>12.6%</strong><span>目标达成 93%</span></div>
+                <div class="mini-card"><span>次日留存</span><strong>38.2%</strong><span>稳定增长</span></div>
+                <div class="mini-card"><span>事件量</span><strong>2.8M</strong><span>峰值来自活动页</span></div>
+              </div>
+              <div class="hero-bar">
+                <div class="panel">
+                  <h3>核心趋势</h3>
+                  <div class="chart">
+                    <div class="bars">
+                      <div class="bar" style="height: 48%;"></div>
+                      <div class="bar" style="height: 62%;"></div>
+                      <div class="bar" style="height: 56%;"></div>
+                      <div class="bar" style="height: 72%;"></div>
+                      <div class="bar" style="height: 68%;"></div>
+                      <div class="bar" style="height: 84%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <h3>漏斗完成率</h3>
+                  <div class="chart">
+                    <div class="rings">
+                      <div class="ring"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="layout-2">
+                <div class="panel">
+                  <h3>重点事件表现</h3>
+                  <table class="table">
+                    <thead>
+                      <tr><th>事件</th><th>人数</th><th>转化率</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>访问商品详情</td><td>82,141</td><td>42.6%</td></tr>
+                      <tr><td>加入购物车</td><td>34,910</td><td>19.2%</td></tr>
+                      <tr><td>发起支付</td><td>18,202</td><td>11.4%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="panel">
+                  <h3>设计判断</h3>
+                  <div class="caption"><span>和你现有页面最接近</span><span>建议优先考虑</span></div>
+                  <p class="note">如果你想做“更高级但不冒险”的升级，这个方向最合适。它能保留你现在的专业感，同时把卡片层次、图表容器和筛选区域做得更精致。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <article class="style-card">
+        <div class="style-head">
+          <div class="style-meta">
+            <h2>方向 B: Behance / 科技感深色分析台</h2>
+            <p>更强调氛围和冲击力，适合老板汇报、运营驾驶舱、战略看板首页。如果整个系统都做成这样，开发和可用性成本会高一些。</p>
+          </div>
+          <div class="tags">
+            <span class="tag good">适合首页和重点看板</span>
+            <span class="tag">深色科技感</span>
+            <span class="tag warn">整站成本较高</span>
+          </div>
+        </div>
+        <div class="preview behance">
+          <div class="frame">
+            <aside class="sidebar">
+              <div class="brand">
+                <strong>Signal Deck</strong>
+                <span>增长监控中心</span>
+              </div>
+              <div class="nav">
+                <div class="nav-item active"><strong>经营驾驶舱</strong><small>实时增长指标</small></div>
+                <div class="nav-item"><strong>用户行为</strong><small>行为结构监测</small></div>
+                <div class="nav-item"><strong>活动归因</strong><small>渠道对比分析</small></div>
+                <div class="nav-item"><strong>转化漏斗</strong><small>节点流失预警</small></div>
+              </div>
+              <div class="note">更像展示型作品集和高层大盘。</div>
+            </aside>
+            <section class="content">
+              <div class="topbar">
+                <div>
+                  <h3>经营概览中枢</h3>
+                  <div class="caption"><span>实时刷新</span><span>异常提醒 3 条</span></div>
+                </div>
+                <div class="filters">
+                  <div class="chip">全部产品线</div>
+                  <div class="chip">近 7 天</div>
+                  <div class="action primary">查看告警</div>
+                </div>
+              </div>
+              <div class="metrics">
+                <div class="mini-card"><span>GMV</span><strong>8.4M</strong><span>同比 +14.2%</span></div>
+                <div class="mini-card"><span>订单数</span><strong>92,410</strong><span>波动可控</span></div>
+                <div class="mini-card"><span>支付成功率</span><strong>81.4%</strong><span>低于目标 1.8%</span></div>
+                <div class="mini-card"><span>告警事件</span><strong>03</strong><span>待处理 2 条</span></div>
+              </div>
+              <div class="hero-bar">
+                <div class="panel">
+                  <h3>增长脉冲</h3>
+                  <div class="chart">
+                    <div class="bars">
+                      <div class="bar" style="height: 36%;"></div>
+                      <div class="bar" style="height: 74%;"></div>
+                      <div class="bar" style="height: 48%;"></div>
+                      <div class="bar" style="height: 82%;"></div>
+                      <div class="bar" style="height: 66%;"></div>
+                      <div class="bar" style="height: 92%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <h3>核心转化</h3>
+                  <div class="chart">
+                    <div class="rings">
+                      <div class="ring"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="layout-2">
+                <div class="panel">
+                  <h3>异常波动清单</h3>
+                  <table class="table">
+                    <thead>
+                      <tr><th>模块</th><th>状态</th><th>影响</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>注册转化</td><td>下降</td><td>-6.2%</td></tr>
+                      <tr><td>支付成功</td><td>波动</td><td>-2.4%</td></tr>
+                      <tr><td>活动回访</td><td>上升</td><td>+9.1%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="panel">
+                  <h3>设计判断</h3>
+                  <p class="note">如果你希望“第一眼就更有科技平台感”，可以把这个方向只用在首页、总览页、老板驾驶舱，不建议所有配置页、表单页和 SQL 页面都做成深色。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <article class="style-card">
+        <div class="style-head">
+          <div class="style-meta">
+            <h2>方向 C: Dribbble / 高概念卡片风</h2>
+            <p>视觉讨喜、卡片感强、容易出“第一眼好看”的效果，但往往会牺牲后台场景里的稳定感和长时间使用体验。</p>
+          </div>
+          <div class="tags">
+            <span class="tag">适合局部强化</span>
+            <span class="tag">视觉感强</span>
+            <span class="tag warn">不建议整站照搬</span>
+          </div>
+        </div>
+        <div class="preview dribbble">
+          <div class="frame">
+            <aside class="sidebar">
+              <div class="brand">
+                <strong>Bloom Metrics</strong>
+                <span>品牌增长分析</span>
+              </div>
+              <div class="nav">
+                <div class="nav-item active"><strong>概览</strong><small>品牌热度与表现</small></div>
+                <div class="nav-item"><strong>用户</strong><small>分群与偏好</small></div>
+                <div class="nav-item"><strong>转化</strong><small>漏斗优化</small></div>
+                <div class="nav-item"><strong>留存</strong><small>复访趋势</small></div>
+              </div>
+              <div class="note">适合提炼成局部卡片视觉语言。</div>
+            </aside>
+            <section class="content">
+              <div class="topbar">
+                <div>
+                  <h3>增长表现面板</h3>
+                  <div class="caption"><span>视觉活泼</span><span>更像营销后台</span></div>
+                </div>
+                <div class="filters">
+                  <div class="chip">品牌活动</div>
+                  <div class="chip">近 14 天</div>
+                  <div class="action primary">生成报告</div>
+                </div>
+              </div>
+              <div class="metrics">
+                <div class="mini-card"><span>曝光</span><strong>1.2M</strong><span>热点内容驱动</span></div>
+                <div class="mini-card"><span>互动率</span><strong>24.8%</strong><span>高于均值</span></div>
+                <div class="mini-card"><span>点击率</span><strong>11.4%</strong><span>来自推荐位</span></div>
+                <div class="mini-card"><span>转化人数</span><strong>9,281</strong><span>节日活动上升</span></div>
+              </div>
+              <div class="hero-bar">
+                <div class="panel">
+                  <h3>热度趋势</h3>
+                  <div class="chart">
+                    <div class="bars">
+                      <div class="bar" style="height: 44%;"></div>
+                      <div class="bar" style="height: 58%;"></div>
+                      <div class="bar" style="height: 76%;"></div>
+                      <div class="bar" style="height: 52%;"></div>
+                      <div class="bar" style="height: 88%;"></div>
+                      <div class="bar" style="height: 70%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <h3>阶段转化</h3>
+                  <div class="chart">
+                    <div class="rings">
+                      <div class="ring"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="layout-2">
+                <div class="panel">
+                  <h3>活动拆解</h3>
+                  <table class="table">
+                    <thead>
+                      <tr><th>活动</th><th>点击</th><th>转化</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>春季促销</td><td>142,210</td><td>13.9%</td></tr>
+                      <tr><td>新品联动</td><td>89,203</td><td>10.4%</td></tr>
+                      <tr><td>会员唤醒</td><td>57,102</td><td>15.7%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="panel">
+                  <h3>设计判断</h3>
+                  <p class="note">可以借它的圆角、柔和色块、卡片堆叠方式，但你的项目如果大量是表格、筛选和配置项，整体还是要回到更理性的产品界面。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <article class="style-card">
+        <div class="style-head">
+          <div class="style-meta">
+            <h2>方向 D: Godly / 高级品牌化后台</h2>
+            <p>更安静、更克制，适合追求“高级产品气质”的数据后台。比普通 SaaS 更有设计感，但比概念稿更容易落地。</p>
+          </div>
+          <div class="tags">
+            <span class="tag good">适合中高端产品感</span>
+            <span class="tag">克制高级</span>
+            <span class="tag">适合品牌化升级</span>
+          </div>
+        </div>
+        <div class="preview godly">
+          <div class="frame">
+            <aside class="sidebar">
+              <div class="brand">
+                <strong>Atlas Console</strong>
+                <span>增长与经营分析</span>
+              </div>
+              <div class="nav">
+                <div class="nav-item active"><strong>经营概览</strong><small>简洁但有分量</small></div>
+                <div class="nav-item"><strong>用户分析</strong><small>高价值人群追踪</small></div>
+                <div class="nav-item"><strong>事件中心</strong><small>关键动作洞察</small></div>
+                <div class="nav-item"><strong>策略实验</strong><small>版本与效果评估</small></div>
+              </div>
+              <div class="note">适合把你项目做得更“产品化”。</div>
+            </aside>
+            <section class="content">
+              <div class="topbar">
+                <div>
+                  <h3>经营分析总览</h3>
+                  <div class="caption"><span>克制留白</span><span>更像成熟商业软件</span></div>
+                </div>
+                <div class="filters">
+                  <div class="chip">默认项目</div>
+                  <div class="chip">本季度</div>
+                  <div class="action primary">查看明细</div>
+                </div>
+              </div>
+              <div class="metrics">
+                <div class="mini-card"><span>净新增用户</span><strong>23,482</strong><span>来源健康</span></div>
+                <div class="mini-card"><span>次月留存</span><strong>21.8%</strong><span>关注首购群体</span></div>
+                <div class="mini-card"><span>活跃项目</span><strong>14</strong><span>8 个重点追踪</span></div>
+                <div class="mini-card"><span>策略实验</span><strong>09</strong><span>3 个正在运行</span></div>
+              </div>
+              <div class="hero-bar">
+                <div class="panel">
+                  <h3>季度趋势</h3>
+                  <div class="chart">
+                    <div class="bars">
+                      <div class="bar" style="height: 52%;"></div>
+                      <div class="bar" style="height: 60%;"></div>
+                      <div class="bar" style="height: 58%;"></div>
+                      <div class="bar" style="height: 74%;"></div>
+                      <div class="bar" style="height: 70%;"></div>
+                      <div class="bar" style="height: 86%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <h3>策略覆盖率</h3>
+                  <div class="chart">
+                    <div class="rings">
+                      <div class="ring"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="layout-2">
+                <div class="panel">
+                  <h3>重点洞察</h3>
+                  <table class="table">
+                    <thead>
+                      <tr><th>维度</th><th>观察</th><th>结果</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>新客首单</td><td>首日券带动明显</td><td>+7.8%</td></tr>
+                      <tr><td>留存回访</td><td>推送时间段优化</td><td>+4.2%</td></tr>
+                      <tr><td>会员转化</td><td>权益页重构有效</td><td>+2.6%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="panel">
+                  <h3>设计判断</h3>
+                  <p class="note">如果你希望项目既不像传统旧后台，也不想太花，这个方向很值得。它尤其适合你的统一分析、项目管理和 SQL 工作台这种需要长时间使用的页面。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL分析</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --panel: rgba(255, 251, 245, 0.94);
+      --ink: #1e2430;
+      --muted: #677184;
+      --line: #d7cfc1;
+      --accent: #db5c34;
+      --accent-2: #165d7a;
+      --shadow: 0 20px 45px rgba(48, 42, 31, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: auto;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(22, 93, 122, 0.12), transparent 32%),
+        radial-gradient(circle at top right, rgba(219, 92, 52, 0.18), transparent 28%),
+        linear-gradient(180deg, #f7f2e8 0%, #efe8dc 100%);
+    }
+
+    .shell {
+      width: min(1480px, calc(100vw - 48px));
+      margin: 16px auto;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 12px;
+    }
+
+    .hero,
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(111, 100, 82, 0.12);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 0;
+      display: grid;
+      gap: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .hero-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      display: none;
+    }
+
+    h1, h2, h3 { margin: 0; }
+
+    h1 {
+      display: none;
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(111, 100, 82, 0.18);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      box-shadow: 0 10px 18px rgba(48, 42, 31, 0.08);
+    }
+
+    .panel { padding: 20px; }
+
+    .editor-panel {
+      min-width: 0;
+    }
+
+    .sql-layout {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+      align-items: stretch;
+      min-height: auto;
+    }
+
+    .sql-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .editor-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .editor-action-button {
+      min-width: 108px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      cursor: pointer;
+      color: #111827;
+    }
+
+    .toolbar-status {
+      justify-content: flex-start;
+      align-items: center;
+      min-height: 20px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .field label,
+    .status,
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field button,
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 240px;
+      padding: 14px 16px;
+      resize: vertical;
+      line-height: 1.65;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .field select,
+    .field input,
+    .field button {
+      height: 40px;
+      padding: 0 12px;
+    }
+
+    .button-primary,
+    .button-secondary {
+      cursor: pointer;
+      color: #111827;
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, #efbf9d 0%, #d98f63 100%);
+      border-color: rgba(217, 143, 99, 0.5);
+    }
+
+    .button-secondary {
+      background: linear-gradient(180deg, rgba(255,255,255,0.76), rgba(255,255,255,0.52));
+      box-shadow: 0 10px 18px rgba(48, 42, 31, 0.08);
+    }
+
+    .sql-help {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .table-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px;
+      border: 1px solid rgba(111, 100, 82, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .table-switch-button {
+      min-width: 82px;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .table-switch-button.active {
+      color: var(--ink);
+      border-color: rgba(22, 93, 122, 0.24);
+      background: rgba(242, 246, 253, 0.9);
+      box-shadow: 0 8px 16px rgba(48, 42, 31, 0.06);
+    }
+
+    .chart-config {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .schema-card,
+      .chart-card {
+      border: 1px solid rgba(111, 100, 82, 0.12);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.58);
+      overflow: hidden;
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    .card-head {
+      padding: 16px 18px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(111, 100, 82, 0.12);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 520px;
+    }
+
+    .schema-card,
+    .chart-card {
+      height: auto;
+    }
+
+    .schema-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: auto;
+      min-width: 0;
+      width: 100%;
+      max-width: none;
+    }
+
+    .schema-card .table-wrap {
+      max-height: 520px;
+      min-height: 0;
+    }
+
+    .data-panel table {
+      min-width: 100%;
+    }
+
+    .data-panel {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      min-height: 420px;
+    }
+
+    .data-switch {
+      display: flex;
+      gap: 8px;
+      padding: 10px 18px 12px;
+      background: rgba(255, 255, 255, 0.42);
+      border-bottom: 1px solid rgba(111, 100, 82, 0.12);
+    }
+
+    .switch-button {
+      min-width: 86px;
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid rgba(111, 100, 82, 0.16);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.58);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .switch-button.active {
+      color: var(--ink);
+      border-color: rgba(22, 93, 122, 0.28);
+      background: rgba(242, 246, 253, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 8px 18px rgba(48, 42, 31, 0.06);
+    }
+
+    .result-stack {
+      display: grid;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(111, 100, 82, 0.12);
+      font-size: 14px;
+      text-align: left;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(22, 93, 122, 0.12);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chart-wrap {
+      height: 320px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.52) 100%),
+        repeating-linear-gradient(to bottom, transparent 0, transparent 55px, rgba(188, 174, 150, 0.18) 56px);
+    }
+
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .metric-card {
+      height: 100%;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.62));
+    }
+
+    .metric-value {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .empty {
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 28px 70px rgba(12, 35, 81, 0.20);
+      display: grid;
+      gap: 16px;
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 1180px) {
+      .sql-layout {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        height: auto;
+        overflow: auto;
+      }
+
+      .shell {
+        margin-bottom: 24px;
+      }
+
+      .chart-config {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hero-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .chart-config {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">SQL Analysis</p>
+      <div class="hero-head">
+        <h1>SQL分析</h1>
+        <a class="back-home" href="/">返回主页</a>
+      </div>
+    </section>
+
+    <section id="editorPanel" class="panel editor-panel">
+      <div class="sql-panel">
+        <div class="card-head" style="padding:4px 4px 14px;border-bottom:none;">
+          <div>
+            <h2>SQL编辑器</h2>
+            <p id="sqlHelp" class="sql-help">仅支持对原始表 <code>events</code> / <code>users</code> 执行只读 <code>SELECT / WITH</code> 查询。切换表后会同步更新默认查询和下方样例数据。</p>
+          </div>
+        </div>
+        <div class="table-switch" aria-label="选择查询表">
+          <button id="eventsTableButton" class="table-switch-button active" type="button">events</button>
+          <button id="usersTableButton" class="table-switch-button" type="button">users</button>
+        </div>
+        <textarea id="sqlEditor" spellcheck="false">SELECT event, COUNT(*) AS event_count
+FROM events
+GROUP BY event
+ORDER BY event_count DESC
+LIMIT 20</textarea>
+        <div class="toolbar">
+          <div class="field" style="min-width:160px;">
+            <label>运行SQL</label>
+            <button id="runSqlButton" class="button-primary" type="button">运行</button>
+          </div>
+          <div class="field" style="min-width:160px;">
+            <label>刷新结构</label>
+            <button id="refreshSchemaButton" class="button-secondary" type="button">刷新表结构</button>
+          </div>
+          <p id="status" class="status">等待执行 SQL</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sql-layout">
+      <div id="schemaCard" class="schema-card data-panel">
+        <div class="card-head">
+          <h3>事件样例</h3>
+          <span id="schemaMeta" class="meta">events 示例数据</span>
+        </div>
+        <div id="schemaWrap" class="table-wrap">
+          <div class="empty">正在加载表结构</div>
+        </div>
+        <div class="data-switch">
+          <button id="showSampleButton" class="switch-button active" type="button">事件样例</button>
+          <button id="showResultButton" class="switch-button" type="button">查询结果</button>
+        </div>
+      </div>
+
+      <div class="result-stack">
+        <section id="chartSection" class="chart-card is-hidden">
+          <div class="card-head">
+            <h3>图表展示</h3>
+            <span id="chartMeta" class="meta">查询结果可视化</span>
+          </div>
+          <div style="padding:16px;">
+            <div class="chart-config">
+              <div class="field">
+                <label for="chartType">图表类型</label>
+                <select id="chartType">
+                  <option value="line">折线图</option>
+                  <option value="bar">柱状图</option>
+                  <option value="card">卡片图</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="xColumn">X轴字段</label>
+                <select id="xColumn"></select>
+              </div>
+              <div class="field">
+                <label for="yColumn">Y轴字段</label>
+                <select id="yColumn"></select>
+              </div>
+              <div class="field">
+                <label for="showLabels">数据标签</label>
+                <select id="showLabels">
+                  <option value="show">显示</option>
+                  <option value="hide">隐藏</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>保存到看板</label>
+                <button id="saveDashboardButton" class="button-secondary" type="button">保存到看板</button>
+              </div>
+            </div>
+          </div>
+          <div id="chartWrap" class="chart-wrap">
+            <div class="empty">请先执行 SQL 获取结果</div>
+          </div>
+          <div id="legendWrap" class="legend"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DASHBOARD_STORAGE_KEY = "analytics_dashboard_state_v1";
+    const DASHBOARD_STORAGE_BACKUP_KEY = "analytics_dashboard_state_backup_v1";
+    const DASHBOARD_EDIT_STORAGE_KEY = "analytics_dashboard_edit_payload_v1";
+    const DASHBOARD_TARGET_STORAGE_KEY = "analytics_dashboard_target_v1";
+    const SERIES_COLOR = "#db5c34";
+    const DEFAULT_SQL_BY_TABLE = {
+      events: `SELECT event, COUNT(*) AS event_count
+FROM events
+GROUP BY event
+ORDER BY event_count DESC
+LIMIT 20`,
+      users: `SELECT *
+FROM users
+LIMIT 50`
+    };
+    const TABLE_SAMPLE_LABEL = {
+      events: "事件样例",
+      users: "用户样例"
+    };
+    const TABLE_HELP_HTML = {
+      events: "当前选择 <code>events</code> 表，可查询事件发生记录；下方样例按事件类型各展示一条最新原始数据。",
+      users: "当前选择 <code>users</code> 表，可查询用户基础属性；下方样例展示用户表中的基础字段数据。"
+    };
+
+    const state = {
+      selectedTable: "events",
+      schemaRows: [],
+      resultRows: [],
+      columns: [],
+      activeDataView: "sample"
+    };
+
+    const sqlEditorEl = document.getElementById("sqlEditor");
+    const runSqlButtonEl = document.getElementById("runSqlButton");
+    const refreshSchemaButtonEl = document.getElementById("refreshSchemaButton");
+    const saveDashboardButtonEl = document.getElementById("saveDashboardButton");
+    let saveTableDashboardButtonEl = null;
+    const chartTypeEl = document.getElementById("chartType");
+    const xColumnEl = document.getElementById("xColumn");
+    const yColumnEl = document.getElementById("yColumn");
+    const showLabelsEl = document.getElementById("showLabels");
+    const statusEl = document.getElementById("status");
+    const schemaWrapEl = document.getElementById("schemaWrap");
+    const chartWrapEl = document.getElementById("chartWrap");
+    const legendWrapEl = document.getElementById("legendWrap");
+    const chartSectionEl = document.getElementById("chartSection");
+    const schemaMetaEl = document.getElementById("schemaMeta");
+    const chartMetaEl = document.getElementById("chartMeta");
+    const sqlHelpEl = document.getElementById("sqlHelp");
+    const eventsTableButtonEl = document.getElementById("eventsTableButton");
+    const usersTableButtonEl = document.getElementById("usersTableButton");
+    const showSampleButtonEl = document.getElementById("showSampleButton");
+    const showResultButtonEl = document.getElementById("showResultButton");
+    const schemaCardEl = document.getElementById("schemaCard");
+    const schemaHeadEl = schemaCardEl ? schemaCardEl.querySelector(".card-head") : null;
+    const schemaSwitchEl = schemaCardEl ? schemaCardEl.querySelector(".data-switch") : null;
+    const editorPanelEl = document.getElementById("editorPanel");
+    const editorHeadEl = editorPanelEl ? editorPanelEl.querySelector(".card-head") : null;
+    const editorToolbarEl = editorPanelEl ? editorPanelEl.querySelector(".toolbar") : null;
+    const heroEl = document.querySelector(".hero");
+    const heroBackHomeEl = heroEl ? heroEl.querySelector(".back-home") : null;
+
+    if (schemaCardEl && schemaHeadEl && schemaSwitchEl) {
+      schemaCardEl.insertBefore(schemaSwitchEl, document.getElementById("schemaWrap"));
+    }
+
+    if (editorHeadEl && editorToolbarEl && runSqlButtonEl && refreshSchemaButtonEl) {
+      runSqlButtonEl.classList.add("editor-action-button");
+      refreshSchemaButtonEl.classList.add("editor-action-button");
+      const editorActionsEl = document.createElement("div");
+      editorActionsEl.className = "editor-actions";
+      editorActionsEl.appendChild(runSqlButtonEl);
+      editorActionsEl.appendChild(refreshSchemaButtonEl);
+      if (heroBackHomeEl) {
+        heroBackHomeEl.textContent = "返回主页";
+        editorActionsEl.appendChild(heroBackHomeEl);
+      }
+      editorHeadEl.appendChild(editorActionsEl);
+      editorToolbarEl.remove();
+    }
+
+    if (saveDashboardButtonEl) {
+      const saveFieldEl = saveDashboardButtonEl.closest(".field");
+      if (saveFieldEl && saveFieldEl.parentNode) {
+        const tableFieldEl = document.createElement("div");
+        tableFieldEl.className = "field";
+        const tableLabelEl = document.createElement("label");
+        tableLabelEl.textContent = "保存结果表";
+        saveTableDashboardButtonEl = document.createElement("button");
+        saveTableDashboardButtonEl.type = "button";
+        saveTableDashboardButtonEl.className = "button-secondary";
+        saveTableDashboardButtonEl.textContent = "保存表格到看板";
+        tableFieldEl.appendChild(tableLabelEl);
+        tableFieldEl.appendChild(saveTableDashboardButtonEl);
+        saveFieldEl.parentNode.appendChild(tableFieldEl);
+      }
+    }
+
+    function setStatus(message) {
+      if (statusEl) {
+        statusEl.textContent = message;
+      }
+    }
+
+    function normalizeTableName(tableName) {
+      return tableName === "users" ? "users" : "events";
+    }
+
+    function inferTableFromSql(sql) {
+      return /\bfrom\s+users\b/i.test(String(sql || "")) ? "users" : "events";
+    }
+
+    function setSelectedTable(tableName, options = {}) {
+      const nextTable = normalizeTableName(tableName);
+      const shouldResetSql = options.resetSql === true;
+      const shouldClearResult = options.clearResult !== false;
+      state.selectedTable = nextTable;
+
+      if (eventsTableButtonEl) {
+        eventsTableButtonEl.classList.toggle("active", nextTable === "events");
+      }
+      if (usersTableButtonEl) {
+        usersTableButtonEl.classList.toggle("active", nextTable === "users");
+      }
+      if (sqlHelpEl) {
+        sqlHelpEl.innerHTML = TABLE_HELP_HTML[nextTable];
+      }
+      if (showSampleButtonEl) {
+        showSampleButtonEl.textContent = TABLE_SAMPLE_LABEL[nextTable];
+      }
+      if (schemaHeadEl) {
+        const titleEl = schemaHeadEl.querySelector("h3");
+        if (titleEl) {
+          titleEl.textContent = TABLE_SAMPLE_LABEL[nextTable];
+        }
+      }
+      if (shouldResetSql && sqlEditorEl) {
+        sqlEditorEl.value = DEFAULT_SQL_BY_TABLE[nextTable];
+      }
+      if (shouldClearResult) {
+        state.resultRows = [];
+        state.columns = [];
+        state.activeDataView = "sample";
+        refreshColumnOptions();
+        refreshChart();
+      }
+      renderDataPanel();
+    }
+
+    async function switchTable(tableName) {
+      const nextTable = normalizeTableName(tableName);
+      if (nextTable === state.selectedTable) {
+        return;
+      }
+      try {
+        setStatus(`正在切换到 ${nextTable} 表...`);
+        setSelectedTable(nextTable, { resetSql: true, clearResult: true });
+        await loadSchema(false);
+        setStatus(`已切换到 ${nextTable} 表`);
+      } catch (error) {
+        setStatus(error.message || "切换表失败");
+      }
+    }
+
+    async function loadDashboardState() {
+      const response = await fetch("/api/dashboard-state");
+      if (!response.ok) {
+        throw new Error("加载看板数据失败");
+      }
+      return response.json();
+    }
+
+    async function saveDashboardState(dashboardState) {
+      const response = await fetch("/api/dashboard-state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dashboardState)
+      });
+      if (!response.ok) {
+        throw new Error("保存看板数据失败");
+      }
+      return response.json();
+    }
+
+    function createDashboardBoard(name) {
+      return {
+        id: `board_${Date.now().toString(36)}`,
+        name,
+        widgets: [],
+        created_at: new Date().toISOString(),
+        visibility: { mode: "all", usernames: [] }
+      };
+    }
+
+    async function ensureDashboardState() {
+      const current = await loadDashboardState();
+      return current;
+    }
+
+    function getDashboardBoardByName(dashboardState, boardName) {
+      return (dashboardState.boards || []).find((board) => board.name === boardName);
+    }
+
+    function getDashboardTargetBoard() {
+      try {
+        const raw = sessionStorage.getItem(DASHBOARD_TARGET_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        console.warn("load dashboard target failed", error);
+        return null;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function openSaveDialog({ boards, selectedBoardId, defaultTitle, titleLabel = "图表名称" }) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "modal-overlay";
+        overlay.innerHTML = `
+          <form class="modal-card">
+            <h3>保存到看板</h3>
+            <div class="field">
+              <label for="saveBoardSelect">目标看板</label>
+              <select id="saveBoardSelect" required>
+                ${boards.map((board) => `<option value="${escapeHtml(board.id)}" ${board.id === selectedBoardId ? "selected" : ""}>${escapeHtml(board.name || "默认看板")}</option>`).join("")}
+                <option value="__new__">新建看板...</option>
+              </select>
+            </div>
+            <div class="field" id="newBoardField" style="display:none;">
+              <label for="newBoardNameInput">新看板名称</label>
+              <input id="newBoardNameInput" type="text" value="默认看板">
+            </div>
+            <div class="field">
+              <label for="widgetTitleInput">${escapeHtml(titleLabel)}</label>
+              <input id="widgetTitleInput" type="text" value="${escapeHtml(defaultTitle)}" required>
+            </div>
+            <div class="modal-actions">
+              <button class="button-secondary" type="button" data-role="cancel">取消</button>
+              <button class="button-primary" type="submit">保存</button>
+            </div>
+          </form>
+        `;
+        document.body.appendChild(overlay);
+        const form = overlay.querySelector("form");
+        const boardSelect = overlay.querySelector("#saveBoardSelect");
+        const newBoardField = overlay.querySelector("#newBoardField");
+        const newBoardNameInput = overlay.querySelector("#newBoardNameInput");
+        const widgetTitleInput = overlay.querySelector("#widgetTitleInput");
+        const close = (value) => { overlay.remove(); resolve(value); };
+        const syncNewBoardField = () => {
+          newBoardField.style.display = boardSelect.value === "__new__" ? "" : "none";
+          if (boardSelect.value === "__new__") newBoardNameInput.focus();
+        };
+        boardSelect.addEventListener("change", syncNewBoardField);
+        overlay.querySelector('[data-role="cancel"]').addEventListener("click", () => close(null));
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) close(null); });
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const widgetTitle = widgetTitleInput.value.trim() || defaultTitle;
+          if (boardSelect.value === "__new__") {
+            close({ mode: "new", boardName: newBoardNameInput.value.trim() || "默认看板", widgetTitle });
+            return;
+          }
+          close({ mode: "existing", boardId: boardSelect.value, widgetTitle });
+        });
+        widgetTitleInput.select();
+        syncNewBoardField();
+      });
+    }
+
+    async function loadSchema(forceRefresh = false) {
+      const params = new URLSearchParams();
+      params.set("table", state.selectedTable);
+      if (forceRefresh) {
+        params.set("refresh", "1");
+      }
+      const response = await fetch(`/api/sql-schema?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error("加载表结构失败");
+      }
+      state.schemaRows = await response.json();
+      renderSchema();
+    }
+
+    async function runSql(forceRefresh = false) {
+      const response = await fetch("/api/sql-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sql: sqlEditorEl.value,
+          refresh: forceRefresh
+        })
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "SQL 执行失败");
+      }
+      const payload = await response.json();
+      state.resultRows = Array.isArray(payload.rows) ? payload.rows : [];
+      state.columns = Array.isArray(payload.columns) ? payload.columns : [];
+      renderResultTable();
+      refreshColumnOptions();
+      refreshChart();
+    }
+
+    function renderSchema() {
+      renderDataPanel();
+    }
+
+    function renderResultTable() {
+      renderDataPanel();
+    }
+
+    function renderDataPanel() {
+      const isSampleView = state.activeDataView === "sample";
+      showSampleButtonEl.classList.toggle("active", isSampleView);
+      showResultButtonEl.classList.toggle("active", !isSampleView);
+
+      if (isSampleView) {
+        schemaMetaEl.textContent = `${state.schemaRows.length} 条 ${state.selectedTable} 示例数据`;
+        if (!state.schemaRows.length) {
+          schemaWrapEl.innerHTML = `<div class="empty">暂无 ${state.selectedTable} 示例数据</div>`;
+          return;
+        }
+        schemaWrapEl.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>事件</th>
+                <th>用户ID</th>
+                <th>事件时间</th>
+                <th>props</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.schemaRows.map((row) => `
+                <tr>
+                  <td>${row.event || ""}</td>
+                  <td>${row.user_id || ""}</td>
+                  <td>${row.event_time || ""}</td>
+                  <td style="white-space:normal;min-width:320px;">${row.props || ""}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      schemaMetaEl.textContent = `${state.resultRows.length} rows`;
+      if (!state.resultRows.length || !state.columns.length) {
+        schemaWrapEl.innerHTML = '<div class="empty">暂无查询结果</div>';
+        return;
+      }
+      const headerHtml = state.columns.map((column) => `<th>${column}</th>`).join("");
+      const bodyHtml = state.resultRows.map((row) => `
+        <tr>${state.columns.map((column) => `<td>${row[column] ?? ""}</td>`).join("")}</tr>
+      `).join("");
+      schemaWrapEl.innerHTML = `
+        <table>
+          <thead><tr>${headerHtml}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function getNumericColumns() {
+      return state.columns.filter((column) => state.resultRows.some((row) => Number.isFinite(Number(row[column]))));
+    }
+
+    function refreshColumnOptions() {
+      const previousX = xColumnEl.value;
+      const previousY = yColumnEl.value;
+      const numericColumns = getNumericColumns();
+
+      xColumnEl.innerHTML = state.columns.length
+        ? state.columns.map((column) => `<option value="${column}">${column}</option>`).join("")
+        : '<option value="">无可选字段</option>';
+      yColumnEl.innerHTML = numericColumns.length
+        ? numericColumns.map((column) => `<option value="${column}">${column}</option>`).join("")
+        : '<option value="">无数值字段</option>';
+
+      if (state.columns.includes(previousX)) {
+        xColumnEl.value = previousX;
+      }
+      if (numericColumns.includes(previousY)) {
+        yColumnEl.value = previousY;
+      }
+
+      if (!xColumnEl.value && state.columns.length) {
+        xColumnEl.value = state.columns[0];
+      }
+      if (!yColumnEl.value && numericColumns.length) {
+        yColumnEl.value = numericColumns[0];
+      }
+    }
+
+    function formatMetricValue(value) {
+      const numericValue = Number(value);
+      if (!Number.isFinite(numericValue)) {
+        return String(value ?? "-");
+      }
+      return Number.isInteger(numericValue) ? String(numericValue) : numericValue.toFixed(2);
+    }
+
+    function buildCardMetric() {
+      const xColumn = xColumnEl.value;
+      const yColumn = yColumnEl.value;
+      if (!xColumn || !yColumn || !state.resultRows.length) {
+        return null;
+      }
+      const currentRow = state.resultRows[state.resultRows.length - 1];
+      const previousRow = state.resultRows.length > 1 ? state.resultRows[state.resultRows.length - 2] : null;
+      const currentValue = Number(currentRow?.[yColumn]);
+      const previousValue = Number(previousRow?.[yColumn]);
+      const delta = Number.isFinite(currentValue) && Number.isFinite(previousValue) ? currentValue - previousValue : null;
+      const deltaRate = delta !== null && Number.isFinite(previousValue) && previousValue !== 0 ? delta / previousValue : null;
+
+      return {
+        label: yColumn,
+        value: Number.isFinite(currentValue) ? currentValue : currentRow?.[yColumn],
+        date_label: currentRow?.[xColumn] ?? "",
+        delta,
+        delta_rate: deltaRate
+      };
+    }
+
+    function renderChart() {
+      const chartType = chartTypeEl.value;
+      const xColumn = xColumnEl.value;
+      const yColumn = yColumnEl.value;
+      legendWrapEl.innerHTML = "";
+
+      if (!state.resultRows.length || !xColumn || !yColumn) {
+        chartSectionEl.classList.add("is-hidden");
+        chartWrapEl.innerHTML = '<div class="empty">请选择结果字段后绘图</div>';
+        chartMetaEl.textContent = "查询结果可视化";
+        return;
+      }
+
+      chartSectionEl.classList.remove("is-hidden");
+
+      if (chartType === "card") {
+        const metric = buildCardMetric();
+        if (!metric) {
+          chartWrapEl.innerHTML = '<div class="empty">卡片图需要至少一列数值字段</div>';
+          return;
+        }
+        chartWrapEl.innerHTML = `
+          <div class="metric-card">
+            <span class="meta">${metric.label}</span>
+            <div class="metric-value">${formatMetricValue(metric.value)}</div>
+            <div class="meta">${metric.date_label || "-"}</div>
+            <div class="meta">
+              ${metric.delta === null ? "无前一分组可对比" : `较前一分组 ${metric.delta >= 0 ? "+" : ""}${formatMetricValue(metric.delta)} / ${metric.delta_rate === null ? "-" : `${(metric.delta_rate * 100).toFixed(2)}%`}`}
+            </div>
+          </div>
+        `;
+        chartMetaEl.textContent = `卡片图 · ${yColumn}`;
+        return;
+      }
+
+      const width = 900;
+      const height = 320;
+      const padding = { top: 26, right: 24, bottom: 42, left: 56 };
+      const plotWidth = width - padding.left - padding.right;
+      const plotHeight = height - padding.top - padding.bottom;
+      const points = state.resultRows
+        .map((row, index) => {
+          const rawValue = row[yColumn];
+          const numericValue = Number(rawValue);
+          if (!Number.isFinite(numericValue)) {
+            return null;
+          }
+          const x = padding.left + (state.resultRows.length > 1 ? (plotWidth / (state.resultRows.length - 1)) * index : plotWidth / 2);
+          return {
+            x,
+            value: numericValue,
+            label: String(row[xColumn] ?? "")
+          };
+        })
+        .filter(Boolean);
+
+      if (!points.length) {
+        chartWrapEl.innerHTML = '<div class="empty">所选 Y 轴字段没有可绘制的数据</div>';
+        return;
+      }
+
+      const values = points.map((point) => point.value);
+      const minValue = Math.min(...values);
+      const maxValue = Math.max(...values);
+      const range = maxValue - minValue || 1;
+      points.forEach((point) => {
+        point.y = padding.top + plotHeight - ((point.value - minValue) / range) * plotHeight;
+      });
+
+      const polylinePoints = points.map((point) => `${point.x},${point.y}`).join(" ");
+      const barWidth = Math.max(12, Math.min(30, plotWidth / Math.max(points.length * 1.8, 14)));
+      const bars = points.map((point) => {
+        const barHeight = height - padding.bottom - point.y;
+        return `<rect x="${point.x - barWidth / 2}" y="${point.y}" width="${barWidth}" height="${barHeight}" rx="4" fill="${SERIES_COLOR}" opacity="0.82"></rect>`;
+      }).join("");
+      const marks = points.map((point, index) => `
+        <g>
+          ${chartType === "line" ? `<circle cx="${point.x}" cy="${point.y}" r="4" fill="${SERIES_COLOR}"></circle>` : ""}
+          ${showLabelsEl.value === "show" ? `<text x="${point.x}" y="${point.y - 10}" text-anchor="middle" fill="${SERIES_COLOR}" font-size="11" font-weight="600">${formatMetricValue(point.value)}</text>` : ""}
+          <text x="${point.x}" y="${height - 14}" text-anchor="${index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}" fill="#677184" font-size="12">${point.label}</text>
+        </g>
+      `).join("");
+
+      chartWrapEl.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="SQL 查询图表">
+          <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#bcae96" stroke-width="1"></line>
+          <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#bcae96" stroke-width="1"></line>
+          ${chartType === "bar" ? bars : `<polyline points="${polylinePoints}" fill="none" stroke="${SERIES_COLOR}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>`}
+          ${marks}
+        </svg>
+      `;
+      legendWrapEl.innerHTML = `
+        <span class="legend-item">
+          <span class="legend-dot" style="background:${SERIES_COLOR}"></span>
+          ${yColumn}
+        </span>
+      `;
+      chartMetaEl.textContent = `${chartType === "bar" ? "柱状图" : "折线图"} · ${xColumn} / ${yColumn}`;
+    }
+
+    function refreshChart() {
+      renderChart();
+    }
+
+    async function saveCurrentChartToDashboard() {
+      if (!state.resultRows.length) {
+        throw new Error("请先执行 SQL 查询后再保存");
+      }
+      const xColumn = xColumnEl.value;
+      const yColumn = yColumnEl.value;
+      if (!xColumn || !yColumn) {
+        throw new Error("请先选择图表字段");
+      }
+
+      const dashboardState = await ensureDashboardState();
+      const activeBoard = dashboardState.boards.find((board) => board.id === dashboardState.activeBoardId) || dashboardState.boards[0];
+      const targetBoardRef = getDashboardTargetBoard();
+      const defaultTitle = `SQL分析: ${yColumn}`;
+      const selectedBoardId = targetBoardRef?.id || activeBoard?.id || "";
+      const dialogResult = await openSaveDialog({
+        boards: dashboardState.boards || [],
+        selectedBoardId,
+        defaultTitle,
+        titleLabel: "图表名称"
+      });
+      if (!dialogResult) {
+        return;
+      }
+      let targetBoard = null;
+      if (dialogResult.mode === "existing") {
+        targetBoard = dashboardState.boards.find((board) => board.id === dialogResult.boardId) || null;
+      } else {
+        const normalizedBoardName = dialogResult.boardName || "默认看板";
+        targetBoard = getDashboardBoardByName(dashboardState, normalizedBoardName);
+        if (!targetBoard) {
+          targetBoard = createDashboardBoard(normalizedBoardName);
+          dashboardState.boards.push(targetBoard);
+        }
+      }
+      if (!targetBoard) {
+        throw new Error("请选择要保存到的看板");
+      }
+
+      dashboardState.activeBoardId = targetBoard.id;
+      const widgetTitle = dialogResult.widgetTitle || defaultTitle;
+
+      const series = [{
+        key: yColumn,
+        label: yColumn,
+        color: SERIES_COLOR,
+        values: state.resultRows.map((row) => {
+          const value = row[yColumn];
+          const numericValue = Number(value);
+          return Number.isFinite(numericValue) ? numericValue : null;
+        })
+      }];
+
+      targetBoard.widgets = targetBoard.widgets || [];
+      targetBoard.widgets.unshift({
+        id: `widget_${Date.now().toString(36)}`,
+        model: "sql_analysis",
+        model_name: "SQL分析",
+        title: widgetTitle.trim() || defaultTitle,
+        size: chartTypeEl.value === "card" ? "small" : "medium",
+        show_labels: showLabelsEl.value === "show",
+        chart_type: chartTypeEl.value,
+        x_labels: state.resultRows.map((row) => String(row[xColumn] ?? "")),
+        series,
+        card_metric: chartTypeEl.value === "card" ? buildCardMetric() : null,
+        edit_payload: {
+          model: "sql_analysis",
+          table_name: state.selectedTable,
+          sql: sqlEditorEl.value,
+          chart_type: chartTypeEl.value,
+          x_column: xColumn,
+          y_column: yColumn,
+          show_labels: showLabelsEl.value === "show"
+        },
+        tags: [
+          chartTypeEl.value === "bar" ? "柱状图" : chartTypeEl.value === "card" ? "卡片图" : "折线图",
+          `X轴: ${xColumn}`,
+          `Y轴: ${yColumn}`
+        ],
+        saved_at: new Date().toISOString()
+      });
+
+      await saveDashboardState(dashboardState);
+      setStatus(`已保存到看板：${targetBoard.name}`);
+    }
+
+    async function saveCurrentTableToDashboard() {
+      if (!state.resultRows.length || !state.columns.length) {
+        throw new Error("请先执行 SQL 查询后再保存表格");
+      }
+
+      const dashboardState = await ensureDashboardState();
+      const activeBoard = dashboardState.boards.find((board) => board.id === dashboardState.activeBoardId) || dashboardState.boards[0];
+      const targetBoardRef = getDashboardTargetBoard();
+      const defaultTitle = "SQL查询结果表";
+      const selectedBoardId = targetBoardRef?.id || activeBoard?.id || "";
+      const dialogResult = await openSaveDialog({
+        boards: dashboardState.boards || [],
+        selectedBoardId,
+        defaultTitle,
+        titleLabel: "表格名称"
+      });
+      if (!dialogResult) {
+        return;
+      }
+      let targetBoard = null;
+      if (dialogResult.mode === "existing") {
+        targetBoard = dashboardState.boards.find((board) => board.id === dialogResult.boardId) || null;
+      } else {
+        const normalizedBoardName = dialogResult.boardName || "默认看板";
+        targetBoard = getDashboardBoardByName(dashboardState, normalizedBoardName);
+        if (!targetBoard) {
+          targetBoard = createDashboardBoard(normalizedBoardName);
+          dashboardState.boards.push(targetBoard);
+        }
+      }
+      if (!targetBoard) {
+        throw new Error("请选择要保存到的看板");
+      }
+
+      dashboardState.activeBoardId = targetBoard.id;
+      const widgetTitle = dialogResult.widgetTitle || defaultTitle;
+
+      targetBoard.widgets = targetBoard.widgets || [];
+      targetBoard.widgets.unshift({
+        id: `widget_${Date.now().toString(36)}`,
+        model: "sql_analysis",
+        model_name: "SQL分析",
+        title: widgetTitle.trim() || defaultTitle,
+        size: "large",
+        show_labels: false,
+        chart_type: "table",
+        table_columns: [...state.columns],
+        table_rows: state.resultRows.map((row) => {
+          const nextRow = {};
+          state.columns.forEach((column) => {
+            nextRow[column] = row[column] ?? "";
+          });
+          return nextRow;
+        }),
+        edit_payload: {
+          model: "sql_analysis",
+          table_name: state.selectedTable,
+          sql: sqlEditorEl.value,
+          chart_type: chartTypeEl.value,
+          x_column: xColumnEl.value,
+          y_column: yColumnEl.value,
+          show_labels: showLabelsEl.value === "show"
+        },
+        tags: ["表格", `${state.resultRows.length} 行`],
+        saved_at: new Date().toISOString()
+      });
+
+      await saveDashboardState(dashboardState);
+      setStatus(`已将查询结果表保存到看板：${targetBoard.name}`);
+    }
+
+    function applyEditPayload(payload) {
+      if (!payload || payload.model !== "sql_analysis") {
+        return;
+      }
+      setSelectedTable(payload.table_name || inferTableFromSql(payload.sql), { resetSql: false, clearResult: false });
+      sqlEditorEl.value = payload.sql || sqlEditorEl.value;
+      chartTypeEl.value = payload.chart_type || "line";
+      showLabelsEl.value = payload.show_labels ? "show" : "hide";
+      xColumnEl.dataset.pendingValue = payload.x_column || "";
+      yColumnEl.dataset.pendingValue = payload.y_column || "";
+    }
+
+    function restoreEditPayload() {
+      try {
+        const raw = sessionStorage.getItem(DASHBOARD_EDIT_STORAGE_KEY);
+        if (!raw) {
+          return false;
+        }
+        sessionStorage.removeItem(DASHBOARD_EDIT_STORAGE_KEY);
+        applyEditPayload(JSON.parse(raw));
+        return true;
+      } catch (error) {
+        console.warn("restore sql analysis edit payload failed", error);
+        return false;
+      }
+    }
+
+    function applyPendingColumnSelection() {
+      const pendingX = xColumnEl.dataset.pendingValue || "";
+      const pendingY = yColumnEl.dataset.pendingValue || "";
+      if (pendingX && Array.from(xColumnEl.options).some((item) => item.value === pendingX)) {
+        xColumnEl.value = pendingX;
+      }
+      if (pendingY && Array.from(yColumnEl.options).some((item) => item.value === pendingY)) {
+        yColumnEl.value = pendingY;
+      }
+      xColumnEl.dataset.pendingValue = "";
+      yColumnEl.dataset.pendingValue = "";
+    }
+
+    runSqlButtonEl.addEventListener("click", async () => {
+      try {
+        setStatus("正在执行 SQL...");
+        await runSql(false);
+        state.activeDataView = "result";
+        applyPendingColumnSelection();
+        renderDataPanel();
+        refreshChart();
+        setStatus("SQL 执行完成");
+      } catch (error) {
+        setStatus(error.message || "SQL 执行失败");
+      }
+    });
+
+    refreshSchemaButtonEl.addEventListener("click", async () => {
+      try {
+        setStatus("正在刷新表结构...");
+        await loadSchema(true);
+        setStatus("表结构已刷新");
+      } catch (error) {
+        setStatus(error.message || "刷新表结构失败");
+      }
+    });
+
+    chartTypeEl.addEventListener("change", refreshChart);
+    xColumnEl.addEventListener("change", refreshChart);
+    yColumnEl.addEventListener("change", refreshChart);
+    showLabelsEl.addEventListener("change", refreshChart);
+    showSampleButtonEl.addEventListener("click", () => {
+      state.activeDataView = "sample";
+      renderDataPanel();
+    });
+    showResultButtonEl.addEventListener("click", () => {
+      state.activeDataView = "result";
+      renderDataPanel();
+    });
+    if (eventsTableButtonEl) {
+      eventsTableButtonEl.addEventListener("click", () => switchTable("events"));
+    }
+    if (usersTableButtonEl) {
+      usersTableButtonEl.addEventListener("click", () => switchTable("users"));
+    }
+
+    saveDashboardButtonEl.addEventListener("click", async () => {
+      try {
+        await saveCurrentChartToDashboard();
+      } catch (error) {
+        setStatus(error.message || "保存到看板失败");
+      }
+    });
+
+    if (saveTableDashboardButtonEl) {
+      saveTableDashboardButtonEl.addEventListener("click", async () => {
+        try {
+          await saveCurrentTableToDashboard();
+        } catch (error) {
+          setStatus(error.message || "保存表格到看板失败");
+        }
+      });
+    }
+
+    window.addEventListener("load", async () => {
+      try {
+        const hasEditPayload = restoreEditPayload();
+        await loadSchema(false);
+        if (hasEditPayload) {
+          await runSql(false);
+          applyPendingColumnSelection();
+          refreshChart();
+          state.activeDataView = "result";
+          renderDataPanel();
+        }
+        if (!state.resultRows.length) {
+          chartSectionEl.classList.add("is-hidden");
+        }
+        setStatus("等待执行 SQL");
+      } catch (error) {
+        setStatus(error.message || "初始化失败");
+      }
+    });
+
+    function renderDataPanel() {
+      const isSampleView = state.activeDataView === "sample";
+      showSampleButtonEl.classList.toggle("active", isSampleView);
+      showResultButtonEl.classList.toggle("active", !isSampleView);
+
+      if (isSampleView) {
+        schemaMetaEl.textContent = `${state.schemaRows.length} 条 ${state.selectedTable} 示例数据`;
+        if (!state.schemaRows.length) {
+          schemaWrapEl.innerHTML = `<div class="empty">暂无 ${state.selectedTable} 示例数据</div>`;
+          return;
+        }
+
+        const sampleColumns = Object.keys(state.schemaRows[0] || {});
+        const headerHtml = sampleColumns.map((column) => `<th>${column}</th>`).join("");
+        const bodyHtml = state.schemaRows.map((row) => `
+          <tr>
+            ${sampleColumns.map((column) => {
+              const isLongColumn = String(column).toLowerCase() === "props";
+              const cellValue = row[column] ?? "";
+              const style = isLongColumn ? ' style="white-space:normal;min-width:320px;"' : "";
+              return `<td${style}>${cellValue}</td>`;
+            }).join("")}
+          </tr>
+        `).join("");
+
+        schemaWrapEl.innerHTML = `
+          <table>
+            <thead><tr>${headerHtml}</tr></thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        `;
+        return;
+      }
+
+      schemaMetaEl.textContent = `${state.resultRows.length} rows`;
+      if (!state.resultRows.length || !state.columns.length) {
+        schemaWrapEl.innerHTML = '<div class="empty">暂无查询结果</div>';
+        return;
+      }
+
+      const headerHtml = state.columns.map((column) => `<th>${column}</th>`).join("");
+      const bodyHtml = state.resultRows.map((row) => `
+        <tr>${state.columns.map((column) => `<td>${row[column] ?? ""}</td>`).join("")}</tr>
+      `).join("");
+
+      schemaWrapEl.innerHTML = `
+        <table>
+          <thead><tr>${headerHtml}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+  </script>
+</body>
+</html>

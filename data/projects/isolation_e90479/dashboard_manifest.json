@@ -1,0 +1,10 @@
+{
+  "activeBoardId": "board_default",
+  "boards": [
+    {
+      "id": "board_default",
+      "name": "默认看板",
+      "created_at": "1970-01-01T00:00:00"
+    }
+  ]
+}

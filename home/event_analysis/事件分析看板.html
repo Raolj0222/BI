@@ -1,0 +1,1968 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>事件分析</title>
+  <style>
+    :root {
+      --bg: #f4f7fc;
+      --panel: rgba(255, 255, 255, 0.96);
+      --ink: #0f2454;
+      --muted: #7d89a2;
+      --line: #dbe4f2;
+      --accent: #102d64;
+      --accent-2: #4368a6;
+      --surface: #f2f6fd;
+      --shadow: 0 20px 46px rgba(12, 35, 81, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI Variable Display", "Bahnschrift", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(67, 104, 166, 0.08), transparent 30%),
+        linear-gradient(180deg, #f7f9fd 0%, #eef2f8 100%);
+      min-height: 100vh;
+      letter-spacing: 0.01em;
+    }
+
+    .shell {
+      width: min(1280px, calc(100vw - 40px));
+      margin: 12px auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .hero, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 0;
+      display: grid;
+      gap: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .hero-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      display: none;
+    }
+
+    h1 {
+      display: none;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 860px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .panel { padding: 16px; }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+      box-shadow: 0 10px 18px rgba(12, 35, 81, 0.06);
+    }
+
+    .time-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field button {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .field button {
+      border: none;
+      color: #111827;
+      font-weight: 400;
+      font-size: 13px;
+      line-height: normal;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      letter-spacing: normal;
+      white-space: nowrap;
+      text-shadow: none;
+      transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+    }
+
+    .button-primary {
+      background: linear-gradient(180deg, #15356f 0%, #0f2856 100%);
+      box-shadow: 0 14px 24px rgba(15, 40, 86, 0.18);
+      color: #ffffff;
+    }
+
+    .button-secondary {
+      background: linear-gradient(180deg, #eef3fc 0%, #e3ebf8 100%);
+      box-shadow: 0 10px 18px rgba(67, 104, 166, 0.10);
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+
+    .button-danger {
+      background: linear-gradient(180deg, #fff7f7 0%, #fff1f1 100%);
+      box-shadow: 0 10px 18px rgba(200, 79, 79, 0.10);
+      color: #b64040;
+      border: 1px solid #f0d1d1;
+    }
+
+    .field button:hover {
+      transform: translateY(-1px);
+      filter: saturate(1.05);
+    }
+
+    .field button:active {
+      transform: translateY(0);
+      filter: saturate(0.96);
+    }
+
+    .queries {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .query-row {
+      display: grid;
+      grid-template-columns: 70px minmax(0, 1.25fr) minmax(0, 1fr) 160px 90px;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px rgba(12, 35, 81, 0.04);
+    }
+
+    .filter-panel {
+      display: grid;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+      box-shadow: 0 10px 24px rgba(12, 35, 81, 0.04);
+    }
+
+    .filter-panel.inline {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 10px;
+      background: rgba(242, 246, 253, 0.74);
+      box-shadow: none;
+    }
+
+    .filter-panel-head,
+    .filter-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) 120px minmax(0, 1fr) 82px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-row.has-connector {
+      grid-template-columns: 92px minmax(0, 1.2fr) 120px minmax(0, 1fr) 82px;
+    }
+
+    .alias-chip {
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #16356f 0%, #0f2856 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      min-height: 100%;
+      letter-spacing: 0.03em;
+    }
+
+    .formula-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px 220px;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
+
+    .formula-help,
+    .status,
+    .chart-meta {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+      letter-spacing: 0.03em;
+      text-transform: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 6px;
+      align-content: start;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.75);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      text-transform: none;
+    }
+
+    .metric strong {
+      font-size: 26px;
+      line-height: 1;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+    }
+
+    .chart-config {
+      margin-top: 6px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .chart-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+      border: 1px solid var(--line);
+    }
+
+    .chart-head, .table-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .chart-head h2, .table-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 380px;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f9fbff 100%),
+        repeating-linear-gradient(to bottom, transparent 0, transparent 62px, rgba(67, 104, 166, 0.06) 63px);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(111, 100, 82, 0.12);
+      font-size: 11px;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    @media (max-width: 1080px) {
+      .time-bar,
+      .stats,
+      .query-row,
+      .formula-box {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(6px);
+    }
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 28px 70px rgba(12, 35, 81, 0.20);
+      display: grid;
+      gap: 16px;
+    }
+    .modal-card h3 { margin: 0; color: var(--accent); font-size: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+  <link rel="stylesheet" href="/assets/dashboard-ui.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Event Analysis</p>
+      <div class="hero-head">
+        <h1>事件分析</h1>
+        <a class="back-home" href="/">返回主页</a>
+      </div>
+      <!-- <p class="subtitle">支持同时查询多个事件聚合序列。每个序列会自动分配别名 A、B、C，你可以直接输入公式，例如 <code>A / B</code>、<code>(A + B) / C</code>，系统会按分组键对齐结果并统一绘图。</p> -->
+    </section>
+
+    <section class="panel">
+      <div class="time-bar">
+        <div class="field">
+          <label for="timePreset">快捷时间</label>
+          <select id="timePreset" name="timePreset">
+            <option value="custom">自定义</option>
+            <option value="today">今日</option>
+            <option value="yesterday">昨日</option>
+            <option value="last7">过去 7 天</option>
+            <option value="last14">过去 14 天</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="startTime">开始时间</label>
+          <input id="startTime" name="startTime" type="datetime-local">
+        </div>
+        <div class="field">
+          <label for="endTime">结束时间</label>
+          <input id="endTime" name="endTime" type="datetime-local">
+        </div>
+        <div class="field">
+          <label>新增条件</label>
+          <button id="addQueryButton" class="button-secondary" type="button">+ 新增事件</button>
+        </div>
+        <div class="field">
+          <label>执行查询</label>
+          <button id="queryButton" class="button-primary" type="button">查询并绘图</button>
+        </div>
+      </div>
+
+      <section class="filter-panel">
+        <div class="filter-panel-head">
+          <div>
+            <div class="field"><label>用户属性筛选</label></div>
+            <p class="formula-help" style="margin:4px 0 0;">仅影响当前事件分析页面，不继承看板全局筛选。</p>
+          </div>
+          <div class="filter-actions">
+            <div class="field" style="width:120px;">
+              <label>新增</label>
+              <button id="addUserFilterButton" class="button-secondary" type="button">+ 条件</button>
+            </div>
+          </div>
+        </div>
+        <div id="userFilterRows" class="filter-list"></div>
+        <div class="field" id="userFilterLogicField" style="width:140px;display:none;">
+          <label for="userFilterLogic">多个条件之间</label>
+          <select id="userFilterLogic">
+            <option value="and">AND</option>
+            <option value="or">OR</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="queryRows" class="queries"></div>
+
+      <div class="formula-box">
+        <div class="field">
+          <label for="formulaInput">计算公式</label>
+          <input id="formulaInput" name="formulaInput" placeholder="例如 (A + B) / C">
+        </div>
+        <div class="field">
+          <label for="formulaFormat">结果格式</label>
+          <select id="formulaFormat" name="formulaFormat">
+            <option value="decimal">小数</option>
+            <option value="integer">整数</option>
+            <option value="percent">百分比</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="displayMode">展示模式</label>
+          <select id="displayMode" name="displayMode">
+            <option value="formula_first">优先展示公式结果</option>
+            <option value="series_only">仅展示原始序列</option>
+            <option value="formula_only">仅展示公式结果</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="formula-help">公式仅支持别名、数字、小数点、空格和运算符 <code>+ - * / ( )</code>。没有输入公式时，会直接绘制各事件序列。</p>
+      <p class="status" id="status"></p>
+    </section>
+
+    <section class="stats">
+      <div class="metric">
+        <div class="chart-config">
+          <div class="field">
+            <label for="chartType">图表类型</label>
+            <select id="chartType" name="chartType">
+              <option value="line">折线图</option>
+              <option value="bar">柱状图</option>
+              <option value="card">卡片图</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="groupBy">分组字段</label>
+            <select id="groupBy" name="groupBy">
+              <option value="event_date">按日期</option>
+              <option value="user_id">按 用户ID / user_id</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="showLabels">数据标签</label>
+            <select id="showLabels" name="showLabels">
+              <option value="show">显示</option>
+              <option value="hide">隐藏</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>刷新视图</label>
+            <button id="refreshButton" type="button">刷新</button>
+          </div>
+          <div class="field">
+            <label>保存到看板</label>
+            <button id="saveDashboardButton" type="button">保存到看板</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <h2>图表趋势</h2>
+          <div class="chart-meta" id="chartMeta">默认折线图</div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <div class="empty">请先配置事件条件后查询数据</div>
+        </div>
+        <div id="legendWrap" class="legend"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="table-head">
+        <h2>结果明细</h2>
+        <span class="chart-meta" id="tableMeta">0 rows</span>
+      </div>
+      <div id="tableWrap">
+        <div class="empty" style="height: 180px;">暂无结果</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SERIES_COLORS = ["#db5c34", "#165d7a", "#228b6d", "#8f4ec9", "#d08c00", "#475569"];
+    const DASHBOARD_STORAGE_KEY = "analytics_dashboard_state_v1";
+    const DASHBOARD_STORAGE_BACKUP_KEY = "analytics_dashboard_state_backup_v1";
+    const DASHBOARD_EDIT_STORAGE_KEY = "analytics_dashboard_edit_payload_v1";
+    const DASHBOARD_TARGET_STORAGE_KEY = "analytics_dashboard_target_v1";
+
+    const state = {
+      eventOptions: [],
+      userFieldOptions: [],
+      userFieldOptionsLoaded: false,
+      userFieldOptionsPromise: null,
+      userFilterGroup: { logic: "and", conditions: [] },
+      analysisCache: new Map(),
+      queryRows: [],
+      queryResults: new Map(),
+      mergedRows: []
+    };
+
+    const queryRowsEl = document.getElementById("queryRows");
+    const userFilterLogicEl = document.getElementById("userFilterLogic");
+    const userFilterLogicFieldEl = document.getElementById("userFilterLogicField");
+    const userFilterRowsEl = document.getElementById("userFilterRows");
+    const addUserFilterButtonEl = document.getElementById("addUserFilterButton");
+    const timePresetSelect = document.getElementById("timePreset");
+    const startTimeInput = document.getElementById("startTime");
+    const endTimeInput = document.getElementById("endTime");
+    const formulaInput = document.getElementById("formulaInput");
+    const formulaFormatSelect = document.getElementById("formulaFormat");
+    const displayModeSelect = document.getElementById("displayMode");
+    const chartTypeSelect = document.getElementById("chartType");
+    const groupBySelect = document.getElementById("groupBy");
+    const showLabelsSelect = document.getElementById("showLabels");
+    const refreshButtonEl = document.getElementById("refreshButton");
+    const saveDashboardButtonEl = document.getElementById("saveDashboardButton");
+    const statusEl = document.getElementById("status");
+    const chartWrap = document.getElementById("chartWrap");
+    const legendWrap = document.getElementById("legendWrap");
+    const tableWrap = document.getElementById("tableWrap");
+    const tableMetaEl = document.getElementById("tableMeta");
+    const chartMetaEl = document.getElementById("chartMeta");
+
+    function setStatus(message) {
+      statusEl.textContent = message;
+    }
+
+    function toDateTimeLocalValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    function getPresetRange(preset) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      const endOfYesterday = new Date(startOfToday.getTime() - 60 * 1000);
+      const startOfYesterday = new Date(endOfYesterday.getFullYear(), endOfYesterday.getMonth(), endOfYesterday.getDate(), 0, 0, 0);
+
+      if (preset === "today") {
+        return { start: startOfToday, end: now };
+      }
+      if (preset === "yesterday") {
+        return { start: startOfYesterday, end: endOfYesterday };
+      }
+      if (preset === "last7") {
+        const start = new Date(startOfToday);
+        start.setDate(start.getDate() - 7);
+        return { start, end: endOfYesterday };
+      }
+      if (preset === "last14") {
+        const start = new Date(startOfToday);
+        start.setDate(start.getDate() - 14);
+        return { start, end: endOfYesterday };
+      }
+      return null;
+    }
+
+    async function applyTimePreset(preset) {
+      if (preset === "custom") {
+        return;
+      }
+      const range = getPresetRange(preset);
+      if (!range) {
+        return;
+      }
+      startTimeInput.value = toDateTimeLocalValue(range.start);
+      endTimeInput.value = toDateTimeLocalValue(range.end);
+      updateGroupByOptions();
+      await refreshEventOptions();
+    }
+
+    async function loadDashboardState() {
+      const response = await fetch("/api/dashboard-state");
+      if (!response.ok) {
+        throw new Error("加载看板数据失败");
+      }
+      return response.json();
+    }
+
+    async function saveDashboardState(dashboardState) {
+      const response = await fetch("/api/dashboard-state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dashboardState)
+      });
+      if (!response.ok) {
+        throw new Error("保存看板数据失败");
+      }
+      return response.json();
+    }
+
+    function createDashboardBoard(name) {
+      return {
+        id: `board_${Date.now().toString(36)}`,
+        name,
+        widgets: [],
+        created_at: new Date().toISOString(),
+        visibility: { mode: "all", usernames: [] }
+      };
+    }
+
+    async function ensureDashboardState() {
+      const current = await loadDashboardState();
+      if (current) {
+        if (!current.activeBoardId || !current.boards.some((board) => board.id === current.activeBoardId)) {
+          current.activeBoardId = current.boards[0].id;
+        }
+        return current;
+      }
+
+      const defaultBoard = createDashboardBoard("默认看板");
+      const dashboardState = {
+        boards: [defaultBoard],
+        activeBoardId: defaultBoard.id
+      };
+      await saveDashboardState(dashboardState);
+      return dashboardState;
+    }
+
+    function getDashboardBoardByName(dashboardState, boardName) {
+      return dashboardState.boards.find((item) => item.name === boardName) || null;
+    }
+
+    function getDashboardTargetBoard() {
+      try {
+        const raw = sessionStorage.getItem(DASHBOARD_TARGET_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        console.warn("load dashboard target failed", error);
+        return null;
+      }
+    }
+
+    function openSaveDialog({ boards, selectedBoardId, defaultTitle }) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "modal-overlay";
+        overlay.innerHTML = `
+          <form class="modal-card">
+            <h3>保存到看板</h3>
+            <div class="field">
+              <label for="saveBoardSelect">目标看板</label>
+              <select id="saveBoardSelect" required>
+                ${boards.map((board) => `<option value="${escapeHtml(board.id)}" ${board.id === selectedBoardId ? "selected" : ""}>${escapeHtml(board.name || "默认看板")}</option>`).join("")}
+                <option value="__new__">新建看板...</option>
+              </select>
+            </div>
+            <div class="field" id="newBoardField" style="display:none;">
+              <label for="newBoardNameInput">新看板名称</label>
+              <input id="newBoardNameInput" type="text" value="默认看板">
+            </div>
+            <div class="field">
+              <label for="widgetTitleInput">图表名称</label>
+              <input id="widgetTitleInput" type="text" value="${escapeHtml(defaultTitle)}" required>
+            </div>
+            <div class="modal-actions">
+              <button class="button-secondary" type="button" data-role="cancel">取消</button>
+              <button class="button-primary" type="submit">保存</button>
+            </div>
+          </form>
+        `;
+        document.body.appendChild(overlay);
+        const form = overlay.querySelector("form");
+        const boardSelect = overlay.querySelector("#saveBoardSelect");
+        const newBoardField = overlay.querySelector("#newBoardField");
+        const newBoardNameInput = overlay.querySelector("#newBoardNameInput");
+        const widgetTitleInput = overlay.querySelector("#widgetTitleInput");
+        const close = (value) => { overlay.remove(); resolve(value); };
+        const syncNewBoardField = () => {
+          newBoardField.style.display = boardSelect.value === "__new__" ? "" : "none";
+          if (boardSelect.value === "__new__") newBoardNameInput.focus();
+        };
+        boardSelect.addEventListener("change", syncNewBoardField);
+        overlay.querySelector('[data-role="cancel"]').addEventListener("click", () => close(null));
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) close(null); });
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const widgetTitle = widgetTitleInput.value.trim() || defaultTitle;
+          if (boardSelect.value === "__new__") {
+            close({ mode: "new", boardName: newBoardNameInput.value.trim() || "默认看板", widgetTitle });
+            return;
+          }
+          close({ mode: "existing", boardId: boardSelect.value, widgetTitle });
+        });
+        widgetTitleInput.select();
+        syncNewBoardField();
+      });
+    }
+
+    function loadEditPayload() {
+      try {
+        const raw = sessionStorage.getItem(DASHBOARD_EDIT_STORAGE_KEY);
+        if (!raw) {
+          return null;
+        }
+        const payload = JSON.parse(raw);
+        if (payload && payload.model === "event_analysis") {
+          return payload;
+        }
+      } catch (error) {
+        console.warn("load edit payload failed", error);
+      }
+      return null;
+    }
+
+    function clearEditPayload() {
+      sessionStorage.removeItem(DASHBOARD_EDIT_STORAGE_KEY);
+    }
+
+    async function applyEditPayload(payload) {
+      if (!payload) {
+        return;
+      }
+
+      timePresetSelect.value = payload.time_preset || "custom";
+      startTimeInput.value = payload.start_time || "";
+      endTimeInput.value = payload.end_time || "";
+      formulaInput.value = payload.formula || "";
+      formulaFormatSelect.value = payload.formula_format || "decimal";
+      displayModeSelect.value = payload.display_mode || "formula_first";
+      chartTypeSelect.value = payload.chart_type || "line";
+      updateGroupByOptions(payload.group_by || "event_date");
+      showLabelsSelect.value = payload.show_labels ? "show" : "hide";
+      state.userFilterGroup = normalizeFilterGroup(payload.user_filter_group, "user");
+
+      state.queryRows = Array.isArray(payload.query_rows)
+        ? payload.query_rows.map((row, index) => {
+            const filterGroup = normalizeFilterGroup(row.filter_group, "event");
+            return {
+              id: row.id || `row_${Date.now()}_${index}`,
+              alias: row.alias || getAlias(index),
+              event: row.event || "",
+              aggColumn: row.aggColumn || "",
+              aggMethod: row.aggMethod || "",
+              filterLogic: row.filterLogic || filterGroup.logic || "and",
+              eventFilters: migrateLegacyEventFilters(row, filterGroup)
+            };
+          })
+        : [];
+
+      if (!state.queryRows.length) {
+        state.queryRows = [createQueryRowState()];
+      }
+
+      await refreshEventOptions();
+      renderQueryRows();
+      await renderUserFilterRows();
+      clearEditPayload();
+      setStatus("已加载看板中的图表配置");
+    }
+
+    function getAlias(index) {
+      return String.fromCharCode(65 + index);
+    }
+
+    function formatFieldLabel(fieldName) {
+      if (!fieldName) {
+        return "";
+      }
+      if (fieldName === "user_id") {
+        return "用户ID / user_id";
+      }
+      return fieldName;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function createFilterCondition(source = "event") {
+      return {
+        id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        source,
+        connector: "and",
+        field: "",
+        operator: "=",
+        value: ""
+      };
+    }
+
+    function normalizeFilterGroup(group, source = "event") {
+      const logic = group?.logic === "or" ? "or" : "and";
+      const conditions = Array.isArray(group?.conditions)
+        ? group.conditions.map((condition, index) => ({
+            id: condition.id || `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            source: condition.source || source,
+            connector: index === 0 ? "and" : (condition.connector === "or" || condition.logic === "or" || logic === "or" ? "or" : "and"),
+            field: condition.field || condition.col_name || "",
+            operator: condition.operator || "=",
+            value: condition.value ?? ""
+          }))
+        : [];
+      return { logic, conditions };
+    }
+
+    function migrateLegacyEventFilters(row, filterGroup) {
+      const conditions = [...filterGroup.conditions];
+      if (row.filterColumn && (row.filterValue !== "" || ["is_empty", "is_not_empty"].includes(row.filterOperator))) {
+        const exists = conditions.some((condition) =>
+          condition.field === row.filterColumn
+          && condition.operator === (row.filterOperator || "=")
+          && String(condition.value ?? "") === String(row.filterValue ?? "")
+        );
+        if (!exists) {
+          conditions.unshift({
+            id: `filter_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            source: "event",
+            connector: "and",
+            field: row.filterColumn,
+            operator: row.filterOperator || "=",
+            value: row.filterValue ?? ""
+          });
+        }
+      }
+      return conditions;
+    }
+
+    function serializeFilterGroup(group, source = "event") {
+      const normalized = normalizeFilterGroup(group, source);
+      return {
+        logic: normalized.logic,
+        conditions: normalized.conditions
+          .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
+          .map((condition) => ({
+            source,
+            connector: condition.connector === "or" ? "or" : "and",
+            field: condition.field,
+            operator: condition.operator || "=",
+            value: condition.value ?? ""
+          }))
+      };
+    }
+
+    function operatorOptions(selectedValue = "=") {
+      const options = [
+        ["=", "="],
+        ["!=", "!="],
+        [">", ">"],
+        [">=", ">="],
+        ["<", "<"],
+        ["<=", "<="],
+        ["contains", "contains"],
+        ["not_contains", "not contains"],
+        ["is_empty", "为空"],
+        ["is_not_empty", "不为空"]
+      ];
+      return options.map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function connectorOptions(selectedValue = "and") {
+      return [
+        ["and", "AND"],
+        ["or", "OR"]
+      ].map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    async function loadUserFieldOptions() {
+      if (state.userFieldOptions.length) {
+        return state.userFieldOptions;
+      }
+      if (!state.userFieldOptionsPromise) {
+        state.userFieldOptionsPromise = fetch("/api/event-management-schema?source=users")
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("用户属性字段加载失败");
+            }
+            return response.json();
+          })
+          .then((rows) => {
+            state.userFieldOptions = rows.filter((item) => item.col_name && item.col_name !== "props");
+            state.userFieldOptionsLoaded = true;
+            return state.userFieldOptions;
+          })
+          .finally(() => {
+            state.userFieldOptionsPromise = null;
+          });
+      }
+      return state.userFieldOptionsPromise;
+    }
+
+    function renderFilterGroupEditor({ container, group, fields, source, onChange }) {
+      if (!group.conditions.length) {
+        container.innerHTML = '<p class="formula-help" style="margin:0;">未设置筛选条件</p>';
+        return;
+      }
+      container.innerHTML = group.conditions.map((condition, index) => `
+        <div class="filter-row ${index > 0 ? "has-connector" : ""}" data-filter-id="${condition.id}">
+          ${index === 0 ? "" : `
+            <div class="field">
+              <label>连接</label>
+              <select data-role="filter-connector">${connectorOptions(condition.connector || group.logic || "and")}</select>
+            </div>
+          `}
+          <div class="field">
+            <label>字段</label>
+            <select data-role="filter-field">
+              <option value="">请选择字段</option>
+              ${fields.map((item) => {
+                const rawName = item.col_name || item.field || "";
+                const displayName = item.display_name || formatFieldLabel(rawName);
+                const label = displayName === rawName ? formatFieldLabel(rawName) : `${displayName} / ${formatFieldLabel(rawName)}`;
+                return `<option value="${escapeHtml(rawName)}" ${rawName === condition.field ? "selected" : ""}>${escapeHtml(label)}</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>运算符</label>
+            <select data-role="filter-operator">${operatorOptions(condition.operator)}</select>
+          </div>
+          <div class="field">
+            <label>值</label>
+            <input
+              data-role="filter-value"
+              type="text"
+              name="${source}_filter_${escapeHtml(condition.id)}"
+              value="${escapeHtml(condition.value)}"
+              placeholder="例如 1234"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+            >
+          </div>
+          <div class="field">
+            <label>删除</label>
+            <button class="button-danger" data-role="filter-remove" type="button">删除</button>
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
+        const condition = group.conditions.find((item) => item.id === rowEl.dataset.filterId);
+        if (!condition) return;
+        const connectorSelect = rowEl.querySelector('[data-role="filter-connector"]');
+        if (connectorSelect) {
+          connectorSelect.addEventListener("change", (event) => {
+            condition.connector = event.target.value === "or" ? "or" : "and";
+            onChange();
+          });
+        }
+        rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", (event) => {
+          condition.field = event.target.value;
+          condition.source = source;
+          onChange();
+        });
+        rowEl.querySelector('[data-role="filter-operator"]').addEventListener("change", (event) => {
+          condition.operator = event.target.value;
+          onChange();
+        });
+        rowEl.querySelector('[data-role="filter-value"]').addEventListener("input", (event) => {
+          condition.value = event.target.value;
+          onChange();
+        });
+        rowEl.querySelector('[data-role="filter-remove"]').addEventListener("click", () => {
+          const index = group.conditions.findIndex((item) => item.id === condition.id);
+          if (index >= 0) {
+            group.conditions.splice(index, 1);
+          }
+          onChange();
+        });
+      });
+    }
+
+    function renderUserFilterRows() {
+      const fields = state.userFieldOptions;
+      userFilterLogicEl.value = state.userFilterGroup.logic;
+      userFilterLogicFieldEl.style.display = "none";
+      renderFilterGroupEditor({
+        container: userFilterRowsEl,
+        group: state.userFilterGroup,
+        fields,
+        source: "user",
+        onChange: renderUserFilterRows
+      });
+      if (!fields.length && !state.userFieldOptionsLoaded) {
+        loadUserFieldOptions()
+          .then(() => {
+            if (state.userFilterGroup.conditions.length) {
+              renderUserFilterRows();
+            }
+          })
+          .catch((error) => setStatus(error.message || "用户属性字段加载失败"));
+      }
+    }
+
+    function getEventOptionValue(option) {
+      return typeof option === "string" ? option : String(option?.event || "");
+    }
+
+    function getEventOptionLabel(option) {
+      const value = getEventOptionValue(option);
+      const displayName = typeof option === "string" ? option : String(option?.display_name || value);
+      return displayName === value ? value : `${displayName} / ${value}`;
+    }
+
+    function getGroupByLabel(groupByValue) {
+      if (groupByValue === "event_date") {
+        return "日期";
+      }
+      if (groupByValue === "event_hour") {
+        return "小时";
+      }
+      return formatFieldLabel(groupByValue);
+    }
+
+    function isTodayRangeSelected() {
+      if (timePresetSelect.value === "today") {
+        return true;
+      }
+      if (!startTimeInput.value || !endTimeInput.value) {
+        return false;
+      }
+      const start = new Date(startTimeInput.value);
+      const end = new Date(endTimeInput.value);
+      const now = new Date();
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        return false;
+      }
+      const todayText = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const startText = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
+      const endText = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
+      return startText === todayText && endText === todayText;
+    }
+
+    function updateGroupByOptions(preferredValue = groupBySelect.value || "event_date") {
+      const includeHour = isTodayRangeSelected();
+      const options = [
+        { value: "event_date", label: "按日期" },
+        { value: "user_id", label: "按 用户ID / user_id" }
+      ];
+      if (includeHour) {
+        options.splice(1, 0, { value: "event_hour", label: "按小时" });
+      }
+      groupBySelect.innerHTML = options.map((option) => `<option value="${option.value}">${option.label}</option>`).join("");
+      groupBySelect.value = options.some((option) => option.value === preferredValue) ? preferredValue : "event_date";
+    }
+
+    function buildGlobalParams() {
+      const params = new URLSearchParams();
+      if (startTimeInput.value) params.set("start_time", startTimeInput.value);
+      if (endTimeInput.value) params.set("end_time", endTimeInput.value);
+      return params;
+    }
+
+    function getAnalysisCacheKey(eventName) {
+      return JSON.stringify({
+        event: eventName || "",
+        start_time: startTimeInput.value || "",
+        end_time: endTimeInput.value || ""
+      });
+    }
+
+    function createQueryRowState() {
+      const index = state.queryRows.length;
+      return {
+        id: `row_${Date.now()}_${index}`,
+        alias: getAlias(index),
+        event: "",
+        aggColumn: "",
+        aggMethod: "",
+        filterLogic: "and",
+        eventFilters: []
+      };
+    }
+
+    function normalizeQueryAliases() {
+      state.queryRows.forEach((row, index) => {
+        row.alias = getAlias(index);
+      });
+    }
+
+    function renderQueryRows() {
+      normalizeQueryAliases();
+      queryRowsEl.innerHTML = "";
+
+      state.queryRows.forEach((row) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "query-row";
+        rowEl.innerHTML = `
+          <div class="alias-chip">${row.alias}</div>
+          <div class="field">
+            <label>事件名</label>
+            <select data-role="event"></select>
+          </div>
+          <div class="field">
+            <label>聚合列</label>
+            <select data-role="aggColumn"></select>
+          </div>
+          <div class="field">
+            <label>聚合方式</label>
+            <select data-role="aggMethod"></select>
+          </div>
+          <div class="field">
+            <label>删除</label>
+            <button class="button-danger" data-role="remove" type="button">删除</button>
+          </div>
+          <section class="filter-panel inline">
+            <div class="filter-panel-head">
+              <div class="field" style="width:120px;">
+                <label>新增事件筛选</label>
+                <button class="button-secondary" data-role="add-event-filter" type="button">+ 条件</button>
+              </div>
+            </div>
+            <div data-role="event-filter-list"></div>
+            <div class="field" data-role="event-filter-logic-field" style="width:140px;display:none;">
+              <label>多个条件之间</label>
+              <select data-role="event-filter-logic">
+                <option value="and">AND</option>
+                <option value="or">OR</option>
+              </select>
+            </div>
+          </section>
+        `;
+
+        const eventSelect = rowEl.querySelector('[data-role="event"]');
+        const aggColumnSelect = rowEl.querySelector('[data-role="aggColumn"]');
+        const aggMethodSelect = rowEl.querySelector('[data-role="aggMethod"]');
+        const eventFilterLogicSelect = rowEl.querySelector('[data-role="event-filter-logic"]');
+        const eventFilterLogicField = rowEl.querySelector('[data-role="event-filter-logic-field"]');
+        const eventFilterListEl = rowEl.querySelector('[data-role="event-filter-list"]');
+        const addEventFilterButton = rowEl.querySelector('[data-role="add-event-filter"]');
+        const removeButton = rowEl.querySelector('[data-role="remove"]');
+
+        eventSelect.innerHTML = ['<option value="">请选择事件</option>']
+          .concat(state.eventOptions.map((item) => `<option value="${getEventOptionValue(item)}">${getEventOptionLabel(item)}</option>`))
+          .join("");
+        eventSelect.value = row.event;
+
+        eventSelect.addEventListener("change", async () => {
+          row.event = eventSelect.value;
+          row.aggColumn = "";
+          row.aggMethod = "";
+          row.eventFilters = [];
+          await populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, eventFilterListEl);
+        });
+
+        aggColumnSelect.addEventListener("change", async () => {
+          row.aggColumn = aggColumnSelect.value;
+          await populateMethodOptions(row, aggMethodSelect);
+        });
+
+        aggMethodSelect.addEventListener("change", () => {
+          row.aggMethod = aggMethodSelect.value;
+        });
+
+        eventFilterLogicSelect.value = row.filterLogic || "and";
+        eventFilterLogicField.style.display = "none";
+        eventFilterLogicSelect.addEventListener("change", () => {
+          row.filterLogic = eventFilterLogicSelect.value;
+        });
+        addEventFilterButton.addEventListener("click", () => {
+          row.eventFilters = row.eventFilters || [];
+          row.eventFilters.push(createFilterCondition("event"));
+          const cacheKey = getAnalysisCacheKey(row.event);
+          const fields = state.analysisCache.get(cacheKey) || [];
+          renderFilterGroupEditor({
+            container: eventFilterListEl,
+            group: { logic: row.filterLogic || "and", conditions: row.eventFilters },
+            fields,
+            source: "event",
+            onChange: renderQueryRows
+          });
+          if (row.event && !fields.length) {
+            loadAnalysisForEvent(row.event)
+              .then((loadedFields) => {
+                renderFilterGroupEditor({
+                  container: eventFilterListEl,
+                  group: { logic: row.filterLogic || "and", conditions: row.eventFilters },
+                  fields: loadedFields,
+                  source: "event",
+                  onChange: renderQueryRows
+                });
+              })
+              .catch((error) => setStatus(error.message || "字段说明接口请求失败"));
+          }
+        });
+
+        removeButton.addEventListener("click", () => {
+          state.queryRows = state.queryRows.filter((item) => item.id !== row.id);
+          state.queryResults.delete(row.alias);
+          renderQueryRows();
+        });
+
+        queryRowsEl.appendChild(rowEl);
+        populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, eventFilterListEl);
+      });
+    }
+
+    async function loadEventOptions() {
+      const response = await fetch(`/api/event-options?${buildGlobalParams().toString()}`);
+      if (!response.ok) {
+        throw new Error("事件列表接口请求失败");
+      }
+      state.eventOptions = await response.json();
+    }
+
+    async function loadAnalysisForEvent(eventName) {
+      if (!eventName) {
+        return [];
+      }
+
+      const cacheKey = getAnalysisCacheKey(eventName);
+      if (state.analysisCache.has(cacheKey)) {
+        return state.analysisCache.get(cacheKey);
+      }
+
+      const params = buildGlobalParams();
+      params.set("event", eventName);
+      const response = await fetch(`/api/event-analysis?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error("字段说明接口请求失败");
+      }
+
+      const rows = await response.json();
+      state.analysisCache.set(cacheKey, rows);
+      return rows;
+    }
+
+    async function populateQueryRowOptions(row, aggColumnSelect, aggMethodSelect, eventFilterListEl = null) {
+      if (!row.event) {
+        aggColumnSelect.innerHTML = '<option value="">请选择聚合列</option>';
+        aggMethodSelect.innerHTML = '<option value="">请选择聚合方式</option>';
+        if (eventFilterListEl) {
+          renderFilterGroupEditor({
+            container: eventFilterListEl,
+            group: { logic: row.filterLogic || "and", conditions: row.eventFilters || [] },
+            fields: [],
+            source: "event",
+            onChange: renderQueryRows
+          });
+        }
+        return;
+      }
+
+      aggColumnSelect.innerHTML = '<option value="">加载中...</option>';
+      aggMethodSelect.innerHTML = '<option value="">加载中...</option>';
+
+      const analysisRows = await loadAnalysisForEvent(row.event);
+      if (eventFilterListEl) {
+        renderFilterGroupEditor({
+          container: eventFilterListEl,
+          group: { logic: row.filterLogic || "and", conditions: row.eventFilters || [] },
+          fields: analysisRows,
+          source: "event",
+          onChange: renderQueryRows
+        });
+      }
+      const dedup = new Map();
+      analysisRows.forEach((item) => {
+        if (!dedup.has(item.col_name) && item.col_name !== "event_time") {
+          dedup.set(item.col_name, item.reason || []);
+        }
+      });
+
+      const columnNames = Array.from(dedup.keys());
+      aggColumnSelect.innerHTML = columnNames
+        .map((name) => {
+          const schemaItem = analysisRows.find((item) => item.col_name === name);
+          const displayName = schemaItem?.display_name || formatFieldLabel(name);
+          const label = displayName === name ? formatFieldLabel(name) : `${displayName} / ${formatFieldLabel(name)}`;
+          return `<option value="${name}">${label}</option>`;
+        })
+        .join("");
+
+      if (!row.aggColumn || !dedup.has(row.aggColumn)) {
+        row.aggColumn = columnNames[0] || "";
+      }
+      aggColumnSelect.value = row.aggColumn;
+
+      await populateMethodOptions(row, aggMethodSelect, dedup);
+    }
+
+    async function populateMethodOptions(row, aggMethodSelect, dedup) {
+      let reasonMap = dedup;
+      if (!reasonMap) {
+        const analysisRows = await loadAnalysisForEvent(row.event);
+        reasonMap = new Map();
+        analysisRows.forEach((item) => {
+          if (!reasonMap.has(item.col_name) && item.col_name !== "event_time") {
+            reasonMap.set(item.col_name, item.reason || []);
+          }
+        });
+      }
+
+      const methods = reasonMap.get(row.aggColumn) || [];
+      aggMethodSelect.innerHTML = methods.map((name) => `<option value="${name}">${name}</option>`).join("");
+
+      if (!row.aggMethod || !methods.includes(row.aggMethod)) {
+        row.aggMethod = methods[0] || "";
+      }
+      aggMethodSelect.value = row.aggMethod;
+    }
+
+    function validateFormula(formula) {
+      if (!formula.trim()) {
+        return true;
+      }
+      return /^[A-Z0-9+\-*/().\s]+$/.test(formula);
+    }
+
+    function formatNumber(value, formatType = "decimal") {
+      if (value == null || !Number.isFinite(Number(value))) {
+        return "";
+      }
+
+      const numericValue = Number(value);
+      if (formatType === "integer") {
+        return String(Math.round(numericValue));
+      }
+      if (formatType === "percent") {
+        return `${(numericValue * 100).toFixed(4)}%`;
+      }
+      return numericValue.toFixed(2);
+    }
+
+    function formatSeriesValue(key, value) {
+      if (key === "formula_result") {
+        return formatNumber(value, formulaFormatSelect.value);
+      }
+      return value == null || !Number.isFinite(Number(value)) ? "" : Number(value).toFixed(2);
+    }
+
+    async function querySingleSeries(row) {
+      if (!row.event || !row.aggColumn || !row.aggMethod) {
+        throw new Error(`请完整配置 ${row.alias} 的事件、聚合列和聚合方式`);
+      }
+
+      const params = buildGlobalParams();
+      params.set("event", row.event);
+      params.set("agg_column", row.aggColumn);
+      params.set("agg_method", row.aggMethod);
+      params.set("group_by", groupBySelect.value);
+      const eventConditions = [];
+      eventConditions.push(...serializeFilterGroup({ logic: row.filterLogic || "and", conditions: row.eventFilters || [] }, "event").conditions);
+      if (eventConditions.length) {
+        params.set("filter_group", JSON.stringify({ logic: row.filterLogic || "and", conditions: eventConditions }));
+      }
+      const userFilterGroup = serializeFilterGroup(state.userFilterGroup, "user");
+      if (userFilterGroup.conditions.length) {
+        params.set("user_filter_group", JSON.stringify(userFilterGroup));
+      }
+
+      const response = await fetch(`/api/events-query?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error(`${row.alias} 查询失败`);
+      }
+
+      const rows = await response.json();
+      state.queryResults.set(row.alias, rows);
+      return rows;
+    }
+
+    function buildMergedRows() {
+      const allDates = new Set();
+      state.queryRows.forEach((row) => {
+        const rows = state.queryResults.get(row.alias) || [];
+        rows.forEach((item) => {
+          if (item.group_key !== undefined && item.group_key !== null) {
+            allDates.add(String(item.group_key));
+          }
+        });
+      });
+
+      const mergedRows = Array.from(allDates)
+        .sort()
+        .map((groupKey) => {
+          const result = { group_key: groupKey };
+          state.queryRows.forEach((row) => {
+            const current = (state.queryResults.get(row.alias) || []).find((item) => item.group_key === groupKey);
+            result[row.alias] = current ? Number(current.value) || 0 : 0;
+          });
+          return result;
+        });
+
+      const formula = formulaInput.value.trim();
+      if (formula) {
+        if (!validateFormula(formula)) {
+          throw new Error("公式包含非法字符");
+        }
+        const aliases = state.queryRows.map((row) => row.alias);
+        const evaluator = new Function(...aliases, `return ${formula};`);
+        mergedRows.forEach((row) => {
+          const values = aliases.map((alias) => row[alias] || 0);
+          const result = evaluator(...values);
+          row.formula_result = Number.isFinite(Number(result)) ? Number(result) : null;
+        });
+      }
+
+      state.mergedRows = mergedRows;
+      return mergedRows;
+    }
+
+    function getChartSeries(mergedRows) {
+      const mode = displayModeSelect.value;
+      const series = state.queryRows.map((row, index) => ({
+        key: row.alias,
+        label: `${row.alias}: ${row.event} / ${row.aggColumn} / ${row.aggMethod}`,
+        color: SERIES_COLORS[index % SERIES_COLORS.length],
+        values: mergedRows.map((item) => Number(item[row.alias]) || 0)
+      }));
+
+      const hasFormula = formulaInput.value.trim() && mergedRows.some((row) => row.formula_result !== undefined);
+      if (hasFormula) {
+        const formulaSeries = {
+          key: "formula_result",
+          label: `公式结果: ${formulaInput.value.trim()}`,
+          color: "#111827",
+          values: mergedRows.map((item) => item.formula_result == null ? null : Number(item.formula_result))
+        };
+
+        if (mode === "formula_only") {
+          return [formulaSeries];
+        }
+        if (mode === "formula_first") {
+          return [formulaSeries].concat(series);
+        }
+      }
+
+      if (mode === "formula_only") {
+        return [];
+      }
+      return series;
+    }
+
+    function buildCardChart(series, mergedRows) {
+      const primarySeries = series.find((item) => item.values.some((value) => value !== null && Number.isFinite(Number(value))));
+      if (!primarySeries || !mergedRows.length) {
+        return null;
+      }
+
+      const latestIndex = [...primarySeries.values]
+        .map((value, index) => ({ value, index }))
+        .filter((item) => item.value !== null && Number.isFinite(Number(item.value)))
+        .map((item) => item.index)
+        .pop();
+
+      if (latestIndex === undefined) {
+        return null;
+      }
+
+      const latestValue = Number(primarySeries.values[latestIndex]) || 0;
+      let previousValue = null;
+      for (let index = latestIndex - 1; index >= 0; index -= 1) {
+        const current = primarySeries.values[index];
+        if (current !== null && Number.isFinite(Number(current))) {
+          previousValue = Number(current);
+          break;
+        }
+      }
+
+      const latestLabel = mergedRows[latestIndex]?.group_key ?? "";
+      const diff = previousValue === null ? null : latestValue - previousValue;
+      const diffRate = previousValue === null || previousValue === 0 ? null : diff / previousValue;
+
+      return {
+        label: primarySeries.label,
+        color: primarySeries.color,
+        latestLabel,
+        latestValue,
+        previousValue,
+        diff,
+        diffRate
+      };
+    }
+
+    async function saveCurrentChartToDashboard() {
+      if (!state.mergedRows.length) {
+        throw new Error("请先查询出图表数据后再保存");
+      }
+
+      const series = getChartSeries(state.mergedRows);
+      if (!series.length) {
+        throw new Error("当前图表没有可保存的序列");
+      }
+      const cardMetric = chartTypeSelect.value === "card" ? buildCardChart(series, state.mergedRows) : null;
+
+      const dashboardState = await ensureDashboardState();
+      const activeBoard = dashboardState.boards.find((board) => board.id === dashboardState.activeBoardId) || dashboardState.boards[0];
+      const targetBoardRef = getDashboardTargetBoard();
+      const defaultTitle = state.queryRows
+        .map((row) => `${row.alias}:${row.event || "-"}`)
+        .join(" / ") || "事件分析图表";
+      const dialogResult = await openSaveDialog({
+        boards: dashboardState.boards,
+        selectedBoardId: targetBoardRef?.id || activeBoard?.id,
+        defaultTitle
+      });
+      if (!dialogResult) return;
+
+      let targetBoard = dialogResult.mode === "existing"
+        ? dashboardState.boards.find((board) => board.id === dialogResult.boardId) || null
+        : getDashboardBoardByName(dashboardState, dialogResult.boardName);
+      if (!targetBoard) {
+        targetBoard = createDashboardBoard(dialogResult.boardName || "默认看板");
+        dashboardState.boards.push(targetBoard);
+      }
+
+      dashboardState.activeBoardId = targetBoard.id;
+
+      targetBoard.widgets = targetBoard.widgets || [];
+      targetBoard.widgets.unshift({
+        id: `widget_${Date.now().toString(36)}`,
+        model: "event_analysis",
+        model_name: "事件分析",
+        title: dialogResult.widgetTitle || defaultTitle,
+        size: chartTypeSelect.value === "card" ? "small" : "medium",
+        show_labels: showLabelsSelect.value === "show",
+        chart_type: chartTypeSelect.value,
+        x_labels: state.mergedRows.map((item) => String(item.group_key ?? "")),
+        series: series.map((item) => ({
+          key: item.key,
+          label: item.label,
+          color: item.color,
+          values: item.values
+        })),
+        card_metric: cardMetric,
+        edit_payload: {
+          model: "event_analysis",
+          time_preset: timePresetSelect.value,
+          start_time: startTimeInput.value,
+          end_time: endTimeInput.value,
+          formula: formulaInput.value.trim(),
+          formula_format: formulaFormatSelect.value,
+          display_mode: displayModeSelect.value,
+          chart_type: chartTypeSelect.value,
+          group_by: groupBySelect.value,
+          show_labels: showLabelsSelect.value === "show",
+          user_filter_group: serializeFilterGroup(state.userFilterGroup, "user"),
+          query_rows: state.queryRows.map((row) => ({
+            id: row.id,
+            alias: row.alias,
+            event: row.event,
+            aggColumn: row.aggColumn,
+            aggMethod: row.aggMethod,
+            filterLogic: row.filterLogic || "and",
+            filter_group: serializeFilterGroup({ logic: row.filterLogic || "and", conditions: row.eventFilters || [] }, "event")
+          }))
+        },
+        tags: [
+          chartTypeSelect.value === "bar" ? "柱状图" : chartTypeSelect.value === "card" ? "卡片图" : "折线图",
+          `分组: ${getGroupByLabel(groupBySelect.value)}`,
+          formulaInput.value.trim() ? `公式: ${formulaInput.value.trim()}` : "原始序列"
+        ],
+        saved_at: new Date().toISOString()
+      });
+
+      await saveDashboardState(dashboardState);
+      setStatus(`已保存到看板：${targetBoard.name}`);
+    }
+
+    function renderLegend(series) {
+      legendWrap.innerHTML = series.map((item) => `
+        <span class="legend-item">
+          <span class="legend-dot" style="background:${item.color}"></span>
+          ${item.label}
+        </span>
+      `).join("");
+    }
+
+    function renderChart(mergedRows) {
+      const series = getChartSeries(mergedRows);
+      renderLegend(series);
+
+      if (!mergedRows.length || !series.length) {
+        chartWrap.innerHTML = '<div class="empty">当前条件下没有可绘制的数据</div>';
+        return;
+      }
+
+      if (chartTypeSelect.value === "card") {
+        const cardMetric = buildCardChart(series, mergedRows);
+        if (!cardMetric) {
+          chartWrap.innerHTML = '<div class="empty">当前条件下没有可绘制的数据</div>';
+          return;
+        }
+        const diffText = cardMetric.diff === null
+          ? "无前一日可对比数据"
+          : `${cardMetric.diff >= 0 ? "+" : ""}${formatSeriesValue(series[0].key, cardMetric.diff)}`;
+        const diffRateText = cardMetric.diffRate === null
+          ? ""
+          : `${cardMetric.diffRate >= 0 ? "+" : ""}${(cardMetric.diffRate * 100).toFixed(2)}%`;
+        chartWrap.innerHTML = `
+          <div style="height:100%;display:grid;place-items:center;padding:24px;">
+            <div style="width:min(420px,100%);padding:28px;border-radius:24px;background:linear-gradient(180deg, rgba(255,255,255,0.86), rgba(255,255,255,0.62));border:1px solid rgba(111,100,82,0.12);box-shadow:0 20px 42px rgba(48,42,31,0.12);display:grid;gap:14px;">
+              <span style="color:#677184;font-size:12px;">${cardMetric.label}</span>
+              <div style="font-size:32px;font-weight:600;color:${cardMetric.color};line-height:1;">${formatSeriesValue(series[0].key, cardMetric.latestValue)}</div>
+              <div style="color:#677184;font-size:12px;">${cardMetric.latestLabel}</div>
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#677184;">
+                <span>前一日: ${cardMetric.previousValue === null ? "--" : formatSeriesValue(series[0].key, cardMetric.previousValue)}</span>
+                <span style="color:${cardMetric.diff !== null && cardMetric.diff < 0 ? "#b42318" : "#0f766e"};">${diffText}${diffRateText ? ` (${diffRateText})` : ""}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const width = 980;
+      const height = 380;
+      const padding = { top: 28, right: 28, bottom: 42, left: 56 };
+      const plotWidth = width - padding.left - padding.right;
+      const plotHeight = height - padding.top - padding.bottom;
+      const xStep = mergedRows.length > 1 ? plotWidth / (mergedRows.length - 1) : 0;
+
+      const numericValues = series
+        .flatMap((item) => item.values)
+        .filter((value) => value !== null && Number.isFinite(Number(value)))
+        .map((value) => Number(value));
+
+      if (!numericValues.length) {
+        chartWrap.innerHTML = '<div class="empty">当前公式没有可绘制的数值结果</div>';
+        return;
+      }
+
+      const maxValue = Math.max(...numericValues);
+      const minValue = Math.min(...numericValues);
+      const yRange = maxValue - minValue || 1;
+
+      const paths = series.map((item) => {
+        const points = item.values.map((value, index) => {
+          if (value === null || !Number.isFinite(Number(value))) {
+            return null;
+          }
+          const x = padding.left + (mergedRows.length > 1 ? index * xStep : plotWidth / 2);
+          const y = padding.top + plotHeight - (Number(value) - minValue) / yRange * plotHeight;
+          return { x, y, label: mergedRows[index].group_key, value };
+        });
+
+        const validPoints = points.filter(Boolean);
+        const polylinePoints = validPoints.map((point) => `${point.x},${point.y}`).join(" ");
+        const bars = validPoints.map((point) => {
+          const barWidth = Math.max(10, Math.min(28, plotWidth / Math.max(mergedRows.length, 12)));
+          const barHeight = height - padding.bottom - point.y;
+          return `<rect x="${point.x - barWidth / 2}" y="${point.y}" width="${barWidth}" height="${barHeight}" rx="4" fill="${item.color}" opacity="0.82"></rect>`;
+        }).join("");
+        const circles = validPoints.map((point) => `
+          <g>
+            ${chartTypeSelect.value === "line" ? `<circle cx="${point.x}" cy="${point.y}" r="4" fill="${item.color}"></circle>` : ""}
+            ${showLabelsSelect.value === "show" ? `<text x="${point.x}" y="${point.y - 10}" text-anchor="middle" fill="${item.color}" font-size="11" font-weight="600">
+              ${formatSeriesValue(item.key, point.value)}
+            </text>` : ""}
+            <title>${item.label} | ${point.label}: ${formatSeriesValue(item.key, point.value)}</title>
+          </g>
+        `).join("");
+
+        return `
+          ${chartTypeSelect.value === "bar" ? bars : `<polyline points="${polylinePoints}" fill="none" stroke="${item.color}" stroke-width="${item.key === "formula_result" ? 4 : 3}" stroke-linecap="round" stroke-linejoin="round" opacity="${item.key === "formula_result" ? 1 : 0.9}"></polyline>`}
+          ${circles}
+        `;
+      }).join("");
+
+      const xAxisLabels = mergedRows.map((row, index) => {
+        const x = padding.left + (mergedRows.length > 1 ? index * xStep : plotWidth / 2);
+        const anchor = index === 0 ? "start" : index === mergedRows.length - 1 ? "end" : "middle";
+        return `
+          <text x="${x}" y="${height - 16}" text-anchor="${anchor}" fill="#677184" font-size="12">
+            ${row.group_key}
+          </text>
+        `;
+      }).join("");
+
+      chartWrap.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="事件聚合图表">
+          <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#bcae96" stroke-width="1"></line>
+          <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#bcae96" stroke-width="1"></line>
+          ${paths}
+          ${xAxisLabels}
+        </svg>
+      `;
+    }
+
+    function renderTable(mergedRows) {
+      if (!mergedRows.length) {
+        tableWrap.innerHTML = '<div class="empty" style="height: 180px;">暂无结果</div>';
+        tableMetaEl.textContent = "0 rows";
+        return;
+      }
+
+      const columns = ["group_key"]
+        .concat(state.queryRows.map((row) => row.alias))
+        .concat(formulaInput.value.trim() ? ["formula_result"] : []);
+
+      const headerHtml = columns.map((column) => `<th>${column}</th>`).join("");
+      const rowsHtml = mergedRows.map((row) => `
+        <tr>${columns.map((column) => {
+          if (column === "group_key") {
+            return `<td>${row[column] ?? ""}</td>`;
+          }
+          return `<td>${formatSeriesValue(column, row[column])}</td>`;
+        }).join("")}</tr>
+      `).join("");
+
+      tableWrap.innerHTML = `
+        <table>
+          <thead><tr>${headerHtml}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+      tableMetaEl.textContent = `${mergedRows.length} rows`;
+    }
+
+    function refreshView() {
+      renderChart(state.mergedRows);
+      renderTable(state.mergedRows);
+      if (chartTypeSelect.value === "card") {
+        chartMetaEl.textContent = `卡片图 · ${getGroupByLabel(groupBySelect.value)} · 展示最后一个分组值与前一分组对比`;
+        return;
+      }
+      chartMetaEl.textContent = formulaInput.value.trim()
+        ? `公式: ${formulaInput.value.trim()} · ${getGroupByLabel(groupBySelect.value)}`
+        : `原始序列 · ${getGroupByLabel(groupBySelect.value)}`;
+    }
+
+    async function runQuery() {
+      if (!state.queryRows.length) {
+        throw new Error("请至少添加一个事件条件");
+      }
+
+      setStatus("正在查询多事件序列...");
+      state.queryResults.clear();
+      await Promise.all(state.queryRows.map((row) => querySingleSeries(row)));
+      const mergedRows = buildMergedRows();
+      refreshView();
+      setStatus("查询完成");
+    }
+
+    async function refreshEventOptions() {
+      state.analysisCache.clear();
+      renderQueryRows();
+      updateGroupByOptions();
+      await loadEventOptions();
+      renderQueryRows();
+    }
+
+    function addQueryRow() {
+      if (state.queryRows.length >= 6) {
+        setStatus("最多支持 6 个事件序列");
+        return;
+      }
+      state.queryRows.push(createQueryRowState());
+      renderQueryRows();
+    }
+
+    document.getElementById("addQueryButton").addEventListener("click", addQueryRow);
+    userFilterLogicEl.addEventListener("change", () => {
+      state.userFilterGroup.logic = userFilterLogicEl.value;
+    });
+    addUserFilterButtonEl.addEventListener("click", () => {
+      state.userFilterGroup.conditions.push(createFilterCondition("user"));
+      renderUserFilterRows();
+    });
+    document.getElementById("queryButton").addEventListener("click", async () => {
+      try {
+        await runQuery();
+      } catch (error) {
+        setStatus(error.message || "请求失败");
+      }
+    });
+    refreshButtonEl.addEventListener("click", async () => {
+      try {
+        await runQuery();
+      } catch (error) {
+        setStatus(error.message || "????");
+      }
+    });
+    if (saveDashboardButtonEl) {
+      saveDashboardButtonEl.addEventListener("click", async () => {
+        try {
+          await saveCurrentChartToDashboard();
+        } catch (error) {
+          setStatus(error.message || "保存到看板失败");
+        }
+      });
+    }
+
+    startTimeInput.addEventListener("change", async () => {
+      try {
+        timePresetSelect.value = "custom";
+        updateGroupByOptions();
+        await refreshEventOptions();
+      } catch (error) {
+        setStatus(error.message || "刷新事件列表失败");
+      }
+    });
+
+    endTimeInput.addEventListener("change", async () => {
+      try {
+        timePresetSelect.value = "custom";
+        updateGroupByOptions();
+        await refreshEventOptions();
+      } catch (error) {
+        setStatus(error.message || "刷新事件列表失败");
+      }
+    });
+
+    timePresetSelect.addEventListener("change", async () => {
+      try {
+        await applyTimePreset(timePresetSelect.value);
+      } catch (error) {
+        setStatus(error.message || "应用快捷时间失败");
+      }
+    });
+
+    window.addEventListener("load", async () => {
+      try {
+        if (!state.queryRows.length) {
+          state.queryRows.push(createQueryRowState());
+        }
+        await renderUserFilterRows();
+        renderQueryRows();
+        await loadEventOptions();
+        const editPayload = loadEditPayload();
+        if (editPayload) {
+          await applyEditPayload(editPayload);
+        } else {
+          renderQueryRows();
+        }
+      } catch (error) {
+        setStatus(error.message || "初始化失败");
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

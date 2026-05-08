@@ -1,0 +1,24 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / editor
+.idea/
+.vscode/
+
+# Local history
+.history/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp / debug files
+tmp_*.txt
+tmp_*.log
+tmp_*.js

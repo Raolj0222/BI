@@ -1,0 +1,84 @@
+{
+  "id": "board_mov4b356t6cy",
+  "name": "专属看板",
+  "widgets": [
+    {
+      "id": "widget_mov4rhye",
+      "model": "event_analysis",
+      "model_name": "事件分析",
+      "title": "过去14日新增",
+      "size": "medium",
+      "show_labels": true,
+      "chart_type": "line",
+      "x_labels": [
+        "2026-04-23",
+        "2026-04-24",
+        "2026-04-27",
+        "2026-04-28"
+      ],
+      "series": [
+        {
+          "key": "A",
+          "label": "A: invite_success / user_id / count",
+          "color": "#db5c34",
+          "values": [
+            1,
+            1,
+            2,
+            1
+          ]
+        }
+      ],
+      "card_metric": null,
+      "edit_payload": {
+        "model": "event_analysis",
+        "time_preset": "last14",
+        "start_time": "2026-04-23T00:00",
+        "end_time": "2026-05-06T23:59",
+        "formula": "",
+        "formula_format": "decimal",
+        "display_mode": "formula_first",
+        "chart_type": "line",
+        "group_by": "event_date",
+        "show_labels": true,
+        "user_filter_group": {
+          "logic": "and",
+          "conditions": []
+        },
+        "query_rows": [
+          {
+            "id": "row_1778136806345_0",
+            "alias": "A",
+            "event": "invite_success",
+            "aggColumn": "user_id",
+            "aggMethod": "count",
+            "filterLogic": "and",
+            "filter_group": {
+              "logic": "and",
+              "conditions": []
+            }
+          }
+        ]
+      },
+      "tags": [
+        "折线图",
+        "分组: 日期",
+        "原始序列"
+      ],
+      "saved_at": "2026-05-07T08:49:02.712Z",
+      "table_columns": [],
+      "table_rows": []
+    }
+  ],
+  "created_at": "2026-05-07T06:41:13.386Z",
+  "user_filter_group": {
+    "logic": "and",
+    "conditions": []
+  },
+  "visibility": {
+    "mode": "specific",
+    "usernames": [
+      "test4"
+    ]
+  }
+}

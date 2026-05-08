@@ -1,0 +1,3144 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>&#32479;&#19968;&#20998;&#26512;&#30475;&#26495;</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: rgba(255, 255, 255, 0.96);
+      --sidebar: #0d2552;
+      --line: #dbe4f2;
+      --text: #0e2351;
+      --muted: #7c89a3;
+      --accent: #102d64;
+      --accent-soft: #e8eef9;
+      --danger: #c84f4f;
+      --shadow: 0 18px 40px rgba(12, 35, 81, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI Variable Display", "Bahnschrift", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f7f9fd 0%, #eef2f9 100%);
+      letter-spacing: 0.01em;
+    }
+
+    button,
+    input,
+    select,
+    a {
+      font: inherit;
+    }
+
+    .top {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      background: rgba(247, 250, 255, 0.92);
+      border-bottom: 1px solid rgba(219, 228, 242, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: calc(100vh - 52px);
+    }
+
+    .sidebar {
+      padding: 16px 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, #0b2148 0%, #0d2a5f 100%);
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 10px;
+    }
+
+    .main {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .panel,
+    .card,
+    .empty {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .board-title {
+      min-width: 220px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+    }
+
+    .board-title:focus {
+      outline: none;
+    }
+
+    .toolbar-primary {
+      display: grid;
+      gap: 8px;
+      min-width: 260px;
+      overflow: visible;
+    }
+
+    .board-visibility-shell {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(219, 228, 242, 0.92);
+      border-radius: 14px;
+      background: rgba(248, 251, 255, 0.84);
+      overflow: visible;
+    }
+
+    .board-visibility-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .board-visibility-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .board-visibility-head strong {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .board-visibility-select {
+      min-width: 160px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #f2f6fd;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .board-visibility-users {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      position: relative;
+      overflow: visible;
+    }
+
+    .board-visibility-picker {
+      position: relative;
+      display: inline-block;
+      width: 220px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .board-visibility-trigger {
+      min-height: 34px;
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 12px;
+      border-radius: 10px;
+      text-align: left;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .board-visibility-trigger span:last-child {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .board-visibility-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(219, 228, 242, 0.72);
+      background: rgba(248, 251, 255, 0.82);
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 8px;
+      box-sizing: border-box;
+    }
+
+    .board-visibility-option span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board-visibility-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 27, 45, 0.22);
+      backdrop-filter: blur(4px);
+    }
+
+    .board-visibility-modal-card {
+      width: min(360px, calc(100vw - 24px));
+      max-height: min(70vh, 520px);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(219, 228, 242, 0.96);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.99);
+      box-shadow: 0 24px 40px rgba(12, 35, 81, 0.18);
+    }
+
+    .board-visibility-modal-head,
+    .board-visibility-modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .board-visibility-modal-head strong {
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .board-visibility-modal-search {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(219, 228, 242, 0.92);
+      background: #f8fbff;
+      color: var(--text);
+    }
+
+    .board-visibility-modal-list {
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+
+    .board-visibility-option:last-child {
+      margin-bottom: 0;
+    }
+
+    .board-visibility-option input {
+      margin: 0;
+    }
+
+    .board-visibility-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .board-visibility-summary-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(232, 238, 249, 0.96);
+      border: 1px solid rgba(219, 228, 242, 0.96);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .actions,
+    .create-actions,
+    .board-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button,
+    a {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      font-weight: 500;
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #15356f 0%, #0f2856 100%);
+      border: 1px solid #102a5a;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(15, 40, 86, 0.18);
+    }
+
+    button.danger {
+      background: #fff4f4;
+      color: var(--danger);
+    }
+
+    input.search,
+    input.create-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f2f6fd;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .create {
+      display: none;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .create.open {
+      display: grid;
+    }
+
+    .board-list {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      overflow: auto;
+    }
+
+    .board-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .board-item.active {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .meta,
+    .sub,
+    .legend {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+      text-transform: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card.size-small { grid-column: span 3; }
+    .card.size-medium { grid-column: span 6; }
+    .card.size-large { grid-column: span 12; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .card-title h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.3;
+      word-break: break-word;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .chart-box,
+    .table-box {
+      min-width: 0;
+      min-height: 240px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+      overflow: auto;
+    }
+
+    .chart-empty,
+    .table-empty {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .chart-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .table-box table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    .table-box th,
+    .table-box td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(219, 228, 242, 0.9);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .metric {
+      height: 100%;
+      padding: 14px;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 6px;
+    }
+
+    .metric-value {
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 0 12px 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .size-group {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .size-btn {
+      min-width: 36px;
+      height: 32px;
+      padding: 0 8px;
+      border: none;
+      border-right: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .size-btn:last-child {
+      border-right: none;
+    }
+
+    .size-btn.active {
+      background: rgba(219, 92, 52, 0.14);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .global-filter-panel {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .global-filter-head,
+    .global-filter-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .global-filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) 120px minmax(0, 1fr) 76px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .global-filter-row.has-connector {
+      grid-template-columns: 92px minmax(0, 1.2fr) 120px minmax(0, 1fr) 76px;
+    }
+
+    .global-filter-row label,
+    .global-filter-actions label {
+      display: grid;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .global-filter-row input,
+    .global-filter-row select,
+    .global-filter-actions select {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(219, 228, 242, 0.72);
+      background: #f2f6fd;
+      padding: 0 9px;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .global-filter-actions button,
+    .global-filter-row button {
+      height: 32px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .drag-over {
+      outline: 2px dashed rgba(219, 92, 52, 0.6);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 1280px) {
+      .grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+
+      .card.size-small { grid-column: span 2; }
+      .card.size-medium { grid-column: span 4; }
+      .card.size-large { grid-column: span 8; }
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .global-filter-row {
+        grid-template-columns: 1fr;
+      }
+
+      .card.size-small,
+      .card.size-medium,
+      .card.size-large {
+        grid-column: span 1;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/dashboard-ui.css">
+</head>
+<body class="dashboard-home">
+  <div class="top">
+    <strong>&#32479;&#19968;&#30475;&#26495;</strong>
+    <div class="top-actions">
+      <select id="projectSwitcher" aria-label="项目切换"></select>
+      <button id="openSettingsBtn" type="button">&#35774;&#32622;</button>
+      <a id="logoutLink" href="/logout">退出</a>
+    </div>
+  </div>
+  <div class="page">
+    <aside class="sidebar">
+      <div class="board-actions">
+        <button id="addBoardBtn" type="button">+</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="&#25628;&#32034;&#30475;&#26495;">
+      <div id="createPanel" class="panel create">
+        <input id="createInput" class="create-input" type="text" placeholder="&#36755;&#20837;&#30475;&#26495;&#21517;&#31216;">
+        <div class="create-actions">
+          <button id="createConfirm" class="primary" type="button">&#26032;&#22686;</button>
+          <button id="createCancel" type="button">&#21462;&#28040;</button>
+        </div>
+      </div>
+      <div id="boardList" class="board-list"></div>
+    </aside>
+    <main class="main">
+      <section class="panel toolbar">
+        <div class="toolbar-primary">
+          <input id="boardTitleInput" class="board-title" value="&#40664;&#35748;&#30475;&#26495;" aria-label="&#30475;&#26495;&#21517;&#31216;">
+          <div id="boardMeta" class="meta">0 widgets</div>
+          <div id="boardVisibilityShell" class="board-visibility-shell" hidden>
+            <div class="board-visibility-head">
+              <strong>看板可见范围</strong>
+              <select id="boardVisibilityMode" class="board-visibility-select">
+                <option value="all">全部可见</option>
+                <option value="specific">指定用户可见</option>
+              </select>
+            </div>
+            <div id="boardVisibilityUsers" class="board-visibility-users"></div>
+            <div id="boardVisibilityMeta" class="meta"></div>
+            <div class="board-visibility-actions">
+              <button id="cancelBoardVisibilityBtn" type="button">取消</button>
+              <button id="saveBoardVisibilityBtn" class="primary" type="button">保存并关闭</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="toggleBoardVisibilityBtn" type="button">看板权限</button>
+          <a href="/event-analysis">&#26032;&#22686;&#20107;&#20214;&#22270;&#34920;</a>
+          <a href="/retention-analysis">&#26032;&#22686;&#30041;&#23384;&#22270;&#34920;</a>
+          <a href="/funnel-analysis">&#26032;&#22686;&#28431;&#26007;&#22270;&#34920;</a>
+          <a href="/sql-analysis">&#26032;&#22686;SQL&#22270;&#34920;</a>
+          <a href="/event-management">&#26597;&#30475;&#20107;&#20214;&#23646;&#24615;</a>
+          <button id="refreshBoardBtn" type="button">&#21047;&#26032;&#23454;&#26102;&#25968;&#25454;</button>
+          <button id="saveBoardBtn" class="primary" type="button">&#20445;&#23384;</button>
+          <button id="deleteBoardBtn" class="danger" type="button">&#21024;&#38500;&#30475;&#26495;</button>
+        </div>
+      </section>
+      <section class="panel global-filter-panel">
+        <div class="global-filter-head">
+          <div>
+            <strong>用户属性筛选</strong>
+            <div class="meta">仅影响当前看板组件刷新，不会传入独立分析模型页面</div>
+          </div>
+          <div class="global-filter-actions">
+            <button id="addDashboardUserFilterBtn" type="button">+ 条件</button>
+            <button id="refreshDashboardUserFilterBtn" class="primary" type="button">刷新数据</button>
+          </div>
+        </div>
+        <div id="dashboardUserFilterRows"></div>
+        <div class="global-filter-actions" id="dashboardUserFilterLogicField" style="display:none;">
+          <label>
+            多个条件之间
+            <select id="dashboardUserFilterLogic">
+              <option value="and">AND</option>
+              <option value="or">OR</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <div id="pageNotice" class="page-notice" hidden></div>
+      <section id="widgetContainer"></section>
+    </main>
+  </div>
+  <div id="settingsOverlay" class="settings-overlay" hidden>
+    <div class="settings-modal panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <div>
+          <strong id="settingsTitle">&#31995;&#32479;&#35774;&#32622;</strong>
+          <div id="settingsProjectMeta" class="meta"></div>
+        </div>
+        <button id="closeSettingsBtn" type="button">&#20851;&#38381;</button>
+      </div>
+      <div class="settings-shell">
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-settings-tab="project" type="button">&#39033;&#30446;&#31649;&#29702;</button>
+          <button class="settings-tab" data-settings-tab="user" type="button">&#29992;&#25143;&#31649;&#29702;</button>
+        </div>
+        <div class="settings-content">
+          <section class="settings-panel active" data-settings-panel="project">
+            <div class="settings-section">
+              <div id="projectList" class="project-list"></div>
+            </div>
+            <div id="projectConfigSection" class="settings-section" hidden>
+              <div class="settings-section-head">
+                <strong id="projectConfigTitle">&#39033;&#30446;&#37197;&#32622;</strong>
+                <div class="meta">&#19981;&#21516;&#39033;&#30446;&#23558;&#20351;&#29992;&#29420;&#31435;&#25968;&#25454;&#30446;&#24405;</div>
+              </div>
+              <div id="settingsNotice" class="settings-notice" hidden></div>
+              <div class="project-form">
+                <label>
+                  <span>&#39033;&#30446;&#21517;&#31216;</span>
+                  <input id="projectNameInput" type="text" placeholder="&#36755;&#20837;&#39033;&#30446;&#21517;&#31216;">
+                </label>
+                <label>
+                  <span>Host</span>
+                  <input id="dbHostInput" type="text" placeholder="45.195.221.91">
+                </label>
+                <label>
+                  <span>Port</span>
+                  <input id="dbPortInput" type="number" placeholder="9030">
+                </label>
+                <label>
+                  <span>Database</span>
+                  <input id="dbNameInput" type="text" placeholder="events">
+                </label>
+                <label>
+                  <span>Username</span>
+                  <input id="dbUserInput" type="text" placeholder="root" autocomplete="off">
+                </label>
+                <label>
+                  <span>Password</span>
+                  <div class="password-field">
+                    <input id="dbPasswordInput" type="password" placeholder="password" autocomplete="new-password">
+                    <button id="toggleDbPasswordBtn" type="button">显示</button>
+                  </div>
+                </label>
+              </div>
+              <div class="settings-actions settings-actions-inline">
+                <button id="validateProjectDbBtn" type="button">校验数据库连接</button>
+              </div>
+              <div id="projectDbValidationMeta" class="meta"></div>
+              <div class="settings-inline-field">
+                <label>
+                  <span>看板刷新周期</span>
+                  <select id="dashboardRefreshIntervalSelect">
+                    <option value="15">15 分钟刷新</option>
+                    <option value="30">30 分钟刷新</option>
+                    <option value="60">60 分钟刷新</option>
+                    <option value="360">6 小时刷新</option>
+                    <option value="1440">24 小时刷新</option>
+                  </select>
+                </label>
+                <button id="saveDashboardRefreshIntervalBtn" type="button">保存看板刷新周期</button>
+              </div>
+              <div id="dashboardRefreshMeta" class="meta"></div>
+              <div class="settings-actions">
+                <button id="saveProjectConfigBtn" class="primary" type="button">&#20445;&#23384;&#39033;&#30446;&#37197;&#32622;</button>
+                <button id="activateProjectBtn" type="button">&#20999;&#25442;&#21040;&#24403;&#21069;&#39033;&#30446;</button>
+                <button id="cancelProjectConfigBtn" type="button">取消</button>
+              </div>
+            </div>
+          </section>
+          <section class="settings-panel settings-panel-user" data-settings-panel="user" hidden>
+            <div class="settings-section placeholder-panel">
+              <div class="settings-section-head">
+                <div id="userMeta" class="meta"></div>
+              </div>
+              <div id="userList" class="user-settings-list"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const EDIT_KEY = "analytics_dashboard_edit_payload_v1";
+    const TARGET_KEY = "analytics_dashboard_target_v1";
+    let stateCache = null;
+    let settingsCache = null;
+    let usersCache = null;
+    let sessionCache = null;
+    let selectedProjectId = null;
+    let projectEditorMode = "closed";
+    let titleTimer = null;
+    let draggingId = null;
+    let boardRefreshTimer = null;
+    let boardRefreshInFlight = false;
+    let settingsNoticeTimer = null;
+    let pageNoticeTimer = null;
+    let dashboardUserFields = [];
+    let dashboardUserFieldsLoaded = false;
+    let dashboardUserFieldsPromise = null;
+    let dashboardUserFilterSaveQueue = Promise.resolve();
+    let boardVisibilityMenuOpen = false;
+    let boardVisibilityPanelOpen = false;
+    let boardVisibilityDraft = null;
+    let boardVisibilitySaving = false;
+    let boardVisibilityPortalEl = null;
+    let boardVisibilitySearchText = "";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const uid = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const makeBoard = (name) => ({
+      id: uid("board"),
+      name: name || "board",
+      widgets: [],
+      created_at: new Date().toISOString(),
+      user_filter_group: { logic: "and", conditions: [] },
+      visibility: { mode: "all", usernames: [] }
+    });
+
+    function normalizeFilterGroup(group, source = "user") {
+      const logic = group?.logic === "or" ? "or" : "and";
+      return {
+        logic,
+        conditions: Array.isArray(group?.conditions)
+          ? group.conditions.map((condition, index) => ({
+              id: condition.id || uid("filter"),
+              source: condition.source || source,
+              connector: index === 0 ? "and" : (condition.connector === "or" || condition.logic === "or" || logic === "or" ? "or" : "and"),
+              field: condition.field || condition.col_name || "",
+              operator: condition.operator || "=",
+              value: condition.value ?? ""
+            }))
+          : []
+      };
+    }
+
+    function serializeFilterGroup(group, source = "user") {
+      const normalized = normalizeFilterGroup(group, source);
+      return {
+        logic: normalized.logic,
+        conditions: normalized.conditions
+          .filter((condition) => condition.field && (condition.value !== "" || ["is_empty", "is_not_empty"].includes(condition.operator)))
+          .map((condition) => ({
+            source,
+            connector: condition.connector === "or" ? "or" : "and",
+            field: condition.field,
+            operator: condition.operator || "=",
+            value: condition.value ?? ""
+          }))
+      };
+    }
+
+    function combineFilterGroups(baseGroup, dashboardGroup) {
+      const base = serializeFilterGroup(baseGroup, "user");
+      const dashboard = serializeFilterGroup(dashboardGroup, "user");
+      if (!base.conditions.length) return dashboard;
+      if (!dashboard.conditions.length) return base;
+      return { logic: "and", conditions: base.conditions.concat(dashboard.conditions) };
+    }
+
+    function normalizeBoardVisibility(visibility) {
+      const mode = visibility?.mode === "specific" ? "specific" : "all";
+      const usernames = Array.isArray(visibility?.usernames)
+        ? [...new Set(visibility.usernames.map((item) => String(item || "").trim()).filter(Boolean))]
+        : [];
+      return { mode, usernames };
+    }
+
+    function cloneBoardVisibility(visibility) {
+      const normalized = normalizeBoardVisibility(visibility);
+      return {
+        mode: normalized.mode,
+        usernames: [...normalized.usernames]
+      };
+    }
+
+    function currentProjectMembers() {
+      return Array.isArray(sessionCache?.current_project_members) ? sessionCache.current_project_members : [];
+    }
+
+    function closeBoardVisibilityMenu() {
+      boardVisibilityMenuOpen = false;
+      boardVisibilitySearchText = "";
+      if (boardVisibilityPortalEl) {
+        boardVisibilityPortalEl.remove();
+        boardVisibilityPortalEl = null;
+      }
+    }
+
+    function ensureBoardVisibilityPanelHidden() {
+      const shell = $("boardVisibilityShell");
+      if (!shell) return;
+      if (!boardVisibilityPanelOpen) {
+        shell.hidden = true;
+        shell.style.display = "none";
+      }
+    }
+
+    function updateBoardVisibilityMenuState(forceOpen = null) {
+      if (typeof forceOpen === "boolean") boardVisibilityMenuOpen = forceOpen;
+      if (!boardVisibilityMenuOpen) {
+        closeBoardVisibilityMenu();
+        return;
+      }
+      renderBoardVisibility(activeBoard(ensureState()));
+    }
+
+    function renderBoardVisibilityPortal(optionsHtml, selectedCount) {
+      closeBoardVisibilityMenu();
+      const portal = document.createElement("div");
+      portal.id = "boardVisibilityModal";
+      portal.className = "board-visibility-modal";
+      portal.innerHTML = `
+        <div class="board-visibility-modal-card">
+          <div class="board-visibility-modal-head">
+            <strong>选择可见用户</strong>
+            <button id="boardVisibilityModalCloseBtn" type="button">关闭</button>
+          </div>
+          <input id="boardVisibilitySearchInput" class="board-visibility-modal-search" type="search" placeholder="搜索用户名" value="${esc(boardVisibilitySearchText)}">
+          <div id="boardVisibilityModalList" class="board-visibility-modal-list">${optionsHtml}</div>
+          <div class="board-visibility-modal-actions">
+            <div class="meta">当前已选择 ${selectedCount} 个用户</div>
+            <button id="boardVisibilityModalDoneBtn" class="primary" type="button">完成选择</button>
+          </div>
+        </div>
+      `;
+      portal.addEventListener("click", (event) => {
+        if (event.target === portal) closeBoardVisibilityMenu();
+      });
+      portal.querySelector(".board-visibility-modal-card")?.addEventListener("click", (event) => {
+        event.stopPropagation();
+      });
+      portal.querySelector("#boardVisibilityModalCloseBtn")?.addEventListener("click", () => {
+        closeBoardVisibilityMenu();
+      });
+      portal.querySelector("#boardVisibilityModalDoneBtn")?.addEventListener("click", () => {
+        syncBoardVisibilityDraftFromDom();
+        closeBoardVisibilityMenu();
+        renderBoardVisibility(activeBoard(ensureState()));
+      });
+      portal.querySelector("#boardVisibilitySearchInput")?.addEventListener("input", (event) => {
+        boardVisibilitySearchText = String(event.target?.value || "");
+        renderBoardVisibility(activeBoard(ensureState()));
+      });
+      portal.addEventListener("click", (event) => {
+        event.stopPropagation();
+      });
+      portal.addEventListener("wheel", (event) => {
+        event.stopPropagation();
+      }, { passive: true });
+      document.body.appendChild(portal);
+      boardVisibilityPortalEl = portal;
+      portal.querySelectorAll("[data-board-visibility-user]").forEach((node) => {
+        node.addEventListener("change", () => {
+          syncBoardVisibilityDraftFromDom();
+          const checkedCount = portal.querySelectorAll("[data-board-visibility-user]:checked").length;
+          const meta = portal.querySelector(".board-visibility-modal-actions .meta");
+          if (meta) meta.textContent = `当前已选择 ${checkedCount} 个用户`;
+        });
+      });
+    }
+
+    function openBoardVisibilityPanel() {
+      const board = activeBoard(ensureState());
+      if (!board) return;
+      boardVisibilityPanelOpen = true;
+      boardVisibilityDraft = cloneBoardVisibility(board.visibility);
+      const shell = $("boardVisibilityShell");
+      if (shell) {
+        shell.hidden = false;
+        shell.style.display = "grid";
+      }
+      renderBoardVisibility(board);
+      updatePermissionUI();
+    }
+
+    function closeBoardVisibilityPanel() {
+      boardVisibilityPanelOpen = false;
+      boardVisibilityDraft = null;
+      closeBoardVisibilityMenu();
+      const shell = $("boardVisibilityShell");
+      if (shell) {
+        shell.hidden = true;
+        shell.style.display = "none";
+      }
+      renderBoardVisibility(activeBoard(ensureState()));
+      updatePermissionUI();
+    }
+
+    function operatorOptions(selectedValue = "=") {
+      return [["=", "="], ["!=", "!="], [">", ">"], [">=", ">="], ["<", "<"], ["<=", "<="], ["contains", "contains"], ["not_contains", "not contains"], ["is_empty", "为空"], ["is_not_empty", "不为空"]]
+        .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function connectorOptions(selectedValue = "and") {
+      return [["and", "AND"], ["or", "OR"]]
+        .map(([value, label]) => `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function showInlineNotice(id, message, tone = "success") {
+      const node = $(id);
+      if (!node) return;
+      if (id === "settingsNotice" && settingsNoticeTimer) clearTimeout(settingsNoticeTimer);
+      if (id === "pageNotice" && pageNoticeTimer) clearTimeout(pageNoticeTimer);
+      node.textContent = message;
+      node.className = `${id === "settingsNotice" ? "settings-notice" : "page-notice"} ${tone}`;
+      node.hidden = !message;
+      if (!message) return;
+      const timer = setTimeout(() => {
+        node.hidden = true;
+      }, 2400);
+      if (id === "settingsNotice") settingsNoticeTimer = timer;
+      if (id === "pageNotice") pageNoticeTimer = timer;
+    }
+
+    function showSettingsNotice(message, tone = "success") {
+      showInlineNotice("settingsNotice", message, tone);
+    }
+
+    function showPageNotice(message, tone = "success") {
+      showInlineNotice("pageNotice", message, tone);
+    }
+
+    async function validateProjectDbConnection() {
+      const response = await fetch("/api/project-db-validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ db_config: gatherProjectForm().db_config })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload?.ok) {
+        throw new Error(payload?.message || "数据库连接校验失败");
+      }
+      return payload;
+    }
+
+    function currentSelectedProject() {
+      const projects = Array.isArray(settingsCache?.projects) ? settingsCache.projects : [];
+      if (!selectedProjectId) return null;
+      return projects.find((project) => project.id === selectedProjectId) || null;
+    }
+
+    function canManageCurrentProject() {
+      const role = sessionCache?.current_user?.role || settingsCache?.current_user?.role;
+      if (role === "system_admin") return true;
+      return (sessionCache?.current_project_permission || settingsCache?.current_project_permission || "") === "manage";
+    }
+
+    function hasAnyProjectAccess() {
+      const role = sessionCache?.current_user?.role || settingsCache?.current_user?.role;
+      if (role === "system_admin") return true;
+      return Array.isArray(sessionCache?.accessible_projects) && sessionCache.accessible_projects.length > 0;
+    }
+
+    function renderProjectSwitcher() {
+      const switcher = $("projectSwitcher");
+      if (!switcher) return;
+      const projects = Array.isArray(sessionCache?.accessible_projects) ? sessionCache.accessible_projects : [];
+      switcher.innerHTML = projects.map((project) => `
+        <option value="${esc(project.id)}">${esc(project.name)}${project.permission === "manage" ? " · 管理" : project.permission === "view" ? " · 查看" : ""}</option>
+      `).join("");
+      switcher.value = sessionCache?.active_project_id || "";
+      switcher.style.display = projects.length ? "" : "none";
+    }
+
+    function updatePermissionUI() {
+      const canManage = canManageCurrentProject();
+      const hasBoard = Boolean(activeBoard(ensureState()));
+      const settingsButton = $("openSettingsBtn");
+      if (settingsButton) settingsButton.style.display = sessionCache?.current_user?.role === "system_admin" ? "" : "none";
+      renderProjectSwitcher();
+
+      ["addBoardBtn", "refreshBoardBtn", "saveBoardBtn", "deleteBoardBtn"].forEach((id) => {
+        const node = $(id);
+        if (!node) return;
+        if (id === "refreshBoardBtn") {
+          node.disabled = false;
+          return;
+        }
+        node.style.display = canManage ? "" : "none";
+      });
+
+      const titleInput = $("boardTitleInput");
+      if (titleInput) titleInput.readOnly = !canManage;
+
+      const addFilterBtn = $("addDashboardUserFilterBtn");
+      if (addFilterBtn) addFilterBtn.style.display = canManage && hasBoard ? "" : "none";
+      const refreshFilterBtn = $("refreshDashboardUserFilterBtn");
+      if (refreshFilterBtn) refreshFilterBtn.disabled = !hasBoard;
+      const toggleVisibilityBtn = $("toggleBoardVisibilityBtn");
+      if (toggleVisibilityBtn) toggleVisibilityBtn.style.display = canManage && hasBoard ? "" : "none";
+      const visibilityMode = $("boardVisibilityMode");
+      if (visibilityMode) visibilityMode.disabled = !canManage || !hasBoard || !boardVisibilityPanelOpen;
+      const saveVisibilityBtn = $("saveBoardVisibilityBtn");
+      if (saveVisibilityBtn) {
+        saveVisibilityBtn.disabled = !canManage || !hasBoard || !boardVisibilityPanelOpen || boardVisibilitySaving;
+        saveVisibilityBtn.textContent = boardVisibilitySaving ? "保存中..." : "保存并关闭";
+      }
+      const cancelVisibilityBtn = $("cancelBoardVisibilityBtn");
+      if (cancelVisibilityBtn) cancelVisibilityBtn.disabled = !boardVisibilityPanelOpen || boardVisibilitySaving;
+
+      document.querySelectorAll(".card [data-open]").forEach((node) => {
+        node.style.display = canManage ? "" : "none";
+      });
+      document.querySelectorAll(".card [data-delete]").forEach((node) => {
+        node.style.display = canManage ? "" : "none";
+      });
+      document.querySelectorAll(".card [data-size]").forEach((node) => {
+        node.disabled = !canManage;
+        node.style.display = canManage ? "" : "none";
+      });
+      document.querySelectorAll(".toolbar .actions a[href]").forEach((node) => {
+        node.style.display = canManage ? "" : "none";
+      });
+    }
+
+    function syncBoardVisibilityDraftFromDom() {
+      const mode = $("boardVisibilityMode")?.value === "specific" ? "specific" : "all";
+      const checkedNodes = Array.from(document.querySelectorAll("[data-board-visibility-user]"));
+      const usernames = mode === "specific"
+        ? checkedNodes
+            .filter((node) => node.checked)
+            .map((node) => String(node.value || "").trim())
+            .filter(Boolean)
+        : [];
+      boardVisibilityDraft = normalizeBoardVisibility({ mode, usernames });
+      return boardVisibilityDraft;
+    }
+
+    async function saveBoardVisibilityPanel() {
+      if (!canManageCurrentProject()) return;
+      const state = ensureState();
+      const board = activeBoard(state);
+      if (!board) return;
+      boardVisibilitySaving = true;
+      updatePermissionUI();
+      try {
+        const visibility = cloneBoardVisibility(
+          boardVisibilityDraft || {
+            mode: $("boardVisibilityMode")?.value === "specific" ? "specific" : "all",
+            usernames: [],
+          }
+        );
+        board.visibility = cloneBoardVisibility(visibility);
+        await saveState(state, { silent: true });
+        closeBoardVisibilityPanel();
+        render();
+        showPageNotice("看板权限已保存");
+      } catch (error) {
+        console.warn(error);
+        showPageNotice("看板权限保存失败", "error");
+      } finally {
+        boardVisibilitySaving = false;
+        updatePermissionUI();
+      }
+    }
+
+    function renderBoardVisibility(board) {
+      const shell = $("boardVisibilityShell");
+      const usersEl = $("boardVisibilityUsers");
+      const selectEl = $("boardVisibilityMode");
+      const metaEl = $("boardVisibilityMeta");
+      if (!shell || !usersEl || !selectEl || !metaEl) return;
+
+      if (!canManageCurrentProject() || !board) {
+        shell.hidden = true;
+        shell.style.display = "none";
+        return;
+      }
+
+      shell.hidden = !boardVisibilityPanelOpen;
+      shell.style.display = boardVisibilityPanelOpen ? "grid" : "none";
+      if (!boardVisibilityPanelOpen) return;
+      const visibility = cloneBoardVisibility(boardVisibilityDraft || board.visibility);
+      boardVisibilityDraft = cloneBoardVisibility(visibility);
+      selectEl.value = visibility.mode;
+      const members = currentProjectMembers();
+      const selected = new Set(visibility.usernames);
+      const missingUsers = visibility.usernames.filter((username) => !members.some((member) => member.username === username));
+      selectEl.onchange = () => {
+        closeBoardVisibilityMenu();
+        syncBoardVisibilityDraftFromDom();
+        renderBoardVisibility(activeBoard(ensureState()));
+      };
+
+      if (visibility.mode !== "specific") {
+        usersEl.innerHTML = "";
+        closeBoardVisibilityMenu();
+        metaEl.textContent = "当前项目下有权限进入项目的人都可以看到这个看板。";
+        return;
+      }
+
+      const searchText = boardVisibilitySearchText.trim().toLowerCase();
+      const visibleMembers = searchText
+        ? members.filter((member) => `${member.username}${member.project_permission === "manage" ? "管理" : "查看"}`.toLowerCase().includes(searchText))
+        : members;
+      const memberOptions = visibleMembers.map((member) => `
+        <label class="board-visibility-option">
+          <input
+            type="checkbox"
+            data-board-visibility-user
+            value="${esc(member.username)}"
+            ${selected.has(member.username) ? "checked" : ""}
+          >
+          <span>${esc(member.username)}${member.project_permission === "manage" ? " · 管理" : " · 查看"}${member.enabled === false ? " · 已停用" : ""}</span>
+        </label>
+      `).join("");
+      const missingOptions = missingUsers.map((username) => `
+        <label class="board-visibility-option">
+          <input type="checkbox" data-board-visibility-user value="${esc(username)}" checked>
+          <span>${esc(username)} · 已不在当前项目用户列表</span>
+        </label>
+      `).join("");
+
+      const selectedMembers = visibility.usernames.map((username) => {
+        const member = members.find((item) => item.username === username);
+        return member
+          ? `${member.username}${member.project_permission === "manage" ? " · 管理" : " · 查看"}`
+          : `${username} · 已不在项目中`;
+      });
+      const summaryChips = selectedMembers.length
+        ? `<div class="board-visibility-summary">${selectedMembers.map((label) => `<span class="board-visibility-summary-chip">${esc(label)}</span>`).join("")}</div>`
+        : '<div class="sub">当前还没有选中具体用户。</div>';
+      const hasChooserUsers = Boolean(members.length || missingUsers.length);
+      const hasRenderedOptions = Boolean(memberOptions || missingOptions);
+      const portalOptionsHtml = hasRenderedOptions
+        ? `${memberOptions}${missingOptions}`
+        : '<div class="sub">没有匹配到用户，请换个关键词试试。</div>';
+      usersEl.innerHTML = hasChooserUsers
+        ? `
+          <div class="board-visibility-picker">
+            <button id="boardVisibilityTrigger" class="board-visibility-trigger" type="button">
+              <span>${visibility.usernames.length ? `已选择 ${visibility.usernames.length} 个用户` : "选择可见用户"}</span>
+              <span>${boardVisibilityMenuOpen ? "弹窗打开中" : "打开"}</span>
+            </button>
+          </div>
+          ${summaryChips}
+        `
+        : '<div class="sub">当前项目还没有可选用户；切换为“指定用户可见”后，只有项目管理者和系统管理员能看到该看板。</div>';
+      metaEl.textContent = visibility.usernames.length
+        ? `已指定 ${visibility.usernames.length} 个用户可见；项目管理者和系统管理员始终可见。`
+        : "还没有选中具体用户；当前只有项目管理者和系统管理员可以看到该看板。";
+
+      $("boardVisibilityTrigger")?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        updateBoardVisibilityMenuState(!boardVisibilityMenuOpen);
+        if (boardVisibilityMenuOpen) {
+          renderBoardVisibilityPortal(portalOptionsHtml, visibility.usernames.length);
+        }
+      });
+      if (boardVisibilityMenuOpen) {
+        renderBoardVisibilityPortal(portalOptionsHtml, visibility.usernames.length);
+      } else {
+        closeBoardVisibilityMenu();
+      }
+    }
+
+    function resetProjectForm(project = null) {
+      $("projectNameInput").value = project?.name || "";
+      $("dbHostInput").value = project?.db_config?.host || "";
+      $("dbPortInput").value = project?.db_config?.port || "";
+      $("dbNameInput").value = project?.db_config?.database || "";
+      $("dbUserInput").value = project?.db_config?.username || "";
+      $("dbPasswordInput").value = project?.db_config?.password || "";
+      $("dbPasswordInput").type = "password";
+      $("projectDbValidationMeta").textContent = "";
+      const toggleBtn = $("toggleDbPasswordBtn");
+      if (toggleBtn) toggleBtn.textContent = "显示";
+    }
+
+    function renderProjectSettings() {
+      const projects = Array.isArray(settingsCache?.projects) ? settingsCache.projects : [];
+      const activeProjectId = settingsCache?.active_project_id || "";
+      const selectedProject = currentSelectedProject();
+      const configSection = $("projectConfigSection");
+      const configTitle = $("projectConfigTitle");
+      $("settingsProjectMeta").textContent = activeProjectId ? `当前项目：${settingsCache?.active_project?.name || activeProjectId}` : "";
+      $("projectList").innerHTML = `
+        <div class="settings-table-shell">
+          <div class="settings-table-summary">
+            <strong>项目列表</strong>
+            <button id="newProjectBtnInline" type="button">新建项目</button>
+          </div>
+          <div class="settings-table">
+            <div class="settings-table-head settings-table-row project-table-row">
+              <div>状态</div>
+              <div>项目</div>
+              <div>项目标识</div>
+              <div>操作</div>
+            </div>
+            <div class="settings-table-body">
+              ${projects.map((project) => `
+                <div class="settings-table-row project-table-row ${project.id === activeProjectId ? "active" : ""}">
+                  <div><span class="status-chip ${project.id === activeProjectId ? "is-active" : ""}">${project.id === activeProjectId ? "启用" : "未启用"}</span></div>
+                  <div class="table-primary-cell">
+                    <strong>${esc(project.name)}</strong>
+                    <span>${project.id === activeProjectId ? "当前使用中" : "项目名称"}</span>
+                  </div>
+                  <div>${esc(project.id)}</div>
+                  <div class="table-actions">
+                    <button class="link-button" data-edit-project-id="${esc(project.id)}" type="button">修改</button>
+                    <button class="link-button" data-activate-project-id="${esc(project.id)}" type="button" ${project.id === activeProjectId ? "disabled" : ""}>切换</button>
+                    ${project.id === "default" ? "" : `<button class="link-button danger-link" data-delete-project-id="${esc(project.id)}" type="button">移除</button>`}
+                  </div>
+                </div>
+              `).join("") || '<div class="settings-table-empty">暂无项目</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+      const newProjectBtnInline = $("newProjectBtnInline");
+      if (newProjectBtnInline) {
+        newProjectBtnInline.addEventListener("click", () => {
+          selectedProjectId = null;
+          projectEditorMode = "create";
+          resetProjectForm(null);
+          renderProjectSettings();
+        });
+      }
+      $("projectList").querySelectorAll("[data-edit-project-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedProjectId = button.dataset.editProjectId;
+          projectEditorMode = "edit";
+          renderProjectSettings();
+        });
+      });
+      $("projectList").querySelectorAll("[data-activate-project-id]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const projectId = button.dataset.activateProjectId;
+          if (!projectId) return;
+          try {
+            await switchProjectContext(projectId);
+            closeSettingsModal();
+          } catch (error) {
+            console.warn(error);
+            window.alert("项目切换失败");
+          }
+        });
+      });
+      $("projectList").querySelectorAll("[data-delete-project-id]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const projectId = button.dataset.deleteProjectId;
+          if (!projectId) return;
+          const project = projects.find((item) => item.id === projectId);
+          if (!window.confirm(`确认移除项目：${project?.name || projectId}？`)) return;
+          try {
+            await submitProjectSettings({ action: "delete", project_id: projectId });
+            projectEditorMode = "closed";
+            resetProjectForm(null);
+            await loadUsers();
+            showSettingsNotice("项目已移除");
+          } catch (error) {
+            console.warn(error);
+            showSettingsNotice("移除项目失败", "error");
+          }
+        });
+      });
+      resetProjectForm(selectedProject);
+      configSection.hidden = projectEditorMode === "closed";
+      configTitle.textContent = projectEditorMode === "create" ? "新建项目" : "项目配置";
+      $("activateProjectBtn").disabled = !selectedProject || selectedProject.id === activeProjectId;
+      $("activateProjectBtn").textContent = selectedProject && selectedProject.id === activeProjectId ? "当前项目已启用" : "切换到当前项目";
+      $("activateProjectBtn").style.display = projectEditorMode === "edit" ? "" : "none";
+      $("cancelProjectConfigBtn").style.display = configSection.hidden ? "none" : "";
+      updateDashboardRefreshUI();
+    }
+
+    async function loadProjectSettings() {
+      const response = await fetch("/api/project-settings", { cache: "no-store" });
+      if (!response.ok) throw new Error("settings load failed");
+      settingsCache = await response.json();
+      sessionCache = {
+        ...(sessionCache || {}),
+        current_user: settingsCache?.current_user || null,
+        current_project_permission: settingsCache?.current_project_permission || null
+      };
+      if (!selectedProjectId || !Array.isArray(settingsCache?.projects) || !settingsCache.projects.some((project) => project.id === selectedProjectId)) {
+        selectedProjectId = null;
+        projectEditorMode = "closed";
+      }
+      renderProjectSettings();
+      if (usersCache) renderUsers();
+      updatePermissionUI();
+      return settingsCache;
+    }
+
+    async function loadSession() {
+      const response = await fetch("/api/session", { cache: "no-store" });
+      if (!response.ok) throw new Error("session load failed");
+      sessionCache = await response.json();
+      updatePermissionUI();
+      return sessionCache;
+    }
+
+    async function submitProjectSettings(payload) {
+      const response = await fetch("/api/project-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || "settings save failed");
+      }
+      settingsCache = await response.json();
+      sessionCache = {
+        ...(sessionCache || {}),
+        current_user: settingsCache?.current_user || sessionCache?.current_user || null,
+        current_project_permission: settingsCache?.current_project_permission || settingsCache?.active_project_permission || sessionCache?.current_project_permission || null
+      };
+      if (payload?.action === "create") {
+        selectedProjectId = settingsCache?.affected_project_id || selectedProjectId;
+      } else if (payload?.action === "activate") {
+        selectedProjectId = settingsCache?.active_project_id || selectedProjectId;
+      } else if (payload?.action === "update") {
+        selectedProjectId = settingsCache?.affected_project_id || selectedProjectId;
+      } else if (payload?.action === "delete") {
+        selectedProjectId = null;
+      }
+      if (settingsCache?.dashboard_state) {
+        stateCache = normState(settingsCache.dashboard_state);
+        render();
+      }
+      renderProjectSettings();
+      if (usersCache) renderUsers();
+      updatePermissionUI();
+      return settingsCache;
+    }
+
+    async function switchProjectContext(projectId) {
+      const response = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: projectId })
+      });
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || "switch project failed");
+      }
+      const payload = await response.json();
+      sessionCache = {
+        ...(sessionCache || {}),
+        ...(payload.session || {})
+      };
+      if (payload.dashboard_state) {
+        stateCache = normState(payload.dashboard_state);
+      }
+      await loadProjectSettings();
+      setupBoardRefreshTimer();
+      render();
+      return payload;
+    }
+
+    async function loadUsers() {
+      const response = await fetch("/api/users", { cache: "no-store" });
+      if (!response.ok) throw new Error("users load failed");
+      usersCache = await response.json();
+      sessionCache = {
+        ...(sessionCache || {}),
+        current_user: usersCache?.current_user || sessionCache?.current_user || null,
+        current_project_permission: settingsCache?.current_project_permission || sessionCache?.current_project_permission || null
+      };
+      renderUsers();
+      return usersCache;
+    }
+
+    function renderUsers() {
+      const users = Array.isArray(usersCache?.users) ? usersCache.users : [];
+      const projects = Array.isArray(settingsCache?.projects) ? settingsCache.projects : [];
+      $("userMeta").textContent = usersCache?.current_user?.username ? `当前登录：${usersCache.current_user.username} · 用户数：${users.length}` : `用户数：${users.length}`;
+      const buildPermissionSummary = (user) => Object.entries(user.project_permissions || {})
+        .map(([projectId, permission]) => {
+          const projectName = projects.find((project) => project.id === projectId)?.name || projectId;
+          return `${projectName}:${permission === "manage" ? "管理" : "查看"}`;
+        })
+        .join("，");
+      const buildAssignedProjectRows = (user) => {
+        const permissionMap = user.project_permissions || {};
+        const assignedIds = Object.keys(permissionMap);
+        if (!assignedIds.length) {
+          return '<div class="sub">当前还没有给这个用户分配任何项目。</div>';
+        }
+        return assignedIds.map((projectId) => {
+          const project = projects.find((item) => item.id === projectId);
+          return `
+            <div class="assigned-project-row" data-assigned-project-row="${esc(user.username)}" data-project-id="${esc(projectId)}">
+              <div class="assigned-project-name">${esc(project?.name || projectId)}</div>
+              <select data-edit-project-permission="${esc(user.username)}" data-project-id="${esc(projectId)}">
+                <option value="manage" ${permissionMap[projectId] === "manage" ? "selected" : ""}>管理</option>
+                <option value="view" ${permissionMap[projectId] === "view" ? "selected" : ""}>查看</option>
+              </select>
+              <button class="link-button danger-link" data-remove-project-assignment="${esc(user.username)}" data-project-id="${esc(projectId)}" type="button">移除</button>
+            </div>
+          `;
+        }).join("");
+      };
+      const buildAddProjectOptions = (user) => {
+        const permissionMap = user.project_permissions || {};
+        const availableProjects = projects.filter((project) => !(project.id in permissionMap));
+        if (!availableProjects.length) {
+          return '<div class="sub">全部项目都已经分配给该用户了。</div>';
+        }
+        return `
+          <div class="project-assignment-adder">
+            <select data-add-project-id="${esc(user.username)}">
+              <option value="">请选择项目</option>
+              ${availableProjects.map((project) => `<option value="${esc(project.id)}">${esc(project.name)}</option>`).join("")}
+            </select>
+            <select data-add-project-permission="${esc(user.username)}">
+              <option value="view">查看</option>
+              <option value="manage">管理</option>
+            </select>
+            <button class="primary" data-add-project-assignment="${esc(user.username)}" type="button">添加项目</button>
+          </div>
+        `;
+      };
+      const buildEditModules = (user) => `
+        <div class="permission-module-list">
+          <section class="permission-module">
+            <div class="permission-module-head">
+              <strong>项目权限</strong>
+              <div class="sub">先展示已分配项目，你可以修改权限，也可以继续给用户新增项目；未分配项目时，用户登录后显示空白看板。</div>
+            </div>
+            <div class="permission-subsection">
+              <strong>已分配项目</strong>
+              <div class="assigned-project-list">${buildAssignedProjectRows(user)}</div>
+            </div>
+            <div class="permission-subsection">
+              <strong>新增项目</strong>
+              ${projects.length ? buildAddProjectOptions(user) : `<div class="sub">暂无可分配项目，请先在项目管理中创建项目。</div>`}
+            </div>
+          </section>
+        </div>
+      `;
+      const buildCreateModules = () => `
+        <div class="permission-module-list">
+          <section class="permission-module">
+            <div class="permission-module-head">
+              <strong>项目权限</strong>
+              <div class="sub">创建用户后可以先不分配项目；如果这里不选任何项目，用户登录后仅显示空白主页。</div>
+            </div>
+            <div class="permission-grid">${projects.map((project) => `
+              <label class="permission-row">
+                <span>${esc(project.name)}</span>
+                <select data-project-permission="${esc(project.id)}">
+                  <option value="">不分配</option>
+                  <option value="view">查看</option>
+                  <option value="manage">管理</option>
+                </select>
+              </label>
+            `).join("") || `<div class="sub">暂无可分配项目，请先在项目管理中创建项目。</div>`}</div>
+          </section>
+        </div>
+      `;
+      $("userList").innerHTML = `
+        <div class="user-table-shell">
+          <div class="settings-table-toolbar">
+            <button id="toggleCreateUserBtn" class="primary" type="button">添加用户</button>
+          </div>
+          <div class="settings-table">
+            <div class="settings-table-head settings-table-row user-table-row">
+              <div>状态</div>
+              <div>用户名</div>
+              <div>角色</div>
+              <div>项目权限</div>
+              <div>操作</div>
+            </div>
+            <div class="settings-table-body">
+              ${users.map((user) => `
+                <div class="settings-table-row user-table-row">
+                  <div>
+                    <button
+                      class="status-switch ${user.enabled !== false ? "is-active" : ""}"
+                      data-toggle-user-status="${esc(user.username)}"
+                      type="button"
+                      ${user.role === "system_admin" ? "disabled" : ""}
+                      aria-label="${user.enabled !== false ? "当前已启用" : "当前已停用"}"
+                    >
+                      <span class="status-switch-track"></span>
+                      <span class="status-switch-thumb"></span>
+                    </button>
+                  </div>
+                  <div class="table-primary-cell">
+                    <strong class="user-cell-main">${esc(user.username)}</strong>
+                    <span>${esc(user.enabled !== false ? "当前可登录" : "已停用，无法登录")}</span>
+                  </div>
+                  <div>${esc(user.role === "system_admin" ? "系统管理员" : "项目用户")}</div>
+                  <div class="table-wrap-cell">${esc(user.role === "system_admin" ? "系统管理员 / 全部项目" : (buildPermissionSummary(user) || "未分配项目"))}</div>
+                  <div class="table-actions">
+                    ${user.role === "system_admin" ? "" : `<button class="link-button" data-edit-user="${esc(user.username)}" type="button">修改</button>`}
+                    <button class="link-button" data-show-password="${esc(user.username)}" data-password="${esc(user.password_plain || "未记录")}" type="button">密码</button>
+                  </div>
+                </div>
+                <div class="table-inline-panel ${user.role === "system_admin" ? "system-user" : ""}" id="passwordPanel_${esc(user.username)}" hidden>
+                  <div class="user-password-inline">
+                    <span class="user-password-label">密码</span>
+                    <code>${esc(user.password_plain || "未记录")}</code>
+                  </div>
+                </div>
+                ${user.role === "system_admin" ? "" : `
+                <div class="table-inline-panel" id="editPanel_${esc(user.username)}" hidden>
+                  <div class="user-row-editor">
+                    ${buildEditModules(user)}
+                    <div class="settings-actions">
+                      <button class="primary" data-save-user="${esc(user.username)}" type="button">保存</button>
+                    </div>
+                  </div>
+                </div>
+                `}
+              `).join("") || '<div class="settings-table-empty">暂无用户</div>'}
+            </div>
+          </div>
+          <div id="createUserPanel" class="user-modal" hidden>
+            <div class="user-modal-card">
+              <div class="settings-section-head">
+                <strong>添加用户</strong>
+                <button id="closeCreateUserBtn" type="button">关闭</button>
+              </div>
+              <div class="project-form">
+                <label><span>用户名</span><input id="newUsernameInput" type="text" placeholder="请输入用户名" autocomplete="off"></label>
+                <label><span>密码</span><input id="newPasswordInput" type="password" placeholder="请输入密码" autocomplete="new-password"></label>
+              </div>
+              ${buildCreateModules()}
+              <div class="settings-actions">
+                <button id="createUserBtn" class="primary" type="button">保存账户</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      $("userList").querySelectorAll("[data-edit-user]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const username = button.getAttribute("data-edit-user");
+          $("userList").querySelectorAll(".user-row-editor").forEach((panel) => {
+            if (panel.id !== `editPanel_${username}`) panel.hidden = true;
+          });
+          const panel = document.getElementById(`editPanel_${username}`);
+          if (panel) panel.hidden = !panel.hidden;
+        });
+      });
+      $("userList").querySelectorAll("[data-show-password]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const username = button.getAttribute("data-show-password");
+          $("userList").querySelectorAll("[id^='passwordPanel_']").forEach((panel) => {
+            if (panel.id !== `passwordPanel_${username}`) panel.hidden = true;
+          });
+          const panel = document.getElementById(`passwordPanel_${username}`);
+          if (panel) panel.hidden = !panel.hidden;
+        });
+      });
+      $("userList").querySelectorAll("[data-save-user]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const username = button.getAttribute("data-save-user");
+          const permissions = {};
+          document.querySelectorAll(`[data-edit-project-permission="${username}"]`).forEach((node) => {
+            const projectId = node.getAttribute("data-project-id");
+            if (node.value) permissions[projectId] = node.value;
+          });
+          try {
+            const response = await fetch("/api/users", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "update_permissions", username, project_permissions: permissions })
+            });
+            if (!response.ok) throw new Error("update user failed");
+            usersCache = await response.json();
+            renderUsers();
+            showSettingsNotice("用户权限已保存");
+            const panel = document.getElementById(`editPanel_${username}`);
+            if (panel) panel.hidden = true;
+          } catch (error) {
+            console.warn(error);
+            showSettingsNotice("更新权限失败", "error");
+          }
+        });
+      });
+      $("userList").querySelectorAll("[data-toggle-user-status]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          if (button.disabled) return;
+          const username = button.getAttribute("data-toggle-user-status");
+          const currentUser = users.find((item) => item.username === username);
+          if (!username || !currentUser) return;
+          try {
+            const response = await fetch("/api/users", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "update_status", username, enabled: !(currentUser.enabled !== false) })
+            });
+            if (!response.ok) throw new Error("update user status failed");
+            usersCache = await response.json();
+            renderUsers();
+            showSettingsNotice(currentUser.enabled !== false ? "用户已停用，无法登录" : "用户已启用");
+          } catch (error) {
+            console.warn(error);
+            showSettingsNotice("更新用户状态失败", "error");
+          }
+        });
+      });
+      $("userList").querySelectorAll("[data-remove-project-assignment]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const username = button.getAttribute("data-remove-project-assignment");
+          const projectId = button.getAttribute("data-project-id");
+          const row = document.querySelector(`[data-assigned-project-row="${username}"][data-project-id="${projectId}"]`);
+          if (row) row.remove();
+          if (!document.querySelector(`[data-assigned-project-row="${username}"]`)) {
+            const panel = document.querySelector(`#editPanel_${CSS.escape(username)} .assigned-project-list`);
+            if (panel) panel.innerHTML = '<div class="sub">当前还没有给这个用户分配任何项目。</div>';
+          }
+        });
+      });
+      $("userList").querySelectorAll("[data-add-project-assignment]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const username = button.getAttribute("data-add-project-assignment");
+          const projectSelect = document.querySelector(`[data-add-project-id="${username}"]`);
+          const permissionSelect = document.querySelector(`[data-add-project-permission="${username}"]`);
+          const projectId = projectSelect?.value || "";
+          const permission = permissionSelect?.value || "view";
+          if (!projectId) {
+            showSettingsNotice("请先选择项目", "error");
+            return;
+          }
+          const projectName = projects.find((project) => project.id === projectId)?.name || projectId;
+          const list = document.querySelector(`#editPanel_${CSS.escape(username)} .assigned-project-list`);
+          if (!list) return;
+          const placeholder = list.querySelector(".sub");
+          if (placeholder) placeholder.remove();
+          list.insertAdjacentHTML("beforeend", `
+            <div class="assigned-project-row" data-assigned-project-row="${esc(username)}" data-project-id="${esc(projectId)}">
+              <div class="assigned-project-name">${esc(projectName)}</div>
+              <select data-edit-project-permission="${esc(username)}" data-project-id="${esc(projectId)}">
+                <option value="manage" ${permission === "manage" ? "selected" : ""}>管理</option>
+                <option value="view" ${permission === "view" ? "selected" : ""}>查看</option>
+              </select>
+              <button class="link-button danger-link" data-remove-project-assignment="${esc(username)}" data-project-id="${esc(projectId)}" type="button">移除</button>
+            </div>
+          `);
+          const selectedOption = projectSelect.querySelector(`option[value="${projectId}"]`);
+          if (selectedOption) selectedOption.remove();
+          projectSelect.value = "";
+          const removeBtn = list.querySelector(`[data-remove-project-assignment="${username}"][data-project-id="${projectId}"]`);
+          if (removeBtn) {
+            removeBtn.addEventListener("click", () => {
+              const row = document.querySelector(`[data-assigned-project-row="${username}"][data-project-id="${projectId}"]`);
+              if (row) row.remove();
+              if (!document.querySelector(`[data-assigned-project-row="${username}"]`)) {
+                list.innerHTML = '<div class="sub">当前还没有给这个用户分配任何项目。</div>';
+              }
+              if (projectSelect && !projectSelect.querySelector(`option[value="${projectId}"]`)) {
+                projectSelect.insertAdjacentHTML("beforeend", `<option value="${esc(projectId)}">${esc(projectName)}</option>`);
+              }
+            });
+          }
+        });
+      });
+      const createUserBtn = $("createUserBtn");
+      const toggleCreateUserBtn = $("toggleCreateUserBtn");
+      const closeCreateUserBtn = $("closeCreateUserBtn");
+      if (toggleCreateUserBtn) {
+        toggleCreateUserBtn.addEventListener("click", () => {
+          const panel = $("createUserPanel");
+          if (!panel) return;
+          panel.hidden = false;
+        });
+      }
+      if (closeCreateUserBtn) {
+        closeCreateUserBtn.addEventListener("click", () => {
+          const panel = $("createUserPanel");
+          if (panel) panel.hidden = true;
+        });
+      }
+      if (createUserBtn) {
+        createUserBtn.addEventListener("click", async () => {
+          const username = ($("newUsernameInput").value || "").trim();
+          const password = $("newPasswordInput").value || "";
+          if (!username || !password) {
+            showSettingsNotice("请输入账号和密码", "error");
+            return;
+          }
+          const permissions = {};
+          document.querySelectorAll("[data-project-permission]").forEach((node) => {
+            if (node.value) permissions[node.getAttribute("data-project-permission")] = node.value;
+          });
+          try {
+            const response = await fetch("/api/users", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "create", username, password, project_permissions: permissions })
+            });
+            if (!response.ok) throw new Error("create user failed");
+            usersCache = await response.json();
+            renderUsers();
+            showSettingsNotice("账号已创建");
+          } catch (error) {
+            console.warn(error);
+            showSettingsNotice("创建账号失败", "error");
+          }
+        });
+      }
+    }
+
+    function normalizeWidget(widget) {
+      return {
+        ...widget,
+        size: ["small", "medium", "large"].includes(widget?.size) ? widget.size : "medium",
+        show_labels: Boolean(widget?.show_labels),
+        chart_type: widget?.chart_type || "line",
+        x_labels: Array.isArray(widget?.x_labels) ? widget.x_labels : [],
+        series: Array.isArray(widget?.series) ? widget.series : [],
+        table_columns: Array.isArray(widget?.table_columns) ? widget.table_columns : [],
+        table_rows: Array.isArray(widget?.table_rows) ? widget.table_rows : []
+      };
+    }
+
+    function isRefreshableWidget(widget) {
+      if (!["event_analysis", "retention_analysis", "funnel_analysis", "sql_analysis"].includes(widget?.model)) {
+        return false;
+      }
+      const payload = widget.edit_payload;
+      if (!payload || typeof payload !== "object") {
+        return false;
+      }
+      if (widget.model === "event_analysis") {
+        return Array.isArray(payload.query_rows) && payload.query_rows.length > 0;
+      }
+      if (widget.model === "retention_analysis") {
+        return Boolean(payload.start_event || payload.end_event);
+      }
+      if (widget.model === "funnel_analysis") {
+        return Array.isArray(payload.steps) && payload.steps.length > 0;
+      }
+      if (widget.model === "sql_analysis") {
+        return Boolean(String(payload.sql || "").trim());
+      }
+      return false;
+    }
+
+    function normalizeText(value) {
+      return value == null ? "" : String(value);
+    }
+
+    function normalizeRefreshInterval(value) {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || parsed <= 0) return 60;
+      return Math.max(1, Math.round(parsed));
+    }
+
+    function normState(payload) {
+      const boards = (Array.isArray(payload?.boards) ? payload.boards : []).filter(Boolean).map((b, i) => ({
+        id: String(b.id || `board_${i}`),
+        name: normalizeText(b.name || `board_${i + 1}`),
+        widgets: Array.isArray(b.widgets) ? b.widgets.map(normalizeWidget) : [],
+        created_at: String(b.created_at || ""),
+        user_filter_group: normalizeFilterGroup(b.user_filter_group, "user"),
+        visibility: normalizeBoardVisibility(b.visibility)
+      }));
+      if (!boards.length && payload?.allow_empty) {
+        return {
+          boards: [],
+          activeBoardId: "",
+          refresh_interval_minutes: normalizeRefreshInterval(payload?.refresh_interval_minutes || 60),
+          allow_empty: true,
+          empty_state_reason: String(payload?.empty_state_reason || "")
+        };
+      }
+      if (!boards.length) {
+        return {
+          boards: [{ id: "board_default", name: "\u9ed8\u8ba4\u770b\u677f", widgets: [], created_at: new Date(0).toISOString(), user_filter_group: { logic: "and", conditions: [] }, visibility: { mode: "all", usernames: [] } }],
+          activeBoardId: "board_default",
+          refresh_interval_minutes: normalizeRefreshInterval(payload?.refresh_interval_minutes || 60)
+        };
+      }
+      let active = String(payload?.activeBoardId || boards[0].id);
+      if (!boards.some((b) => b.id === active)) active = boards[0].id;
+      return {
+        boards,
+        activeBoardId: active,
+        refresh_interval_minutes: normalizeRefreshInterval(payload?.refresh_interval_minutes || 60)
+      };
+    }
+
+    async function loadState() {
+      const response = await fetch("/api/dashboard-state", { cache: "no-store" });
+      if (!response.ok) throw new Error("load failed");
+      stateCache = normState(await response.json());
+      return stateCache;
+    }
+
+    async function saveState(state, opt = {}) {
+      const response = await fetch("/api/dashboard-state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(normState(state)),
+        keepalive: Boolean(opt.keepalive)
+      });
+      if (!response.ok) throw new Error("save failed");
+      stateCache = normState(await response.json());
+      return stateCache;
+    }
+
+    function ensureState() {
+      if (!stateCache) stateCache = normState(null);
+      return stateCache;
+    }
+
+    function activeBoard(state = ensureState()) {
+      return state.boards.find((b) => b.id === state.activeBoardId) || state.boards[0] || null;
+    }
+
+    function updateDashboardRefreshUI() {
+      const selectEl = $("dashboardRefreshIntervalSelect");
+      const buttonEl = $("saveDashboardRefreshIntervalBtn");
+      const metaEl = $("dashboardRefreshMeta");
+      if (!selectEl || !buttonEl || !metaEl) return;
+      const currentInterval = normalizeRefreshInterval(ensureState()?.refresh_interval_minutes || 60);
+      selectEl.value = String(currentInterval);
+      const activeProjectId = settingsCache?.active_project_id || sessionCache?.active_project_id || "";
+      const selectedMatchesActive = !selectedProjectId || !activeProjectId || selectedProjectId === activeProjectId;
+      const canManage = canManageCurrentProject();
+      selectEl.disabled = !canManage || !selectedMatchesActive;
+      buttonEl.disabled = !canManage || !selectedMatchesActive;
+      metaEl.textContent = selectedMatchesActive
+        ? `当前项目看板将按 ${currentInterval} 分钟自动刷新一次`
+        : "仅支持配置当前启用项目的看板刷新周期，切换到该项目后可修改";
+    }
+
+    function setupBoardRefreshTimer() {
+      if (boardRefreshTimer) {
+        window.clearInterval(boardRefreshTimer);
+        boardRefreshTimer = null;
+      }
+      const intervalMinutes = normalizeRefreshInterval(ensureState()?.refresh_interval_minutes || 60);
+      boardRefreshTimer = window.setInterval(() => {
+        if (document.visibilityState !== "visible") return;
+        refreshBoardData("schedule").catch(console.warn);
+      }, intervalMinutes * 60 * 1000);
+      updateDashboardRefreshUI();
+    }
+
+    async function saveDashboardRefreshInterval() {
+      const response = await fetch("/api/dashboard-refresh-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          refresh_interval_minutes: Number($("dashboardRefreshIntervalSelect")?.value || 60)
+        })
+      });
+      if (!response.ok) throw new Error("save dashboard refresh interval failed");
+      const payload = await response.json();
+      const state = ensureState();
+      state.refresh_interval_minutes = normalizeRefreshInterval(payload?.refresh_interval_minutes || 60);
+      stateCache = normState(state);
+      setupBoardRefreshTimer();
+      return stateCache.refresh_interval_minutes;
+    }
+
+    function fmt(v) {
+      if (!v) return "";
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return "";
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function toDateTimeLocalValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    function getPresetRange(preset) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      const endOfYesterday = new Date(startOfToday.getTime() - 60 * 1000);
+      const startOfYesterday = new Date(endOfYesterday.getFullYear(), endOfYesterday.getMonth(), endOfYesterday.getDate(), 0, 0, 0);
+      if (preset === "today") return { start: startOfToday, end: now };
+      if (preset === "yesterday") return { start: startOfYesterday, end: endOfYesterday };
+      if (preset === "last7") {
+        const start = new Date(startOfToday);
+        start.setDate(start.getDate() - 7);
+        return { start, end: endOfYesterday };
+      }
+      if (preset === "last14") {
+        const start = new Date(startOfToday);
+        start.setDate(start.getDate() - 14);
+        return { start, end: endOfYesterday };
+      }
+      return null;
+    }
+
+    function resolveTimeWindow(editPayload) {
+      const preset = String(editPayload?.time_preset || "custom");
+      const range = getPresetRange(preset);
+      if (range) {
+        return {
+          time_preset: preset,
+          start_time: toDateTimeLocalValue(range.start),
+          end_time: toDateTimeLocalValue(range.end)
+        };
+      }
+      return {
+        time_preset: preset,
+        start_time: String(editPayload?.start_time || ""),
+        end_time: String(editPayload?.end_time || "")
+      };
+    }
+
+    function isDynamicTimeWidget(widget) {
+      const preset = String(widget?.edit_payload?.time_preset || "custom");
+      return ["today", "yesterday", "last7", "last14"].includes(preset);
+    }
+
+    function formatFieldLabel(fieldName) {
+      if (!fieldName) return "";
+      if (fieldName === "user_id") return "用户ID / user_id";
+      return fieldName;
+    }
+
+    async function loadDashboardUserFields() {
+      if (dashboardUserFields.length) return dashboardUserFields;
+      if (!dashboardUserFieldsPromise) {
+        dashboardUserFieldsPromise = fetch("/api/event-management-schema?source=users")
+          .then((response) => {
+            if (!response.ok) throw new Error("用户属性字段加载失败");
+            return response.json();
+          })
+          .then((rows) => {
+            dashboardUserFields = rows.filter((item) => item.col_name && item.col_name !== "props");
+            dashboardUserFieldsLoaded = true;
+            return dashboardUserFields;
+          })
+          .finally(() => {
+            dashboardUserFieldsPromise = null;
+          });
+      }
+      return dashboardUserFieldsPromise;
+    }
+
+    async function renderDashboardUserFilters(board) {
+      if (!board) {
+        $("dashboardUserFilterRows").innerHTML = '<div class="sub">当前没有可配置的看板。</div>';
+        $("dashboardUserFilterLogicField").style.display = "none";
+        return;
+      }
+      const group = normalizeFilterGroup(board?.user_filter_group, "user");
+      board.user_filter_group = group;
+      $("dashboardUserFilterLogic").value = group.logic;
+      $("dashboardUserFilterLogicField").style.display = "none";
+      const fields = dashboardUserFields;
+      const rowsEl = $("dashboardUserFilterRows");
+      if (!group.conditions.length) {
+        rowsEl.innerHTML = '<div class="meta">未设置用户属性筛选</div>';
+        if (!fields.length && !dashboardUserFieldsLoaded) loadDashboardUserFields().catch(console.warn);
+        return;
+      }
+      rowsEl.innerHTML = group.conditions.map((condition, index) => `
+        <div class="global-filter-row ${index > 0 ? "has-connector" : ""}" data-filter-id="${esc(condition.id)}">
+          ${index === 0 ? "" : `
+            <label>连接
+              <select data-role="filter-connector">${connectorOptions(condition.connector || group.logic || "and")}</select>
+            </label>
+          `}
+          <label>字段
+            <select data-role="filter-field">
+              <option value="">请选择字段</option>
+              ${fields.map((item) => {
+                const rawName = item.col_name || "";
+                const displayName = item.display_name || formatFieldLabel(rawName);
+                const label = displayName === rawName ? formatFieldLabel(rawName) : `${displayName} / ${formatFieldLabel(rawName)}`;
+                return `<option value="${esc(rawName)}" ${rawName === condition.field ? "selected" : ""}>${esc(label)}</option>`;
+              }).join("")}
+            </select>
+          </label>
+          <label>运算符
+            <select data-role="filter-operator">${operatorOptions(condition.operator)}</select>
+          </label>
+          <label>值
+            <input
+              data-role="filter-value"
+              type="text"
+              name="dashboard_user_filter_${esc(condition.id)}"
+              value="${esc(condition.value)}"
+              placeholder="例如 1234"
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+            >
+          </label>
+          <button data-role="filter-remove" type="button">删除</button>
+        </div>
+      `).join("");
+
+      rowsEl.querySelectorAll("[data-filter-id]").forEach((rowEl) => {
+        rowEl.querySelector('[data-role="filter-connector"]')?.addEventListener("change", async () => {
+          await persistDashboardUserFiltersFromDom();
+        });
+        rowEl.querySelector('[data-role="filter-field"]').addEventListener("change", async (event) => {
+          await persistDashboardUserFiltersFromDom();
+        });
+        rowEl.querySelector('[data-role="filter-operator"]').addEventListener("change", async (event) => {
+          await persistDashboardUserFiltersFromDom();
+        });
+        rowEl.querySelector('[data-role="filter-value"]').addEventListener("input", async (event) => {
+          await persistDashboardUserFiltersFromDom();
+        });
+        rowEl.querySelector('[data-role="filter-remove"]').addEventListener("click", async () => {
+          rowEl.remove();
+          const { state } = syncDashboardUserFiltersFromDom();
+          await saveState(state, { silent: true });
+          await renderDashboardUserFilters(activeBoard(ensureState()));
+        });
+      });
+      if (!fields.length && !dashboardUserFieldsLoaded) {
+        loadDashboardUserFields()
+          .then(() => renderDashboardUserFilters(activeBoard(ensureState())))
+          .catch(console.warn);
+      }
+    }
+
+    function syncDashboardUserFiltersFromDom() {
+      const state = ensureState();
+      const board = activeBoard(state);
+      if (!board) {
+        return { state, board: null, group: { logic: "and", conditions: [] } };
+      }
+      const currentGroup = normalizeFilterGroup(board.user_filter_group, "user");
+      const rowsEl = $("dashboardUserFilterRows");
+      const rowEls = rowsEl ? Array.from(rowsEl.querySelectorAll("[data-filter-id]")) : [];
+      const conditions = rowEls.map((rowEl) => ({
+        id: rowEl.dataset.filterId || uid("filter"),
+        source: "user",
+        connector: rowEl.querySelector('[data-role="filter-connector"]')?.value === "or" ? "or" : "and",
+        field: rowEl.querySelector('[data-role="filter-field"]')?.value || "",
+        operator: rowEl.querySelector('[data-role="filter-operator"]')?.value || "=",
+        value: rowEl.querySelector('[data-role="filter-value"]')?.value ?? ""
+      }));
+      board.user_filter_group = {
+        logic: $("dashboardUserFilterLogic")?.value === "or" ? "or" : currentGroup.logic,
+        conditions
+      };
+      $("dashboardUserFilterLogicField").style.display = "none";
+      return { state, board, group: board.user_filter_group };
+    }
+
+    async function persistDashboardUserFiltersFromDom() {
+      dashboardUserFilterSaveQueue = dashboardUserFilterSaveQueue
+        .catch(() => {})
+        .then(async () => {
+          const { state } = syncDashboardUserFiltersFromDom();
+          if (!activeBoard(state)) return;
+          await saveState(state, { silent: true });
+        });
+      await dashboardUserFilterSaveQueue;
+    }
+
+    function getGroupByLabel(groupByValue) {
+      if (groupByValue === "event_date") return "日期";
+      return formatFieldLabel(groupByValue);
+    }
+
+    function formatSeriesValue(key, value, formatType = "decimal") {
+      if (key === "formula_result") {
+        const numericValue = Number(value);
+        if (!Number.isFinite(numericValue)) return "";
+        if (formatType === "integer") return String(Math.round(numericValue));
+        if (formatType === "percent") return `${(numericValue * 100).toFixed(4)}%`;
+        return numericValue.toFixed(2);
+      }
+      return value == null || !Number.isFinite(Number(value)) ? "" : Number(value).toFixed(2);
+    }
+
+    function validateFormula(formula) {
+      if (!formula.trim()) return true;
+      return /^[A-Z0-9+\-*/().\s]+$/.test(formula);
+    }
+
+    async function refreshEventWidget(widget, dashboardUserFilterGroup = null) {
+      const payload = widget.edit_payload || {};
+      const timeWindow = resolveTimeWindow(payload);
+      const queryRows = Array.isArray(payload.query_rows) ? payload.query_rows : [];
+      if (!queryRows.length) return widget;
+
+      const buildParams = () => {
+        const params = new URLSearchParams();
+        if (timeWindow.start_time) params.set("start_time", timeWindow.start_time);
+        if (timeWindow.end_time) params.set("end_time", timeWindow.end_time);
+        return params;
+      };
+
+      const queryResults = new Map();
+      await Promise.all(queryRows.map(async (row) => {
+        if (!row.event || !row.aggColumn || !row.aggMethod) return;
+        const params = buildParams();
+        params.set("event", row.event);
+        params.set("agg_column", row.aggColumn);
+        params.set("agg_method", row.aggMethod);
+        params.set("group_by", payload.group_by || "event_date");
+        if (row.filterColumn && row.filterValue !== "") {
+          params.set("filter_column", row.filterColumn);
+          params.set("filter_operator", row.filterOperator || "=");
+          params.set("filter_value", row.filterValue);
+        }
+        if (row.filter_group?.conditions?.length) {
+          params.set("filter_group", JSON.stringify(row.filter_group));
+        }
+        const userFilterGroup = combineFilterGroups(payload.user_filter_group, dashboardUserFilterGroup);
+        if (userFilterGroup.conditions.length) {
+          params.set("user_filter_group", JSON.stringify(userFilterGroup));
+        }
+        const response = await fetch(`/api/events-query?${params.toString()}`);
+        if (!response.ok) throw new Error("event widget refresh failed");
+        queryResults.set(row.alias, await response.json());
+      }));
+
+      const allKeys = new Set();
+      queryRows.forEach((row) => {
+        (queryResults.get(row.alias) || []).forEach((item) => {
+          if (item.group_key !== undefined && item.group_key !== null) {
+            allKeys.add(String(item.group_key));
+          }
+        });
+      });
+
+      const mergedRows = Array.from(allKeys)
+        .sort()
+        .map((groupKey) => {
+          const result = { group_key: groupKey };
+          queryRows.forEach((row) => {
+            const current = (queryResults.get(row.alias) || []).find((item) => String(item.group_key) === groupKey);
+            result[row.alias] = current ? Number(current.value) || 0 : 0;
+          });
+          return result;
+        });
+
+      const formula = String(payload.formula || "").trim();
+      if (formula) {
+        if (!validateFormula(formula)) throw new Error("invalid formula");
+        const aliases = queryRows.map((row) => row.alias);
+        const evaluator = new Function(...aliases, `return ${formula};`);
+        mergedRows.forEach((row) => {
+          const values = aliases.map((alias) => row[alias] || 0);
+          const result = evaluator(...values);
+          row.formula_result = Number.isFinite(Number(result)) ? Number(result) : null;
+        });
+      }
+
+      let series = queryRows.map((row, index) => ({
+        key: row.alias,
+        label: `${row.alias}: ${row.event} / ${row.aggColumn} / ${row.aggMethod}`,
+        color: widget.series?.[index]?.color || ["#15356f", "#4368a6", "#111827", "#7c89a3"][index % 4],
+        values: mergedRows.map((item) => Number(item[row.alias]) || 0)
+      }));
+
+      const hasFormula = formula && mergedRows.some((row) => row.formula_result !== undefined);
+      if (hasFormula) {
+        const formulaSeries = {
+          key: "formula_result",
+          label: `公式结果: ${formula}`,
+          color: "#000000",
+          values: mergedRows.map((item) => item.formula_result == null ? null : Number(item.formula_result))
+        };
+        if (payload.display_mode === "formula_only") {
+          series = [formulaSeries];
+        } else if (payload.display_mode === "formula_first") {
+          series = [formulaSeries].concat(series);
+        }
+      } else if (payload.display_mode === "formula_only") {
+        series = [];
+      }
+
+      const nextWidget = {
+        ...widget,
+        x_labels: mergedRows.map((item) => String(item.group_key ?? "")),
+        series,
+        card_metric: null,
+        saved_at: new Date().toISOString()
+      };
+
+      if (payload.chart_type === "card") {
+        const primarySeries = series.find((item) => item.values.some((value) => value !== null && Number.isFinite(Number(value))));
+        if (primarySeries && mergedRows.length) {
+          const latestIndex = [...primarySeries.values]
+            .map((value, index) => ({ value, index }))
+            .filter((item) => item.value !== null && Number.isFinite(Number(item.value)))
+            .map((item) => item.index)
+            .pop();
+          if (latestIndex !== undefined) {
+            const latestValue = Number(primarySeries.values[latestIndex]) || 0;
+            let previousValue = null;
+            for (let index = latestIndex - 1; index >= 0; index -= 1) {
+              const current = primarySeries.values[index];
+              if (current !== null && Number.isFinite(Number(current))) {
+                previousValue = Number(current);
+                break;
+              }
+            }
+            const diff = previousValue === null ? null : latestValue - previousValue;
+            const diffRate = previousValue === null || previousValue === 0 ? null : diff / previousValue;
+            nextWidget.card_metric = {
+              label: primarySeries.label,
+              color: primarySeries.color,
+              latestLabel: mergedRows[latestIndex]?.group_key ?? "",
+              latestValue,
+              previousValue,
+              diff,
+              diffRate
+            };
+          }
+        }
+      }
+
+      nextWidget.edit_payload = { ...payload, ...timeWindow };
+      return nextWidget;
+    }
+
+    async function refreshRetentionWidget(widget, dashboardUserFilterGroup = null) {
+      const payload = widget.edit_payload || {};
+      const timeWindow = resolveTimeWindow(payload);
+      const params = new URLSearchParams();
+      if (payload.start_event) params.set("start_event", payload.start_event);
+      if (payload.end_event) params.set("end_event", payload.end_event);
+      if (timeWindow.start_time) params.set("start_time", timeWindow.start_time);
+      if (timeWindow.end_time) params.set("end_time", timeWindow.end_time);
+      params.set("max_day", payload.max_day || "7");
+      if (payload.start_filter_column && payload.start_filter_value !== "") {
+        params.set("start_filter_column", payload.start_filter_column);
+        params.set("start_filter_operator", payload.start_filter_operator || "=");
+        params.set("start_filter_value", payload.start_filter_value);
+      }
+      if (payload.end_filter_column && payload.end_filter_value !== "") {
+        params.set("end_filter_column", payload.end_filter_column);
+        params.set("end_filter_operator", payload.end_filter_operator || "=");
+        params.set("end_filter_value", payload.end_filter_value);
+      }
+      if (payload.start_filter_group?.conditions?.length) {
+        params.set("start_filter_group", JSON.stringify(payload.start_filter_group));
+      }
+      if (payload.end_filter_group?.conditions?.length) {
+        params.set("end_filter_group", JSON.stringify(payload.end_filter_group));
+      }
+      const userFilterGroup = combineFilterGroups(payload.user_filter_group, dashboardUserFilterGroup);
+      if (userFilterGroup.conditions.length) {
+        params.set("user_filter_group", JSON.stringify(userFilterGroup));
+      }
+
+      const response = await fetch(`/api/retention-query?${params.toString()}`);
+      if (!response.ok) throw new Error("retention widget refresh failed");
+      const retentionRows = await response.json();
+      const selectedDay = payload.display_day === "" || payload.display_day == null ? 1 : Math.max(0, Math.min(Number(payload.display_day), 30));
+
+      let displayRows = [];
+      if (payload.display_mode === "cohort_day") {
+        displayRows = retentionRows
+          .filter((row) => Number(row.day_offset) === selectedDay)
+          .map((row) => ({
+            x_label: row.cohort_date,
+            retention_rate: Number(row.retention_rate) || 0
+          }))
+          .sort((a, b) => String(a.x_label).localeCompare(String(b.x_label)));
+      } else {
+        const grouped = new Map();
+        retentionRows.forEach((row) => {
+          const day = Number(row.day_offset);
+          if (!grouped.has(day)) grouped.set(day, { retained_users: 0, cohort_users: 0 });
+          const current = grouped.get(day);
+          current.retained_users += Number(row.retained_users) || 0;
+          current.cohort_users += Number(row.cohort_users) || 0;
+        });
+        displayRows = Array.from(grouped.entries())
+          .sort((a, b) => a[0] - b[0])
+          .map(([day, value]) => ({
+            x_label: `D${day}`,
+            retention_rate: value.cohort_users ? value.retained_users / value.cohort_users : 0
+          }));
+      }
+
+      return {
+        ...widget,
+        x_labels: displayRows.map((row) => String(row.x_label ?? "")),
+        series: [{
+          key: "retention_rate",
+          label: payload.display_mode === "cohort_day" ? `${selectedDay}日留存率` : "留存率",
+          color: widget.series?.[0]?.color || "#15356f",
+          values: displayRows.map((row) => Number(row.retention_rate) || 0)
+        }],
+        edit_payload: { ...payload, ...timeWindow },
+        saved_at: new Date().toISOString()
+      };
+    }
+
+    async function refreshFunnelWidget(widget, dashboardUserFilterGroup = null) {
+      const payload = widget.edit_payload || {};
+      const timeWindow = resolveTimeWindow(payload);
+      const params = new URLSearchParams();
+      if (timeWindow.start_time) params.set("start_time", timeWindow.start_time);
+      if (timeWindow.end_time) params.set("end_time", timeWindow.end_time);
+      params.set("window_value", payload.window_value || "7");
+      params.set("window_unit", payload.window_unit || "day");
+      const userFilterGroup = combineFilterGroups(payload.user_filter_group, dashboardUserFilterGroup);
+      if (userFilterGroup.conditions.length) {
+        params.set("user_filter_group", JSON.stringify(userFilterGroup));
+      }
+      const steps = Array.isArray(payload.steps) ? payload.steps : [];
+      steps.forEach((step) => {
+        params.append("step_name", step.step_name || "");
+        params.append("step_event", step.event || "");
+        params.append("step_filter_column", step.filter_column || "");
+        params.append("step_filter_operator", step.filter_operator || "=");
+        params.append("step_filter_value", step.filter_value || "");
+        params.append("step_filter_group", JSON.stringify(step.filter_group || { logic: "and", conditions: [] }));
+      });
+
+      const response = await fetch(`/api/funnel-query?${params.toString()}`);
+      if (!response.ok) throw new Error("funnel widget refresh failed");
+      const result = await response.json();
+
+      if (payload.display_mode === "daily") {
+        const stepIndex = Number(payload.display_step || 1);
+        const rows = (result.daily || [])
+          .filter((item) => Number(item.step_index) === stepIndex)
+          .sort((a, b) => String(a.cohort_date).localeCompare(String(b.cohort_date)));
+        const selectedStep = rows[0]?.step_name || `${steps[stepIndex - 1]?.step_name || `步骤${stepIndex}`}`;
+        return {
+          ...widget,
+          chart_type: "line",
+          x_labels: rows.map((row) => String(row.cohort_date ?? "")),
+          series: [{
+            key: "rate",
+            label: `${selectedStep}的渗透率`,
+            color: "#000000",
+            values: rows.map((row) => Number(row.rate) || 0)
+          }],
+          edit_payload: { ...payload, ...timeWindow },
+          saved_at: new Date().toISOString()
+        };
+      }
+
+      const rows = result.summary || [];
+      return {
+        ...widget,
+        chart_type: "funnel",
+        x_labels: rows.map((row) => String(row.step_name ?? "")),
+        series: [{
+          key: "users",
+          label: "用户数",
+          color: "#15356f",
+          values: rows.map((row) => Number(row.users) || 0)
+        }],
+        edit_payload: { ...payload, ...timeWindow },
+        saved_at: new Date().toISOString()
+      };
+    }
+
+    async function refreshSqlWidget(widget, dashboardUserFilterGroup = null) {
+      const payload = widget.edit_payload || {};
+      const sql = String(payload.sql || "").trim();
+      if (!sql) return widget;
+
+      const userFilterGroup = serializeFilterGroup(dashboardUserFilterGroup, "user");
+      const response = await fetch("/api/sql-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sql,
+          user_filter_group: userFilterGroup.conditions.length ? userFilterGroup : null
+        })
+      });
+      if (!response.ok) throw new Error("sql widget refresh failed");
+
+      const result = await response.json();
+      const rows = Array.isArray(result.rows) ? result.rows : [];
+      const columns = Array.isArray(result.columns) ? result.columns : [];
+      if (widget.chart_type === "table") {
+        return {
+          ...widget,
+          table_columns: columns,
+          table_rows: rows,
+          edit_payload: payload,
+          saved_at: new Date().toISOString()
+        };
+      }
+
+      const xColumn = payload.x_column || columns[0] || "";
+      const yColumn = payload.y_column || columns.find((column) => rows.some((row) => Number.isFinite(Number(row[column])))) || "";
+      const values = rows.map((row) => {
+        const numericValue = Number(row[yColumn]);
+        return Number.isFinite(numericValue) ? numericValue : null;
+      });
+      return {
+        ...widget,
+        chart_type: payload.chart_type || widget.chart_type,
+        show_labels: Boolean(payload.show_labels),
+        x_labels: xColumn ? rows.map((row) => String(row[xColumn] ?? "")) : [],
+        series: yColumn ? [{
+          key: yColumn,
+          label: yColumn,
+          color: widget.series?.[0]?.color || "#db5c34",
+          values
+        }] : [],
+        table_columns: [],
+        table_rows: [],
+        edit_payload: payload,
+        saved_at: new Date().toISOString()
+      };
+    }
+
+    async function refreshDynamicWidget(widget, dashboardUserFilterGroup = null, forceRefresh = false) {
+      const dashboardFilters = serializeFilterGroup(dashboardUserFilterGroup, "user");
+      if (!isRefreshableWidget(widget)) {
+        return {
+          ...widget,
+          stale_reason: dashboardFilters.conditions.length || forceRefresh
+            ? "该旧图表缺少刷新配置，请从分析模型重新保存到看板后再使用全局筛选。"
+            : ""
+        };
+      }
+      if (!forceRefresh && !isDynamicTimeWidget(widget) && !dashboardFilters.conditions.length) return widget;
+      if (widget.model === "event_analysis") return refreshEventWidget(widget, dashboardUserFilterGroup);
+      if (widget.model === "retention_analysis") return refreshRetentionWidget(widget, dashboardUserFilterGroup);
+      if (widget.model === "funnel_analysis") return refreshFunnelWidget(widget, dashboardUserFilterGroup);
+      if (widget.model === "sql_analysis") return refreshSqlWidget(widget, dashboardUserFilterGroup);
+      return widget;
+    }
+
+    async function hydrateDynamicWidgets(state, forceRefresh = false) {
+      const boards = await Promise.all((state.boards || []).map(async (board) => {
+        const dashboardUserFilterGroup = normalizeFilterGroup(board.user_filter_group, "user");
+        const widgets = await Promise.all((board.widgets || []).map(async (widget) => {
+          try {
+            return await refreshDynamicWidget(widget, dashboardUserFilterGroup, forceRefresh);
+          } catch (error) {
+            console.warn("dynamic widget refresh failed", widget?.id, error);
+            return widget;
+          }
+        }));
+        return { ...board, widgets };
+      }));
+      state.boards = boards;
+      stateCache = state;
+      return state;
+    }
+
+    function modelPath(w) {
+      return w.model === "event_analysis"
+        ? "/event-analysis"
+        : w.model === "retention_analysis"
+        ? "/retention-analysis"
+        : w.model === "funnel_analysis"
+        ? "/funnel-analysis"
+        : w.model === "sql_analysis"
+        ? "/sql-analysis"
+        : null;
+    }
+
+    function buildTable(widget) {
+      const cols = Array.isArray(widget.table_columns) ? widget.table_columns : [];
+      const rows = Array.isArray(widget.table_rows) ? widget.table_rows : [];
+      if (!cols.length) return '<div class="table-box"><div class="table-empty"><strong>\u6682\u65e0\u8868\u683c\u6570\u636e</strong></div></div>';
+      const head = cols.map((col) => `<th>${esc(col)}</th>`).join("");
+      const body = rows.map((row) => `<tr>${cols.map((col) => `<td>${esc(row?.[col] ?? "")}</td>`).join("")}</tr>`).join("");
+      const tableBody = body || `<tr><td colspan="${cols.length}"><div class="table-empty"><strong>\u6682\u65e0\u8868\u683c\u6570\u636e</strong></div></td></tr>`;
+      return `<div class="table-box"><table><thead><tr>${head}</tr></thead><tbody>${tableBody}</tbody></table></div>`;
+    }
+
+    function buildCard(widget) {
+      const metric = widget.card_metric;
+      if (!metric) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u5361\u7247\u6570\u636e</strong></div></div>';
+      const diff = metric.diff === null || metric.diff === undefined ? "--" : `${Number(metric.diff) >= 0 ? "+" : ""}${metric.diff}`;
+      const rate = metric.diffRate === null || metric.diffRate === undefined ? "" : ` (${Number(metric.diffRate) >= 0 ? "+" : ""}${(Number(metric.diffRate) * 100).toFixed(2)}%)`;
+      return `<div class="chart-box"><div class="metric"><div class="sub">${esc(metric.label || widget.title || "metric")}</div><div class="metric-value">${esc(metric.latestValue ?? "--")}</div><div class="sub">${esc(metric.latestLabel || "")}</div><div class="sub">\u524d\u4e00\u65e5 ${esc(metric.previousValue ?? "--")} / ${esc(diff)}${esc(rate)}</div></div></div>`;
+    }
+
+    function buildFunnel(widget) {
+      const labels = Array.isArray(widget.x_labels) ? widget.x_labels : [];
+      const values = Array.isArray(widget.series?.[0]?.values) ? widget.series[0].values.map((v) => Number(v) || 0) : [];
+      if (!labels.length || !values.length) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u6f0f\u6597\u6570\u636e</strong></div></div>';
+      const max = Math.max(...values, 1);
+      const rows = labels.map((label, index) => {
+        const width = Math.max(6, (values[index] / max) * 100);
+        const prev = index > 0 ? values[index - 1] : null;
+        const rate = prev ? `${((values[index] / prev) * 100).toFixed(2)}%` : "";
+        return `<div style="display:grid;gap:6px;margin:12px;"><div class="sub">${esc(label)}</div><div style="height:28px;background:linear-gradient(90deg,#15356f,#4368a6);width:${width}%;min-width:12px;border-radius:8px;display:flex;align-items:center;padding:0 10px;color:#fff;font-size:11px;font-weight:500;">${esc(values[index])}</div>${rate ? `<div class="sub">${rate}</div>` : ""}</div>`;
+      }).join("");
+      return `<div class="chart-box">${rows}</div>`;
+    }
+
+    function buildCartesian(widget) {
+      const labels = Array.isArray(widget.x_labels) ? widget.x_labels : [];
+      const series = Array.isArray(widget.series) ? widget.series : [];
+      if (!labels.length || !series.length) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u56fe\u8868\u6570\u636e</strong></div></div>';
+      const width = 820;
+      const height = 280;
+      const p = { top: 24, right: 24, bottom: 40, left: 48 };
+      const plotWidth = width - p.left - p.right;
+      const plotHeight = height - p.top - p.bottom;
+      const values = series.flatMap((item) => Array.isArray(item.values) ? item.values : []).filter((v) => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
+      if (!values.length) return '<div class="chart-box"><div class="chart-empty"><strong>\u6682\u65e0\u56fe\u8868\u6570\u636e</strong></div></div>';
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = max - min || 1;
+      const step = labels.length > 1 ? plotWidth / (labels.length - 1) : 0;
+      const isBar = widget.chart_type === "bar";
+      const content = series.map((item) => {
+        const color = widget.chart_type === "line" ? "#000000" : (item.color || "#15356f");
+        const points = labels.map((label, index) => {
+          const raw = Array.isArray(item.values) ? item.values[index] : null;
+          if (raw === null || raw === undefined || !Number.isFinite(Number(raw))) return null;
+          const x = p.left + (labels.length > 1 ? index * step : plotWidth / 2);
+          const y = p.top + plotHeight - ((Number(raw) - min) / range) * plotHeight;
+          return { x, y, value: Number(raw) };
+        }).filter(Boolean);
+        if (!points.length) return "";
+        if (isBar) {
+          return points.map((point) => {
+            const barWidth = Math.max(12, Math.min(28, plotWidth / Math.max(labels.length, 12)));
+            const barHeight = height - p.bottom - point.y;
+            return `<g><rect x="${point.x - barWidth / 2}" y="${point.y}" width="${barWidth}" height="${barHeight}" rx="4" fill="${color}" opacity="0.86"></rect>${widget.show_labels ? `<text x="${point.x}" y="${point.y - 8}" text-anchor="middle" fill="${color}" font-size="11" font-weight="600">${point.value}</text>` : ""}</g>`;
+          }).join("");
+        }
+        const polyline = `<polyline points="${points.map((point) => `${point.x},${point.y}`).join(" ")}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>`;
+        const markers = points.map((point) => `<g><circle cx="${point.x}" cy="${point.y}" r="4" fill="${color}"></circle>${widget.show_labels ? `<text x="${point.x}" y="${point.y - 8}" text-anchor="middle" fill="${color}" font-size="11" font-weight="600">${point.value}</text>` : ""}</g>`).join("");
+        return `${polyline}${markers}`;
+      }).join("");
+      const xLabels = labels.map((label, index) => {
+        const x = p.left + (labels.length > 1 ? index * step : plotWidth / 2);
+        const anchor = index === 0 ? "start" : index === labels.length - 1 ? "end" : "middle";
+        return `<text x="${x}" y="${height - 14}" text-anchor="${anchor}" fill="#7c89a3" font-size="12">${esc(label)}</text>`;
+      }).join("");
+      const legend = `<div class="legend">${series.map((item) => `<span class="legend-item"><span class="legend-dot" style="background:${esc(item.color || "#15356f")}"></span>${esc(item.key || item.label || "series")}</span>`).join("")}</div>`;
+      return `<div class="chart-box"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(widget.title || "chart")}"><line x1="${p.left}" y1="${height - p.bottom}" x2="${width - p.right}" y2="${height - p.bottom}" stroke="#cfd9ea" stroke-width="1"></line><line x1="${p.left}" y1="${p.top}" x2="${p.left}" y2="${height - p.bottom}" stroke="#cfd9ea" stroke-width="1"></line>${content}${xLabels}</svg>${legend}</div>`;
+    }
+
+    function buildWidgetBody(widget) {
+      if (widget.chart_type === "table") return buildTable(widget);
+      if (widget.chart_type === "card") return buildCard(widget);
+      if (widget.chart_type === "funnel") return buildFunnel(widget);
+      return buildCartesian(widget);
+    }
+
+    function renderBoardList(state) {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const boards = state.boards.filter((b) => !q || b.name.toLowerCase().includes(q));
+      $("boardList").innerHTML = boards.length
+        ? boards.map((b) => `<button class="board-item ${b.id === state.activeBoardId ? "active" : ""}" data-board-id="${esc(b.id)}"><strong>${esc(b.name)}</strong></button>`).join("")
+        : '<div class="sub">当前没有可显示的看板</div>';
+      $("boardList").querySelectorAll("[data-board-id]").forEach((btn) => btn.addEventListener("click", async () => {
+        closeBoardVisibilityPanel();
+        const s = ensureState();
+        s.activeBoardId = btn.dataset.boardId;
+        if (canManageCurrentProject()) {
+          await saveState(s);
+        } else {
+          stateCache = normState(s);
+        }
+        render();
+      }));
+    }
+
+    function renderWidgets(board) {
+      const state = ensureState();
+      if (!board) {
+        $("boardTitleInput").value = "";
+        $("boardMeta").textContent = state?.empty_state_reason === "no_board_access"
+          ? "当前项目已有看板，但你未被授权查看"
+          : "当前没有可用看板";
+        $("widgetContainer").innerHTML = state?.empty_state_reason === "no_board_access"
+          ? '<section class="empty"><strong>当前项目下暂无你可查看的看板</strong><div class="sub">请联系项目管理员把该看板设置为“全部可见”，或把你的账号加入指定可见名单。</div></section>'
+          : '<section class="empty"><strong>当前还没有可显示的看板</strong><div class="sub">如果你已经有项目权限但看不到看板，可能是当前项目尚未创建看板。</div></section>';
+        return;
+      }
+      const widgets = (board.widgets || []).map(normalizeWidget);
+      board.widgets = widgets;
+      $("boardTitleInput").value = board.name;
+      $("boardMeta").textContent = `${widgets.length} widgets`;
+      if (!widgets.length) {
+        $("widgetContainer").innerHTML = hasAnyProjectAccess()
+          ? '<section class="empty"><strong>\u5f53\u524d\u770b\u677f\u8fd8\u6ca1\u6709\u56fe\u8868</strong><div class="sub">\u8fdb\u5165\u5206\u6790\u6a21\u578b\u67e5\u8be2\u540e\u70b9\u51fb\u201c\u4fdd\u5b58\u5230\u770b\u677f\u201d\uff0c\u56fe\u8868\u5c31\u4f1a\u51fa\u73b0\u5728\u8fd9\u91cc\u3002</div></section>'
+          : '<section class="empty"><strong>\u5f53\u524d\u672a\u5206\u914d\u4efb\u4f55\u9879\u76ee\u6743\u9650</strong><div class="sub">\u8bf7\u8054\u7cfb\u7cfb\u7edf\u7ba1\u7406\u5458\u5728\u201c\u7528\u6237\u7ba1\u7406 -> \u4fee\u6539 -> \u9879\u76ee\u6743\u9650\u201d\u4e2d\u4e3a\u4f60\u5206\u914d\u67d0\u4e2a\u9879\u76ee\u7684\u67e5\u770b\u6216\u7ba1\u7406\u6743\u9650\u3002</div></section>';
+        return;
+      }
+      $("widgetContainer").innerHTML = `<section class="grid">${widgets.map((w) => `
+        <article class="card size-${esc(w.size || "medium")}" draggable="true" data-widget-id="${esc(w.id)}">
+          <div class="card-head">
+            <div class="card-title">
+              <h3>${esc(w.title || "untitled")}</h3>
+              <span>${esc(w.stale_reason || fmt(w.saved_at))}</span>
+            </div>
+            <div class="actions">
+              <div class="size-group">
+                <button class="size-btn ${(w.size || "medium") === "small" ? "active" : ""}" data-size="${esc(w.id)}" data-value="small" type="button">\u5c0f</button>
+                <button class="size-btn ${(w.size || "medium") === "medium" ? "active" : ""}" data-size="${esc(w.id)}" data-value="medium" type="button">\u4e2d</button>
+                <button class="size-btn ${(w.size || "medium") === "large" ? "active" : ""}" data-size="${esc(w.id)}" data-value="large" type="button">\u5927</button>
+              </div>
+              <button data-open="${esc(w.id)}" type="button">\u8df3\u8f6c</button>
+              <button data-delete="${esc(w.id)}" class="danger" type="button">\u5220\u9664</button>
+            </div>
+          </div>
+          ${buildWidgetBody(w)}
+        </article>`).join("")}</section>`;
+      bindWidgetActions();
+    }
+
+    function bindWidgetActions() {
+      const root = $("widgetContainer");
+      root.querySelectorAll("[data-open]").forEach((btn) => btn.addEventListener("click", () => {
+        if (!canManageCurrentProject()) return;
+        const board = activeBoard();
+        const widget = (board.widgets || []).find((x) => x.id === btn.dataset.open);
+        if (!widget) return;
+        if (widget.edit_payload) sessionStorage.setItem(EDIT_KEY, JSON.stringify(widget.edit_payload));
+        const path = modelPath(widget);
+        if (path) window.location.href = path;
+      }));
+      root.querySelectorAll("[data-delete]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!canManageCurrentProject()) return;
+        const s = ensureState();
+        const b = activeBoard(s);
+        b.widgets = (b.widgets || []).filter((x) => x.id !== btn.dataset.delete);
+        await saveState(s);
+        render();
+      }));
+      root.querySelectorAll("[data-size]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!canManageCurrentProject()) return;
+        const s = ensureState();
+        const b = activeBoard(s);
+        const widget = (b.widgets || []).find((x) => x.id === btn.dataset.size);
+        if (!widget) return;
+        widget.size = btn.dataset.value;
+        await saveState(s);
+        render();
+      }));
+      root.querySelectorAll("[data-widget-id]").forEach((card) => {
+        card.addEventListener("dragstart", () => { draggingId = card.dataset.widgetId; card.classList.add("drag-over"); });
+        card.addEventListener("dragend", () => { draggingId = null; card.classList.remove("drag-over"); root.querySelectorAll(".drag-over").forEach((x) => x.classList.remove("drag-over")); });
+        card.addEventListener("dragover", (e) => { e.preventDefault(); if (!draggingId || draggingId === card.dataset.widgetId) return; card.classList.add("drag-over"); });
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", async (e) => {
+          if (!canManageCurrentProject()) return;
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (!draggingId || draggingId === card.dataset.widgetId) return;
+          const s = ensureState();
+          const b = activeBoard(s);
+          const items = [...(b.widgets || [])];
+          const from = items.findIndex((x) => x.id === draggingId);
+          const to = items.findIndex((x) => x.id === card.dataset.widgetId);
+          if (from >= 0 && to >= 0 && from !== to) {
+            const [moved] = items.splice(from, 1);
+            items.splice(to, 0, moved);
+            b.widgets = items;
+            await saveState(s);
+            render();
+          }
+        });
+      });
+    }
+
+    function render() {
+      const s = ensureState();
+      renderBoardList(s);
+      const board = activeBoard(s);
+      renderWidgets(board);
+      renderBoardVisibility(board);
+      renderDashboardUserFilters(board).catch(console.warn);
+      updatePermissionUI();
+    }
+
+    async function refreshBoardData(trigger = "manual") {
+      if (boardRefreshInFlight) return;
+      const button = $("refreshBoardBtn");
+      if (button) {
+        button.disabled = true;
+        button.textContent = "刷新中...";
+      }
+      boardRefreshInFlight = true;
+      try {
+        const state = await loadState();
+        await hydrateDynamicWidgets(state, trigger === "manual");
+        setupBoardRefreshTimer();
+        render();
+        if (button && trigger === "manual") {
+          button.textContent = "已刷新";
+          window.setTimeout(() => {
+            button.textContent = "刷新实时数据";
+          }, 1200);
+        }
+      } catch (error) {
+        console.warn(error);
+        if (button && trigger === "manual") {
+          button.textContent = "刷新失败";
+          window.setTimeout(() => {
+            button.textContent = "刷新实时数据";
+          }, 1600);
+        }
+      } finally {
+        boardRefreshInFlight = false;
+        if (button) {
+          button.disabled = false;
+          if (trigger !== "manual") button.textContent = "刷新实时数据";
+        }
+      }
+    }
+
+    async function persistTitle(opt = {}) {
+      const s = ensureState();
+      const b = activeBoard(s);
+      const next = ($("boardTitleInput").value || "").trim() || "untitled";
+      if (b.name === next) {
+        $("boardTitleInput").value = next;
+        return;
+      }
+      b.name = next;
+      $("boardTitleInput").value = next;
+      await saveState(s, opt);
+      render();
+    }
+
+    async function createBoardFromPanel() {
+      closeBoardVisibilityPanel();
+      const s = ensureState();
+      const name = ($("createInput").value || "").trim() || `board_${s.boards.length + 1}`;
+      const b = makeBoard(name);
+      s.boards.push(b);
+      s.activeBoardId = b.id;
+      await saveState(s);
+      $("createPanel").classList.remove("open");
+      $("createInput").value = "";
+      render();
+    }
+
+    function setSettingsTab(tab) {
+      document.querySelectorAll("[data-settings-tab]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.settingsTab === tab);
+      });
+      document.querySelectorAll("[data-settings-panel]").forEach((panel) => {
+        const active = panel.dataset.settingsPanel === tab;
+        panel.classList.toggle("active", active);
+        panel.hidden = !active;
+      });
+    }
+
+    async function openSettingsModal() {
+      $("settingsOverlay").hidden = false;
+      setSettingsTab("project");
+      await Promise.all([loadProjectSettings(), loadUsers()]);
+      updateDashboardRefreshUI();
+    }
+
+    function closeSettingsModal() {
+      $("settingsOverlay").hidden = true;
+      updatePermissionUI();
+    }
+
+    function gatherProjectForm() {
+      return {
+        name: ($("projectNameInput").value || "").trim(),
+        db_config: {
+          host: ($("dbHostInput").value || "").trim(),
+          port: Number($("dbPortInput").value || 0),
+          database: ($("dbNameInput").value || "").trim(),
+          username: ($("dbUserInput").value || "").trim(),
+          password: $("dbPasswordInput").value || ""
+        }
+      };
+    }
+
+    async function handleProjectConfigSave() {
+      const payload = gatherProjectForm();
+      if (!payload.name) {
+        showSettingsNotice("请输入项目名称", "error");
+        return;
+      }
+      try {
+        if (selectedProjectId) {
+          await submitProjectSettings({ action: "update", project_id: selectedProjectId, ...payload });
+          projectEditorMode = "edit";
+          showSettingsNotice("项目配置已保存");
+        } else {
+          await submitProjectSettings({ action: "create", activate: false, ...payload });
+          selectedProjectId = settingsCache?.affected_project_id || null;
+          projectEditorMode = "edit";
+          showSettingsNotice("项目已创建，未切换当前项目");
+        }
+        renderProjectSettings();
+      } catch (error) {
+        console.warn(error);
+        showSettingsNotice("项目配置保存失败", "error");
+      }
+    }
+
+    function handleProjectConfigCancel() {
+      selectedProjectId = null;
+      projectEditorMode = "closed";
+      resetProjectForm(null);
+      renderProjectSettings();
+    }
+
+    async function handleProjectConfigActivate() {
+      if (!selectedProjectId) return;
+      try {
+        await switchProjectContext(selectedProjectId);
+        closeSettingsModal();
+      } catch (error) {
+        console.warn(error);
+        showSettingsNotice("项目切换失败", "error");
+      }
+    }
+
+    async function handleDashboardRefreshSave() {
+      try {
+        const intervalMinutes = await saveDashboardRefreshInterval();
+        showSettingsNotice(`看板刷新周期已保存为 ${intervalMinutes} 分钟`);
+      } catch (error) {
+        console.warn(error);
+        showSettingsNotice("保存看板刷新周期失败", "error");
+      }
+    }
+
+    async function handleProjectDbValidate() {
+      const validationMeta = $("projectDbValidationMeta");
+      const button = $("validateProjectDbBtn");
+      if (!button) return;
+      button.disabled = true;
+      if (validationMeta) validationMeta.textContent = "正在校验数据库连接...";
+      try {
+        const result = await validateProjectDbConnection();
+        if (validationMeta) validationMeta.textContent = result.message || "数据库连接成功";
+        showSettingsNotice(result.message || "数据库连接成功");
+      } catch (error) {
+        console.warn(error);
+        if (validationMeta) validationMeta.textContent = error.message || "数据库连接校验失败";
+        showSettingsNotice(error.message || "数据库连接校验失败", "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function bindShell() {
+      $("projectSwitcher").addEventListener("change", async () => {
+        const projectId = $("projectSwitcher").value;
+        if (!projectId) return;
+        try {
+          const response = await fetch("/api/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ project_id: projectId })
+          });
+          if (!response.ok) throw new Error("switch project failed");
+          const payload = await response.json();
+          sessionCache = {
+            ...(sessionCache || {}),
+            ...(payload.session || {})
+          };
+          if (payload.dashboard_state) {
+            stateCache = normState(payload.dashboard_state);
+          }
+          setupBoardRefreshTimer();
+          render();
+        } catch (error) {
+          console.warn(error);
+          window.alert("项目切换失败");
+          updatePermissionUI();
+        }
+      });
+      $("openSettingsBtn").addEventListener("click", () => { openSettingsModal().catch(console.warn); });
+      $("closeSettingsBtn").addEventListener("click", () => { closeSettingsModal(); });
+      $("settingsOverlay").addEventListener("click", (event) => { if (event.target === $("settingsOverlay")) closeSettingsModal(); });
+      document.addEventListener("click", () => { if (boardVisibilityMenuOpen) closeBoardVisibilityMenu(); });
+      window.addEventListener("resize", () => { if (boardVisibilityMenuOpen) updateBoardVisibilityPortalPosition(); });
+      window.addEventListener("scroll", () => { if (boardVisibilityMenuOpen) updateBoardVisibilityPortalPosition(); }, true);
+      document.querySelectorAll("[data-settings-tab]").forEach((button) => button.addEventListener("click", () => setSettingsTab(button.dataset.settingsTab)));
+      const legacyNewProjectBtn = $("newProjectBtn");
+      if (legacyNewProjectBtn) {
+        legacyNewProjectBtn.addEventListener("click", () => {
+          selectedProjectId = null;
+          projectEditorMode = "create";
+          resetProjectForm(null);
+          renderProjectSettings();
+        });
+      }
+      $("cancelProjectConfigBtn").onclick = handleProjectConfigCancel;
+      $("toggleDbPasswordBtn").addEventListener("click", () => {
+        const input = $("dbPasswordInput");
+        const nextType = input.type === "password" ? "text" : "password";
+        input.type = nextType;
+        $("toggleDbPasswordBtn").textContent = nextType === "password" ? "显示" : "隐藏";
+      });
+      $("saveProjectConfigBtn").onclick = handleProjectConfigSave;
+      $("activateProjectBtn").onclick = handleProjectConfigActivate;
+      $("saveDashboardRefreshIntervalBtn").onclick = handleDashboardRefreshSave;
+      $("validateProjectDbBtn").onclick = handleProjectDbValidate;
+      $("toggleBoardVisibilityBtn").addEventListener("click", () => {
+        if (!canManageCurrentProject() || !activeBoard(ensureState())) return;
+        if (boardVisibilityPanelOpen) return;
+        openBoardVisibilityPanel();
+      });
+      $("cancelBoardVisibilityBtn").addEventListener("click", () => {
+        closeBoardVisibilityPanel();
+      });
+      $("saveBoardVisibilityBtn").addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        await saveBoardVisibilityPanel();
+      });
+      $("addBoardBtn").addEventListener("click", () => { if (!canManageCurrentProject()) return; $("createPanel").classList.toggle("open"); if ($("createPanel").classList.contains("open")) $("createInput").focus(); });
+      $("createConfirm").addEventListener("click", async () => { if (!canManageCurrentProject()) return; await createBoardFromPanel(); });
+      $("createCancel").addEventListener("click", () => { $("createPanel").classList.remove("open"); });
+      $("createInput").addEventListener("keydown", async (e) => { if (e.key === "Enter") { e.preventDefault(); if (!canManageCurrentProject()) return; await createBoardFromPanel(); } });
+      $("searchInput").addEventListener("input", () => renderBoardList(ensureState()));
+      $("dashboardUserFilterLogic").addEventListener("change", async () => {
+        await persistDashboardUserFiltersFromDom();
+      });
+      $("addDashboardUserFilterBtn").addEventListener("click", async () => {
+        if (!canManageCurrentProject()) return;
+        const { state: s, board } = syncDashboardUserFiltersFromDom();
+        board.user_filter_group = normalizeFilterGroup(board.user_filter_group, "user");
+        board.user_filter_group.conditions.push({ id: uid("filter"), source: "user", connector: "and", field: "", operator: "=", value: "" });
+        renderDashboardUserFilters(activeBoard(ensureState())).catch(console.warn);
+        saveState(s, { silent: true }).catch(console.warn);
+      });
+      $("refreshDashboardUserFilterBtn").addEventListener("click", async () => {
+        if (!canManageCurrentProject()) return;
+        await persistDashboardUserFiltersFromDom();
+        await refreshBoardData("manual");
+      });
+      $("boardTitleInput").addEventListener("input", () => { if (!canManageCurrentProject()) return; if (titleTimer) clearTimeout(titleTimer); titleTimer = setTimeout(() => { persistTitle().catch(console.warn); }, 250); });
+      $("boardTitleInput").addEventListener("change", () => { if (!canManageCurrentProject()) return; persistTitle().catch(console.warn); });
+      $("boardTitleInput").addEventListener("blur", () => { if (!canManageCurrentProject()) return; persistTitle().catch(console.warn); });
+      $("refreshBoardBtn").addEventListener("click", async () => {
+        if (canManageCurrentProject()) {
+          await persistDashboardUserFiltersFromDom();
+        }
+        await refreshBoardData("manual");
+      });
+      $("saveBoardBtn").addEventListener("click", async () => {
+        if (!canManageCurrentProject()) return;
+        try {
+          await persistTitle();
+          await persistDashboardUserFiltersFromDom();
+          await saveState(ensureState());
+          showPageNotice("\u770b\u677f\u5df2\u4fdd\u5b58");
+        } catch (err) {
+          console.warn(err);
+          showPageNotice("\u4fdd\u5b58\u5931\u8d25", "error");
+        }
+      });
+      $("deleteBoardBtn").addEventListener("click", async () => {
+        if (!canManageCurrentProject()) return;
+        closeBoardVisibilityPanel();
+        const s = ensureState();
+        if (s.boards.length <= 1) { window.alert("keep one board"); return; }
+        const b = activeBoard(s);
+        if (!window.confirm(`delete board: ${b.name}?`)) return;
+        s.boards = s.boards.filter((x) => x.id !== b.id);
+        s.activeBoardId = s.boards[0].id;
+        await saveState(s);
+        render();
+      });
+      document.querySelectorAll(".actions a[href]").forEach((link) => link.addEventListener("click", async (e) => {
+        if (!canManageCurrentProject()) return;
+        e.preventDefault();
+        try {
+          await persistTitle();
+          const b = activeBoard();
+          sessionStorage.setItem(TARGET_KEY, JSON.stringify({ id: b.id, name: b.name }));
+        } catch (err) {
+          console.warn(err);
+        }
+        window.location.href = link.getAttribute("href");
+      }));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          refreshBoardData("auto").catch(console.warn);
+        }
+      });
+      window.addEventListener("focus", () => { refreshBoardData("auto").catch(console.warn); });
+      window.addEventListener("beforeunload", () => { persistTitle({ keepalive: true }).catch(() => {}); });
+    }
+
+    window.addEventListener("load", () => {
+      bindShell();
+      ensureBoardVisibilityPanelHidden();
+      loadSession()
+        .then(() => refreshBoardData("auto"))
+        .catch((err) => {
+        console.error(err);
+        $("widgetContainer").innerHTML = `<section class="empty"><strong>load failed</strong><div class="sub">${esc(err.message || "retry later")}</div></section>`;
+        });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

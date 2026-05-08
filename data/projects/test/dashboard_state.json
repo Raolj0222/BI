@@ -1,0 +1,12 @@
+{
+  "boards": [
+    {
+      "id": "board_default",
+      "name": "默认看板",
+      "widgets": [],
+      "created_at": "1970-01-01T00:00:00"
+    }
+  ],
+  "activeBoardId": "board_default",
+  "refresh_interval_minutes": 60
+}
