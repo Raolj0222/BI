@@ -6,6 +6,7 @@
       "enabled": true,
       "salt": "2708634765acd217b5cbfb113bb5c315",
       "password_hash": "a8047c05ca60cc89f19985e98ccae3acb9b9c27ecfaa9c8b9b1cbddb03739b09",
+      "password_plain": "Admin@2026",
       "project_permissions": {},
       "created_at": "2026-04-03T11:16:31"
     },
@@ -15,6 +16,7 @@
       "enabled": true,
       "salt": "9aa08c9801e8956b6c0d54f48f08b4d4",
       "password_hash": "2f06a0791e147fc7ed06b62f065746c6f61e6ea8d1c8f55c4143628cceeae473",
+      "password_plain": "",
       "project_permissions": {
         "default": "view"
       },
@@ -26,10 +28,35 @@
       "enabled": true,
       "salt": "ddbfecfb8fac65cb6083707b450bf2e7",
       "password_hash": "ecaf5ba9281a67e850401a20b4ee2ec6ac4697ee6f67252b28c1f2dd72476ebb",
+      "password_plain": "",
       "project_permissions": {
         "default": "manage"
       },
       "created_at": "2026-04-08T15:37:28"
+    },
+    {
+      "username": "test3",
+      "role": "project_user",
+      "enabled": true,
+      "salt": "cf29ad629c4b585ddf71e1c17f93fb9b",
+      "password_hash": "23d6b7bb0f7b68ac041c6fc6b0d7e4dd243523815e38e6c27c2ce99f8526ac97",
+      "password_plain": "",
+      "project_permissions": {
+        "default": "view"
+      },
+      "created_at": "2026-05-07T14:59:59"
+    },
+    {
+      "username": "test4",
+      "role": "project_user",
+      "enabled": true,
+      "salt": "d6c5667bee24afda3f94a7a183ba7585",
+      "password_hash": "8a95c11e9481aa731a61ed93c34dce316dbdf97b40e76f66791a861a32455049",
+      "password_plain": "123",
+      "project_permissions": {
+        "default": "view"
+      },
+      "created_at": "2026-05-07T15:05:32"
     }
   ]
 }

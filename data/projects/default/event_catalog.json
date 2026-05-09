@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-04-08T16:07:33",
+  "updated_at": "2026-05-07T16:45:50",
   "refresh_interval_minutes": 30,
   "events": [
     {
@@ -13,10 +13,6 @@
     {
       "event": "deposit_apply",
       "display_name": "deposit_apply"
-    },
-    {
-      "event": "game_click",
-      "display_name": "点击游戏"
     },
     {
       "event": "invite_success",
@@ -108,13 +104,13 @@
     },
     {
       "event": "deposit",
-      "col_name": "is_first_deposit",
+      "col_name": "chain",
       "type": "string",
       "reason": [
         "count",
         "nunique"
       ],
-      "display_name": "is_first_deposit",
+      "display_name": "chain",
       "event_display_name": "充值"
     },
     {
@@ -160,17 +156,6 @@
     },
     {
       "event": "deposit",
-      "col_name": "pay_country",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "pay_country",
-      "event_display_name": "充值"
-    },
-    {
-      "event": "deposit",
       "col_name": "pay_product",
       "type": "string",
       "reason": [
@@ -182,13 +167,24 @@
     },
     {
       "event": "deposit",
-      "col_name": "chain",
+      "col_name": "is_first_deposit",
       "type": "string",
       "reason": [
         "count",
         "nunique"
       ],
-      "display_name": "chain",
+      "display_name": "is_first_deposit",
+      "event_display_name": "充值"
+    },
+    {
+      "event": "deposit",
+      "col_name": "pay_country",
+      "type": "string",
+      "reason": [
+        "count",
+        "nunique"
+      ],
+      "display_name": "pay_country",
       "event_display_name": "充值"
     },
     {
@@ -217,6 +213,17 @@
     },
     {
       "event": "deposit_apply",
+      "col_name": "chain",
+      "type": "string",
+      "reason": [
+        "count",
+        "nunique"
+      ],
+      "display_name": "chain",
+      "event_display_name": "deposit_apply"
+    },
+    {
+      "event": "deposit_apply",
       "col_name": "order_id",
       "type": "number",
       "reason": [
@@ -254,28 +261,6 @@
         "nunique"
       ],
       "display_name": "pay_bank",
-      "event_display_name": "deposit_apply"
-    },
-    {
-      "event": "deposit_apply",
-      "col_name": "pay_product",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "pay_product",
-      "event_display_name": "deposit_apply"
-    },
-    {
-      "event": "deposit_apply",
-      "col_name": "chain",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "chain",
       "event_display_name": "deposit_apply"
     },
     {
@@ -291,6 +276,17 @@
     },
     {
       "event": "deposit_apply",
+      "col_name": "pay_product",
+      "type": "string",
+      "reason": [
+        "count",
+        "nunique"
+      ],
+      "display_name": "pay_product",
+      "event_display_name": "deposit_apply"
+    },
+    {
+      "event": "deposit_apply",
       "col_name": "user_currency",
       "type": "string",
       "reason": [
@@ -299,56 +295,6 @@
       ],
       "display_name": "user_currency",
       "event_display_name": "deposit_apply"
-    },
-    {
-      "event": "game_click",
-      "col_name": "user_id",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "user_id",
-      "event_display_name": "点击游戏"
-    },
-    {
-      "event": "game_click",
-      "col_name": "event_time",
-      "type": "datetime",
-      "reason": [
-        "max",
-        "min",
-        "count",
-        "nunique"
-      ],
-      "display_name": "event_time",
-      "event_display_name": "点击游戏"
-    },
-    {
-      "event": "game_click",
-      "col_name": "game_id",
-      "type": "number",
-      "reason": [
-        "sum",
-        "avg",
-        "max",
-        "min",
-        "count",
-        "nunique"
-      ],
-      "display_name": "game_id",
-      "event_display_name": "点击游戏"
-    },
-    {
-      "event": "game_click",
-      "col_name": "game_name",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "game_name",
-      "event_display_name": "点击游戏"
     },
     {
       "event": "invite_success",
@@ -551,17 +497,6 @@
     },
     {
       "event": "register_success",
-      "col_name": "email",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "email",
-      "event_display_name": "注册成功"
-    },
-    {
-      "event": "register_success",
       "col_name": "phone",
       "type": "string",
       "reason": [
@@ -573,17 +508,13 @@
     },
     {
       "event": "register_success",
-      "col_name": "sex",
-      "type": "number",
+      "col_name": "email",
+      "type": "string",
       "reason": [
-        "sum",
-        "avg",
-        "max",
-        "min",
         "count",
         "nunique"
       ],
-      "display_name": "sex",
+      "display_name": "email",
       "event_display_name": "注册成功"
     },
     {
@@ -699,47 +630,6 @@
     },
     {
       "event": "task_award_draw",
-      "col_name": "activity_id",
-      "type": "number",
-      "reason": [
-        "sum",
-        "avg",
-        "max",
-        "min",
-        "count",
-        "nunique"
-      ],
-      "display_name": "activity_id",
-      "event_display_name": "任务奖励发放"
-    },
-    {
-      "event": "task_award_draw",
-      "col_name": "activity_name",
-      "type": "string",
-      "reason": [
-        "count",
-        "nunique"
-      ],
-      "display_name": "activity_name",
-      "event_display_name": "任务奖励发放"
-    },
-    {
-      "event": "task_award_draw",
-      "col_name": "award",
-      "type": "number",
-      "reason": [
-        "sum",
-        "avg",
-        "max",
-        "min",
-        "count",
-        "nunique"
-      ],
-      "display_name": "award",
-      "event_display_name": "任务奖励发放"
-    },
-    {
-      "event": "task_award_draw",
       "col_name": "amount",
       "type": "number",
       "reason": [
@@ -796,6 +686,47 @@
         "nunique"
       ],
       "display_name": "type",
+      "event_display_name": "任务奖励发放"
+    },
+    {
+      "event": "task_award_draw",
+      "col_name": "activity_id",
+      "type": "number",
+      "reason": [
+        "sum",
+        "avg",
+        "max",
+        "min",
+        "count",
+        "nunique"
+      ],
+      "display_name": "activity_id",
+      "event_display_name": "任务奖励发放"
+    },
+    {
+      "event": "task_award_draw",
+      "col_name": "activity_name",
+      "type": "string",
+      "reason": [
+        "count",
+        "nunique"
+      ],
+      "display_name": "activity_name",
+      "event_display_name": "任务奖励发放"
+    },
+    {
+      "event": "task_award_draw",
+      "col_name": "task_award_draw_award",
+      "type": "number",
+      "reason": [
+        "sum",
+        "avg",
+        "max",
+        "min",
+        "count",
+        "nunique"
+      ],
+      "display_name": "task_award_draw_award",
       "event_display_name": "任务奖励发放"
     }
   ]

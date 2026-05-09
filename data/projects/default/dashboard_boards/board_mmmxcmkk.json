@@ -11,7 +11,7 @@
       "show_labels": true,
       "chart_type": "card",
       "x_labels": [
-        "2026-04-07"
+        "2026-05-06"
       ],
       "series": [
         {
@@ -19,15 +19,15 @@
           "label": "A: register_success / user_id / nunique",
           "color": "#db5c34",
           "values": [
-            6
+            5
           ]
         }
       ],
       "card_metric": {
         "label": "A: register_success / user_id / nunique",
         "color": "#db5c34",
-        "latestLabel": "2026-04-07",
-        "latestValue": 6,
+        "latestLabel": "2026-05-06",
+        "latestValue": 5,
         "previousValue": null,
         "diff": null,
         "diffRate": null
@@ -35,8 +35,8 @@
       "edit_payload": {
         "model": "event_analysis",
         "time_preset": "yesterday",
-        "start_time": "2026-04-07T00:00",
-        "end_time": "2026-04-07T23:59",
+        "start_time": "2026-05-06T00:00",
+        "end_time": "2026-05-06T23:59",
         "formula": "",
         "formula_format": "decimal",
         "display_mode": "formula_first",
@@ -61,7 +61,7 @@
         "分组: 日期",
         "原始序列"
       ],
-      "saved_at": "2026-04-08T06:33:22.809Z",
+      "saved_at": "2026-05-07T08:49:02.654Z",
       "table_columns": [],
       "table_rows": []
     },
@@ -74,7 +74,7 @@
       "show_labels": true,
       "chart_type": "card",
       "x_labels": [
-        "2026-04-07"
+        "2026-05-06"
       ],
       "series": [
         {
@@ -82,15 +82,15 @@
           "label": "A: register_success / user_id / count",
           "color": "#db5c34",
           "values": [
-            6
+            5
           ]
         }
       ],
       "card_metric": {
         "label": "A: register_success / user_id / count",
         "color": "#db5c34",
-        "latestLabel": "2026-04-07",
-        "latestValue": 6,
+        "latestLabel": "2026-05-06",
+        "latestValue": 5,
         "previousValue": null,
         "diff": null,
         "diffRate": null
@@ -98,8 +98,8 @@
       "edit_payload": {
         "model": "event_analysis",
         "time_preset": "yesterday",
-        "start_time": "2026-04-07T00:00",
-        "end_time": "2026-04-07T23:59",
+        "start_time": "2026-05-06T00:00",
+        "end_time": "2026-05-06T23:59",
         "formula": "",
         "formula_format": "decimal",
         "display_mode": "formula_first",
@@ -124,7 +124,7 @@
         "分组: 日期",
         "原始序列"
       ],
-      "saved_at": "2026-04-08T06:33:22.812Z",
+      "saved_at": "2026-05-07T08:49:03.083Z",
       "table_columns": [],
       "table_rows": []
     },
@@ -208,20 +208,12 @@
           "values": []
         }
       ],
-      "card_metric": {
-        "label": "A: game_click / id / count",
-        "color": "#db5c34",
-        "latestLabel": "2026-03-11",
-        "latestValue": 9,
-        "previousValue": null,
-        "diff": null,
-        "diffRate": null
-      },
+      "card_metric": null,
       "edit_payload": {
         "model": "event_analysis",
         "time_preset": "yesterday",
-        "start_time": "2026-04-07T00:00",
-        "end_time": "2026-04-07T23:59",
+        "start_time": "2026-05-06T00:00",
+        "end_time": "2026-05-06T23:59",
         "formula": "",
         "formula_format": "decimal",
         "display_mode": "formula_first",
@@ -246,7 +238,7 @@
         "分组: event_date",
         "原始序列"
       ],
-      "saved_at": "2026-04-08T06:33:22.822Z",
+      "saved_at": "2026-05-07T08:49:01.968Z",
       "table_columns": [],
       "table_rows": []
     },
@@ -267,20 +259,12 @@
           "values": []
         }
       ],
-      "card_metric": {
-        "label": "A: deposit / id / count",
-        "color": "#db5c34",
-        "latestLabel": "2026-03-11",
-        "latestValue": 21,
-        "previousValue": null,
-        "diff": null,
-        "diffRate": null
-      },
+      "card_metric": null,
       "edit_payload": {
         "model": "event_analysis",
         "time_preset": "yesterday",
-        "start_time": "2026-03-29T00:00",
-        "end_time": "2026-03-29T23:59",
+        "start_time": "2026-05-06T00:00",
+        "end_time": "2026-05-06T23:59",
         "formula": "",
         "formula_format": "decimal",
         "display_mode": "formula_first",
@@ -305,7 +289,7 @@
         "分组: event_date",
         "原始序列"
       ],
-      "saved_at": "2026-03-30T10:27:00.178Z",
+      "saved_at": "2026-05-07T08:49:01.166Z",
       "table_columns": [],
       "table_rows": []
     },
@@ -327,7 +311,7 @@
           "label": "用户数",
           "color": "#15356f",
           "values": [
-            74,
+            130,
             0
           ]
         }
@@ -335,8 +319,8 @@
       "edit_payload": {
         "model": "funnel_analysis",
         "time_preset": "last14",
-        "start_time": "2026-03-25T00:00",
-        "end_time": "2026-04-07T23:59",
+        "start_time": "2026-04-23T00:00",
+        "end_time": "2026-05-06T23:59",
         "window_value": "1",
         "window_unit": "day",
         "display_mode": "funnel",
@@ -363,7 +347,7 @@
         "漏斗图",
         "2步"
       ],
-      "saved_at": "2026-04-08T06:33:23.965Z",
+      "saved_at": "2026-05-07T08:49:00.149Z",
       "table_columns": [],
       "table_rows": []
     },
@@ -411,7 +395,8 @@
       "saved_at": "2026-03-12T06:06:44.982Z",
       "show_labels": true,
       "table_columns": [],
-      "table_rows": []
+      "table_rows": [],
+      "stale_reason": ""
     },
     {
       "id": "widget_mmn2gv6b",
@@ -457,7 +442,8 @@
       "saved_at": "2026-03-12T06:08:09.683Z",
       "show_labels": true,
       "table_columns": [],
-      "table_rows": []
+      "table_rows": [],
+      "stale_reason": ""
     },
     {
       "id": "widget_mn74xu39",
@@ -511,5 +497,23 @@
       "table_rows": []
     }
   ],
-  "created_at": "2026-03-12T03:44:53.828Z"
+  "created_at": "2026-03-12T03:44:53.828Z",
+  "user_filter_group": {
+    "logic": "and",
+    "conditions": [
+      {
+        "id": "filter_mov8vkj73hzc",
+        "source": "user",
+        "field": "",
+        "operator": "=",
+        "value": ""
+      }
+    ]
+  },
+  "visibility": {
+    "mode": "specific",
+    "usernames": [
+      "test4"
+    ]
+  }
 }
