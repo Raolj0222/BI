@@ -1,5 +1,6 @@
 import json
 import mimetypes
+import os
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -1560,6 +1561,12 @@ class AppHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", 8000), AppHandler)
-    print("Server running at http://127.0.0.1:8000")
+    host = os.getenv("APP_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    try:
+        port = int(os.getenv("APP_PORT", "8000"))
+    except ValueError:
+        port = 8000
+
+    server = ThreadingHTTPServer((host, port), AppHandler)
+    print(f"Server running at http://{host}:{port}")
     server.serve_forever()

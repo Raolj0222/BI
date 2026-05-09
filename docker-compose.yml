@@ -1,0 +1,14 @@
+services:
+  visual-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "${CONTAINER_NAME:-visual-dashboard}"
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "${APP_PORT:-8000}"
+    volumes:
+      - ./data:/app/data
